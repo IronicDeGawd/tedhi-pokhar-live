@@ -2,6 +2,7 @@ import * as T from 'three';
 import { createStage } from './stage.js';
 import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
+import { speak } from './speak.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
@@ -36,11 +37,17 @@ function walk(dt) {
   pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel; me.root.position.copy(pos); me.root.rotation.y = yaw;
 }
 // Lallan waits at the crossing. He turns to you, asks his question, then holds the mic out for your answer.
+const ASK = 'सचिव जी, स्वागत है। आपका कमरा तैयार है, बस उसमें दो सौ कुर्सियाँ हैं। तो बताइए, अब क्या करेंगे?', sub = document.getElementById('sub');
 const lal = { pos: new T.Vector3(-0.55, 0, 4.7), home: 0.35, yaw: 0.35, since: 0 }; lal.pos.y = floor(lal.pos.x, lal.pos.z) ?? 0.05;
 function reporter(dt) {
   const dx = pos.x - lal.pos.x, dz = pos.z - lal.pos.z, d = Math.hypot(dx, dz), near = d < 6, close = d < 2.7, A = lallan.actor, f = lallan.face, toYou = Math.atan2(dx, dz), diff = angTo(lal.yaw, near ? toYou : lal.home);
   lal.turning = Math.abs(diff) > (lal.turning ? 0.06 : 0.45); if (lal.turning) lal.yaw += Math.sign(diff) * Math.min(Math.abs(diff), dt * 2.4); A.speed = lal.turning ? 0.5 : 0;
-  lal.since = close ? lal.since + dt : 0; const asking = close && lal.since > 0.4 && lal.since < 4.2;
+  lal.since = close ? lal.since + dt : 0; if (!near) lal.asked = false;
+  if (close && lal.since > 0.4 && !lal.asked) { // he asks once each time you walk up, in Bulbul's voice; without a voice his lips still move
+    lal.asked = true; lal.ask = 'wait'; sub.hidden = false; sub.innerHTML = `${ASK}<small>लल्लन, कसम से न्यूज़</small>`;
+    speak(ASK, 'rahul', 1.15).then(v => { lal.ask = 'say'; f.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; return v.done; }, () => { lal.ask = 'say'; return new Promise(ok => setTimeout(ok, 3800)); }).finally(() => { f.voice = null; lal.ask = null; sub.hidden = true; });
+  }
+  const asking = lal.ask === 'say';
   A.holdGoal = close ? 1 : 0; A.offerGoal = close && !asking && lal.since > 1 ? 1 : 0; A.gestureGoal = asking ? 0.8 : 0; f.talking = asking; f.mood = !close ? 'calm' : asking ? 'warm' : 'doubtful'; A.aimLook.set(near ? T.MathUtils.clamp(angTo(lal.yaw, toYou), -0.9, 0.9) : 0, 0);
   lallan.root.position.copy(lal.pos); lallan.root.rotation.y = lal.yaw; if (close && vel < 0.2) me.actor.aimLook.set(T.MathUtils.clamp(angTo(yaw, Math.atan2(-dx, -dz)), -0.9, 0.9), 0);
 }
