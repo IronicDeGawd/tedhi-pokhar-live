@@ -7,6 +7,10 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
     npm install
     npm run dev        # then open the address it prints
 
+For voices, create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Without it the game still runs, with subtitles only.
+
+Walk up to Lallan and he asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound.
+
 WASD to walk, drag to look, scroll to zoom, T to make Lallan talk. On a phone, left thumb walks and right thumb looks.
 Add `?q=0`, `?q=1` or `?q=2` to the address for light, balanced or full quality.
 
