@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { EffectComposer, RenderPass, EffectPass, SMAAEffect, SMAAPreset, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect } from 'postprocessing';
+import { EffectComposer, RenderPass, EffectPass, SMAAEffect, SMAAPreset, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect, Effect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { skyMaterial, SUN_DIR, FOG, time } from './world.js';
 
@@ -26,7 +26,9 @@ export function createStage({ quality = 2, studio = false } = {}) {
   composer.addPass(new RenderPass(scene, camera));
   const ao = new N8AOPostPass(scene, camera, 1, 1); Object.assign(ao.configuration, { aoRadius: studio ? 0.22 : 0.55, distanceFalloff: 0.6, intensity: 2.0, color: new T.Color('#24180f'), gammaCorrection: false, halfRes: false, accumulate: false }); ao.setQualityMode(quality === 2 ? 'High' : 'Medium'); composer.addPass(ao);
   const bc = new BrightnessContrastEffect({ brightness: 0.03, contrast: 0.205 }), tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
-  composer.addPass(new EffectPass(camera, new BloomEffect({ intensity: 0.42, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.68 }), tone, bc, new HueSaturationEffect({ saturation: 0.21 }), new VignetteEffect({ offset: 0.32, darkness: 0.42 })));
+  // Contrast and saturation push dark, coloured pixels below zero. Left alone they turn into white patches on real graphics cards, so they are stopped at black before the vignette.
+  const black = new Effect('Black', 'void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) { outputColor = vec4(max(inputColor.rgb, 0.0), inputColor.a); }');
+  composer.addPass(new EffectPass(camera, new BloomEffect({ intensity: 0.42, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.68 }), tone, bc, new HueSaturationEffect({ saturation: 0.21 }), black, new VignetteEffect({ offset: 0.32, darkness: 0.42 })));
   composer.addPass(new EffectPass(camera, new SMAAEffect({ preset: SMAAPreset.HIGH })));
   const resize = () => { composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener('resize', resize); resize();
   return { renderer, scene, camera, composer, sun, aimSun, sky, time, ao };
