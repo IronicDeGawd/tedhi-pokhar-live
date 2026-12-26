@@ -12,7 +12,7 @@ const top = Math.max(...env) * 0.6, lv = env.map(v => Math.min(1, v / top));
 // 3. the film, frame by frame
 const M = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.glb': 'model/gltf-binary' };
 const srv = http.createServer(async (q, s) => { try { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname); const d = await readFile(join('dist', u === '/' ? 'index.html' : u)); s.writeHead(200, { 'content-type': M[extname(u) || '.html'] || 'application/octet-stream' }); s.end(d); } catch { s.writeHead(404); s.end(); } }).listen(0);
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ args: process.env.GPU ? ['--use-gl=angle', '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const pg = await b.newPage({ viewport: { width: +w, height: +h } }); pg.on('pageerror', e => console.log('pageerror', e.message));
 await pg.goto(`http://localhost:${srv.address().port}/?still=1&q=1`); await pg.waitForFunction(() => document.title === 'done', null, { timeout: 90000 });
 await pg.addStyleTag({ content: '#hint{display:none!important}#tag{position:fixed;left:16px;top:14px;padding:6px 12px;border-radius:6px;background:#1b140cd9;color:#ffd97a;font-size:16px}' });
