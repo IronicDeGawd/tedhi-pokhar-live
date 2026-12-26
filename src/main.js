@@ -3,6 +3,7 @@ import { createStage } from './stage.js';
 import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
 import { createGame } from './game.js';
+import { createChairs } from './chairs.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
@@ -17,6 +18,7 @@ function floor(x, z) { // height in metres, or null where something is in the wa
   const g = (a, b) => nav.h[b * nav.n + a], c = g(Math.round(u), Math.round(v)); if (c <= -900) return null; const k = [g(i, j), g(i + 1, j), g(i, j + 1), g(i + 1, j + 1)].map(h => (h <= -900 ? c : h));
   return ((k[0] * (1 - fu) + k[1] * fu) * (1 - fv) + (k[2] * (1 - fu) + k[3] * fu) * fv) / 100;
 }
+const chairs = createChairs(scene, floor); chairs.set('blocked');
 const pos = new T.Vector3(num('x', 0.75), 0, num('z', 9.2)); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
 const keys = new Set(), stick = new T.Vector2();
 addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });
@@ -33,7 +35,8 @@ function walk(dt) {
   inp.set((keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x, 0, (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) + stick.y);
   const go = Math.min(1, inp.length()), fast = keys.has('ShiftLeft') || keys.has('ShiftRight'); vel += (go * (fast ? 2.5 : 1.45) - vel) * Math.min(1, dt * 8);
   if (go > 0.05) { inp.applyAxisAngle(Y, camYaw).normalize(); yaw += angTo(yaw, Math.atan2(inp.x, inp.z)) * Math.min(1, dt * 9); }
-  if (vel > 0.03) { const s = vel * dt, dx = Math.sin(yaw) * s, dz = Math.cos(yaw) * s, ok = (x, z) => { const h = floor(x, z); return h !== null && Math.abs(h - pos.y) < 0.36 && Math.hypot(x - lal.pos.x, z - lal.pos.z) > 0.95; }; let moved = false; for (const [x, z] of [[dx, dz], [dx, 0], [0, dz]]) if ((x || z) && ok(pos.x + x * 1.0, pos.z + z * 1.0)) { pos.x += x; pos.z += z; moved = true; break; } if (!moved) vel *= 0.6; }
+  // Walls, Lallan and chairs stop you. A chair never traps you: you can always move away from one you are already touching.
+  if (vel > 0.03) { const s = vel * dt, dx = Math.sin(yaw) * s, dz = Math.cos(yaw) * s, ok = (x, z) => { const h = floor(x, z); return h !== null && Math.abs(h - pos.y) < 0.36 && Math.hypot(x - lal.pos.x, z - lal.pos.z) > 0.95 && chairs.blocks.every(b => { const d = Math.hypot(x - b.x, z - b.z); return d > b.r + 0.22 || d > Math.hypot(pos.x - b.x, pos.z - b.z); }); }; let moved = false; for (const [x, z] of [[dx, dz], [dx, 0], [0, dz]]) if ((x || z) && ok(pos.x + x * 1.0, pos.z + z * 1.0)) { pos.x += x; pos.z += z; moved = true; break; } if (!moved) vel *= 0.6; }
   pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel; me.root.position.copy(pos); me.root.rotation.y = yaw;
 }
 // Lallan waits at the crossing. He turns to you, asks his question, then holds the mic out for your answer.
@@ -78,7 +81,7 @@ function hold(name) {
 }
 function release() { cut = null; camera.fov = 38; camera.updateProjectionMatrix(); me.root.visible = true; }
 const stand = (x, z) => { pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(lal.pos.x - x, lal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, facing Lallan
-const game = still ? null : await createGame({ lallan, lal, pos, tv: world.group.userData.tv, stand });
+const game = still ? null : await createGame({ lallan, lal, pos, tv: world.group.userData.tv, stand, onLayout: name => chairs.set(name) });
 window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } reporter(dt); aimSun(pos); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Lallan is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -89,7 +92,7 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; reporter(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render();
 };
-window.__game = { game, me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+window.__game = { game, chairs, layout: name => chairs.set(name), me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 document.getElementById('load')?.remove();
 if (still) { __render({ view: p.get('v') || 'crossing' }); document.title = 'done'; } else {
   const timer = new T.Timer(); renderer.setAnimationLoop(ts => { timer.update(ts); __step(timer.getElapsed(), Math.min(0.05, timer.getDelta())); });

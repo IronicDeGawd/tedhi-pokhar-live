@@ -75,6 +75,7 @@ export async function createGame({ lallan, lal, pos, tv, stand, onLayout = () =>
   }
 
   async function play() {
+    onLayout(S.layout);
     if (S.at === 'ARRIVE') {
       goal(ep.objective); await until(() => near(lal.pos.x, lal.pos.z, 2.7));
       go('PROBLEM'); goal(''); stand(0.62, 6.53); for (const l of ep.problem) await say('lallan', l, 'warm');
