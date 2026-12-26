@@ -2,7 +2,7 @@ import * as T from 'three';
 import { createStage } from './stage.js';
 import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
-import { speak } from './speak.js';
+import { createGame } from './game.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
@@ -19,7 +19,7 @@ function floor(x, z) { // height in metres, or null where something is in the wa
 }
 const pos = new T.Vector3(num('x', 0.75), 0, num('z', 9.2)); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
 const keys = new Set(), stick = new T.Vector2();
-addEventListener('keydown', ev => { if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });
+addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });
 addEventListener('keyup', ev => keys.delete(ev.code)); addEventListener('blur', () => keys.clear());
 const cv = renderer.domElement; let drag = null, move = null;
 cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); if (ev.pointerType === 'touch' && ev.clientX < innerWidth * 0.42 && !move) move = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; else drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; });
@@ -37,18 +37,13 @@ function walk(dt) {
   pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel; me.root.position.copy(pos); me.root.rotation.y = yaw;
 }
 // Lallan waits at the crossing. He turns to you, asks his question, then holds the mic out for your answer.
-const ASK = 'सचिव जी, स्वागत है। आपका कमरा तैयार है, बस उसमें दो सौ कुर्सियाँ हैं। तो बताइए, अब क्या करेंगे?', sub = document.getElementById('sub');
 const lal = { pos: new T.Vector3(-0.55, 0, 4.7), home: 0.35, yaw: 0.35, since: 0 }; lal.pos.y = floor(lal.pos.x, lal.pos.z) ?? 0.05;
 function reporter(dt) {
   const dx = pos.x - lal.pos.x, dz = pos.z - lal.pos.z, d = Math.hypot(dx, dz), near = d < 6, close = d < 2.7, A = lallan.actor, f = lallan.face, toYou = Math.atan2(dx, dz), diff = angTo(lal.yaw, near ? toYou : lal.home);
   lal.turning = Math.abs(diff) > (lal.turning ? 0.06 : 0.45); if (lal.turning) lal.yaw += Math.sign(diff) * Math.min(Math.abs(diff), dt * 2.4); A.speed = lal.turning ? 0.5 : 0;
-  lal.since = close ? lal.since + dt : 0; if (!near) lal.asked = false;
-  if (close && lal.since > 0.4 && !lal.asked) { // he asks once each time you walk up, in Bulbul's voice; without a voice his lips still move
-    lal.asked = true; lal.ask = 'wait'; sub.hidden = false; sub.innerHTML = `${ASK}<small>लल्लन, कसम से न्यूज़</small>`;
-    speak(ASK, 'rahul', 1.15).then(v => { lal.ask = 'say'; f.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; return v.done; }, () => { lal.ask = 'say'; return new Promise(ok => setTimeout(ok, 3800)); }).finally(() => { f.voice = null; lal.ask = null; sub.hidden = true; });
-  }
-  const asking = lal.ask === 'say';
-  A.holdGoal = close ? 1 : 0; A.offerGoal = close && !asking && lal.since > 1 ? 1 : 0; A.gestureGoal = asking ? 0.8 : 0; f.talking = asking; f.mood = !close ? 'calm' : asking ? 'warm' : 'doubtful'; A.aimLook.set(near ? T.MathUtils.clamp(angTo(lal.yaw, toYou), -0.9, 0.9) : 0, 0);
+  lal.since = close ? lal.since + dt : 0;
+  const asking = game ? lal.ask === 'say' : lal.ask === 'say' || (lal.ask === undefined && close && lal.since > 0.4 && lal.since < 4.2); // the game decides when he speaks; the review film times it itself
+  A.holdGoal = close || lal.ask ? 1 : 0; A.offerGoal = (game ? lal.offer : close && !asking && lal.since > 1) ? 1 : 0; A.gestureGoal = asking ? 0.8 : 0; f.talking = asking; f.mood = lal.mood || (!close ? 'calm' : asking ? 'warm' : 'doubtful'); A.aimLook.set(near ? T.MathUtils.clamp(angTo(lal.yaw, toYou), -0.9, 0.9) : 0, 0);
   lallan.root.position.copy(lal.pos); lallan.root.rotation.y = lal.yaw; if (close && vel < 0.2) me.actor.aimLook.set(T.MathUtils.clamp(angTo(yaw, Math.atan2(-dx, -dz)), -0.9, 0.9), 0);
 }
 function follow(dt) {
@@ -75,7 +70,16 @@ window.__render = o => { // o: you, o.l: Lallan
   if (o.p) { pos.set(o.p[0], 0, o.p[1]); pos.y = floor(pos.x, pos.z) ?? 0.05; } if (o.yaw !== undefined) yaw = o.yaw; const l = o.l || {}; if (l.p) { lal.pos.set(l.p[0], 0, l.p[1]); lal.pos.y = floor(l.p[0], l.p[1]) ?? 0.05; } if (l.yaw !== undefined) lal.yaw = l.yaw;
   setView(o); time.value = o.t ?? 3; camera.updateMatrixWorld(); still_(me, o, pos, yaw); still_(lallan, l, lal.pos, lal.yaw); composer.render();
 };
-window.__step = (t, dt) => { time.value = t; walk(dt); follow(dt); reporter(dt); aimSun(pos); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render(); };
+// Fixed cameras for the conversation and the bulletin. While one is held, Nikhil stands still.
+const SHOTS = { talk: { from: [-2.75, 1.55, 7.35], at: [0.1, 1.22, 5.55], fov: 40 }, tv: { from: [5.673, 1.982, -5.45], at: [5.934, 1.87, -6.363], fov: 33 } }; let cut = null; // the tv shot faces the screen, measured from the model, aimed low so the subtitle sits under the set
+function hold(name) {
+  const v = SHOTS[name]; if (cut !== name) { cut = name; camera.fov = v.fov; camera.updateProjectionMatrix(); keys.clear(); stick.set(0, 0); }
+  vel = 0; me.actor.speed = 0; me.root.position.copy(pos); me.root.rotation.y = yaw; me.root.visible = name !== 'tv'; camera.position.set(...v.from); camera.lookAt(at.set(...v.at));
+}
+function release() { cut = null; camera.fov = 38; camera.updateProjectionMatrix(); me.root.visible = true; }
+const stand = (x, z) => { pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(lal.pos.x - x, lal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, facing Lallan
+const game = still ? null : await createGame({ lallan, lal, pos, tv: world.group.userData.tv, stand });
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } reporter(dt); aimSun(pos); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Lallan is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
@@ -85,7 +89,7 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; reporter(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render();
 };
-window.__game = { me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+window.__game = { game, me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 document.getElementById('load')?.remove();
 if (still) { __render({ view: p.get('v') || 'crossing' }); document.title = 'done'; } else {
   const timer = new T.Timer(); renderer.setAnimationLoop(ts => { timer.update(ts); __step(timer.getElapsed(), Math.min(0.05, timer.getDelta())); });

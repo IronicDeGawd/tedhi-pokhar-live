@@ -1,0 +1,58 @@
+{
+  "id": "ep1",
+  "title": "कुर्सियाँ",
+  "objective": "लल्लन से मिलिए",
+  "speaker": "lallan",
+  "startLayout": "blocked",
+  "context": "Lallan asked Nikhil what he will do about the 200 wedding chairs in his room.",
+  "problem": [
+    "सचिव जी, स्वागत है। आपका कमरा तैयार है, बस उसमें दो सौ कुर्सियाँ हैं।",
+    "शिवनाथ जी ने वह जगह गुप्ता जी को दे दी थी। शादी का सामान है।"
+  ],
+  "ask": "तो बताइए, अब क्या करेंगे?",
+  "clarify": [
+    "मतलब कुर्सियाँ वापस जाएँगी, यहीं रहेंगी, या बाहर निकलेंगी?",
+    "कैमरा चालू है सचिव जी, ज़रा साफ़ बोल दीजिए।"
+  ],
+  "choices": {
+    "return": {
+      "label": "गुप्ता जी को वापस भेजिए",
+      "means": "The chairs should go back to Gupta ji or his tent house. Nikhil wants his room cleared by returning them.",
+      "react": "वापस? शिवनाथ जी को यह बात मैं बताऊँ या आप बताएँगे?",
+      "scores": { "trust": 5, "money": 0, "peace": -10 },
+      "file": "mixed",
+      "layout": "returned",
+      "changed": "कुर्सियाँ गुप्ता टेंट हाउस लौट गईं",
+      "bulletin": {
+        "headline": "नए सचिव ने लौटाईं 200 कुर्सियाँ",
+        "ticker": "शिवनाथ जी बोले, हमसे पूछा तक नहीं"
+      }
+    },
+    "keep": {
+      "label": "रहने दीजिए, मैं सो जाऊँगा",
+      "means": "Leave the chairs where they are. Nikhil will adjust, stay quiet or sleep in the room with them.",
+      "react": "दो सौ कुर्सियाँ, और सोने की जगह एक भी नहीं। लिख लिया।",
+      "scores": { "trust": -10, "money": 0, "peace": 5 },
+      "file": "bad",
+      "layout": "slept",
+      "changed": "कुर्सियाँ कमरे में ही रहीं, बीच में एक चारपाई लग गई",
+      "bulletin": {
+        "headline": "कुर्सियों के बीच सोए नए सचिव",
+        "ticker": "गुप्ता जी बोले, लड़का समझदार है"
+      }
+    },
+    "meeting": {
+      "label": "बाहर लगाइए, सबको बुलाइए",
+      "means": "Take the chairs outside and use them to seat the villagers for an open meeting or gathering.",
+      "react": "पहले ही दिन खुली बैठक? चाय का हिसाब कौन देगा?",
+      "scores": { "trust": 10, "money": -5, "peace": -5 },
+      "file": "good",
+      "layout": "meeting",
+      "changed": "कुर्सियाँ पीपल के चबूतरे के सामने खुली बैठक के लिए लग गईं",
+      "bulletin": {
+        "headline": "पहले दिन ही सचिव ने बिठाया पूरा गाँव",
+        "ticker": "कुर्सियाँ कम पड़ीं, राय ज़्यादा"
+      }
+    }
+  }
+}
