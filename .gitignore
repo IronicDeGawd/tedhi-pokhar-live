@@ -1,0 +1,6 @@
+node_modules
+dist
+dist_review
+shots
+refs
+.env*
