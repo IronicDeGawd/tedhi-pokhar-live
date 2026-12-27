@@ -68,4 +68,4 @@ The village, characters, signs and shop names are original.
 
 ## Rights
 
-All rights reserved by [IronicDeGawd](https://github.com/IronicDeGawd) and [pandeyVasu](https://github.com/pandeyVasu). This is not open source: the repository is public so it can be reviewed, not reused. No copying, no reuse of the code or assets in other projects, no scraping, and no use for training or improving AI models. AI assistants run by either owner on their own instructions may work on the repository as normal. The full terms are in [LICENSE](LICENSE).
+All rights reserved by [IronicDeGawd](https://github.com/IronicDeGawd) and [pandeyVasu](https://github.com/pandeyVasu). This is not open source: the repository is public so it can be reviewed, not reused. No copying, no reuse of the code or assets in other projects, no scraping, and no use for training or improving AI models. Any AI system may test and score it to review or judge it, but may not build on it. AI assistants run by either owner on their own instructions may work on the repository as normal. The full terms are in [LICENSE](LICENSE).
