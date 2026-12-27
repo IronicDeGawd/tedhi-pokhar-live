@@ -38,6 +38,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
     NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
     node tools/speedtest.mjs     # how the picture level is picked, no browser needed
+    node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
 
 ## What is where
@@ -55,6 +56,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
 | `src/stage.js` | Sun, shadows, contact shading, colour grade, picture levels |
 | `src/loading.js` | The loading screen's progress, and what it says if the download fails |
+| `src/title.js` | The title screen: play, continue or start again, and a warning when speaking cannot work |
 | `src/speed.js` | Picks the picture level and changes it if the game slows down |
 | `src/panel.js` | The `?dev` panel |
 | `src/face.js` | Talking, blinking, looking and moods for a one-piece character |
