@@ -5,6 +5,7 @@ import { defineConfig, loadEnv } from 'vite';
 const sarvam = env => ({
   name: 'sarvam',
   configureServer(server) {
+    server.middlewares.use('/api/health', (req, res) => { const hear = env.PRETEND_ANSWER === '1'; res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ hear, match: hear, speak: !!env.SARVAM_API_KEY })); });
     server.middlewares.use('/api/speak', async (req, res) => {
       const send = (code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type }); res.end(body); };
       try {

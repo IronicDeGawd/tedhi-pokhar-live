@@ -15,6 +15,7 @@ export function createLoading() {
     bytes: name => ev => { got[name] = Math.min(ev.loaded, BYTES[name] || 0); show(0.8 * Object.values(got).reduce((a, b) => a + b, 0) / ALL); },
     textures: () => (idle ? null : new Promise(ok => { freed = ok; })), // every picture has arrived
     async step(k, text) { show(k); if (say && text) say.textContent = text; await breathe(); },
-    async done() { show(1); removeEventListener('error', oops); removeEventListener('unhandledrejection', oops); if (!box) return; box.classList.add('gone'); setTimeout(() => box.remove(), 700); },
+    ready() { show(1); removeEventListener('error', oops); removeEventListener('unhandledrejection', oops); }, // everything is in: from here the same picture is the title screen
+    done() { this.ready(); if (!box) return; box.classList.add('gone'); setTimeout(() => box.remove(), 700); },
   };
 }

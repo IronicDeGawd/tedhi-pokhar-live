@@ -114,7 +114,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, marker, onLayout 
   }
   function card(label, ...parts) { // resolves when its button is pressed
     const next = el('button', label); sum.replaceChildren(...parts, next); sum.hidden = false; sum.scrollTop = 0; next.focus({ preventScroll: true });
-    return new Promise(ok => { next.onclick = () => { sum.hidden = true; ok(); }; });
+    const from = performance.now(); return new Promise(ok => { next.onclick = () => { if (performance.now() - from < 500) return; sum.hidden = true; ok(); }; }); // a press meant to skip the last line must not close a card nobody has read
   }
 
   async function play() {
@@ -138,9 +138,11 @@ export async function createGame({ pintu, pal, pos, tv, stand, marker, onLayout 
     }
     goal('कड़ी 2 जल्द आ रही है');
   }
-  play().catch(e => console.error('episode', e));
+  onLayout(S.layout); // the saved village is set up behind the title screen
 
   return {
+    saved: S.at !== 'ROAM',
+    begin(over) { if (over) { S = fresh(); try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } } play().catch(e => console.error('episode', e)); }, // from the title screen
     get state() { return S.at; }, get save() { return S; },
     get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' ? 'tv' : ['GOSSIP', 'SUMMARY', 'CARD'].includes(S.at) ? 'tea' : null; }, // the fixed camera for this moment, if any
     get joined() { return S.at !== 'ROAM'; }, // once you have met, Pintu walks with you

@@ -1,5 +1,6 @@
 // A line voiced by Sarvam's Bulbul through the game's own server. `level()` is the loudness right now, for the lips.
 let ctx; const after = ms => new Promise(ok => setTimeout(ok, ms));
+export const wake = () => { ctx ||= new AudioContext(); ctx.resume().catch(() => {}); }; // called from a press: phones allow sound only then
 export async function speak(text, speaker, pace) {
   const r = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, speaker, pace }), signal: AbortSignal.timeout(6000) });
   if (!r.ok) throw new Error('speak ' + r.status);

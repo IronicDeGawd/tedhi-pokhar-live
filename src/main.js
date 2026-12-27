@@ -8,6 +8,7 @@ import { createMarker } from './marker.js';
 import { createPal } from './pal.js';
 import { createLoading } from './loading.js';
 import { createSpeed } from './speed.js';
+import { createTitle } from './title.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
@@ -33,7 +34,7 @@ cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); i
 cv.addEventListener('pointermove', ev => { if (drag?.id === ev.pointerId) { camYaw -= (ev.clientX - drag.x) * 0.005; camPitch = T.MathUtils.clamp(camPitch + (ev.clientY - drag.y) * 0.004, -0.22, 0.95); drag.x = ev.clientX; drag.y = ev.clientY; } if (move?.id === ev.pointerId) stick.set((ev.clientX - move.x) / 55, (ev.clientY - move.y) / 55).clampLength(0, 1); });
 const end = ev => { if (drag?.id === ev.pointerId) drag = null; if (move?.id === ev.pointerId) { move = null; stick.set(0, 0); } }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 cv.addEventListener('wheel', ev => { ev.preventDefault(); camDist = T.MathUtils.clamp(camDist * Math.exp(ev.deltaY * 0.001), 1.1, 9); }, { passive: false });
-document.getElementById('hint')?.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
+const hintEl = document.getElementById('hint'); hintEl?.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
 
 const inp = new T.Vector3(), eye = new T.Vector3(), at = new T.Vector3(), Y = new T.Vector3(0, 1, 0), ray = new T.Raycaster(); const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 function walk(dt) {
@@ -51,7 +52,7 @@ function company(dt) { // Pintu, and Nikhil's glance at him while they stand and
   if (close && vel < 0.2 && !joined) me.actor.aimLook.set(T.MathUtils.clamp(angTo(yaw, toHim), -0.9, 0.9), 0);
 }
 function follow(dt) {
-  at.set(pos.x, pos.y + 1.34, pos.z).add(eye.set(0.42, 0, 0).applyAxisAngle(Y, camYaw)); const cp = Math.cos(camPitch); let d = camDist; eye.set(Math.sin(camYaw) * cp, Math.sin(camPitch), Math.cos(camYaw) * cp);
+  lens(upright() ? 54 : 38); at.set(pos.x, pos.y + 1.34, pos.z).add(eye.set(upright() ? 0.15 : 0.42, 0, 0).applyAxisAngle(Y, camYaw)); const cp = Math.cos(camPitch); let d = camDist; eye.set(Math.sin(camYaw) * cp, Math.sin(camPitch), Math.cos(camYaw) * cp);
   for (let s = 0.5; s <= camDist; s += 0.2) { const h = floor(at.x + eye.x * s, at.z + eye.z * s); if (h === null && at.y + eye.y * s < 3.4) { d = Math.max(0.9, s - 0.35); break; } }
   camNow += (d - camNow) * Math.min(1, dt * (d < camNow ? 14 : 3)); camera.position.copy(at).addScaledVector(eye, camNow); camera.position.y = Math.max(camera.position.y, pos.y + 0.25); camera.lookAt(at);
   const rel = angTo(yaw, camYaw + Math.PI); me.actor.aimLook.set(vel > 0.2 ? 0 : T.MathUtils.clamp(-rel, -0.8, 0.8) * 0.6 * -1, camPitch * 0.4 - 0.1);
@@ -76,11 +77,16 @@ window.__render = o => { // o: you, o.l: Pintu
 };
 // Fixed cameras for the conversations. While one is held, Nikhil stands still. `tv` is only for the news, which is switched off.
 const SHOTS = { talk: { from: [-2.75, 1.55, 7.35], at: [0.1, 1.22, 5.55], fov: 40 }, tea: { from: [4.2, 1.5, 1.1], at: [4.3, 1.2, -2.9], fov: 40 }, tv: { from: [5.673, 1.982, -5.45], at: [5.934, 1.87, -6.363], fov: 33 } }; let cut = null; // the tv shot faces the screen, measured from the model, aimed low so the subtitle sits under the set
+const upright = () => camera.aspect < 1, lens = fov => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }; // a phone held upright; checked every frame, because it can be turned at any moment
 function hold(name) {
-  const v = SHOTS[name]; if (cut !== name) { cut = name; camera.fov = v.fov; camera.updateProjectionMatrix(); keys.clear(); stick.set(0, 0); }
-  vel = 0; me.actor.speed = 0; me.root.position.copy(pos); me.root.rotation.y = yaw; me.root.visible = name !== 'tv'; camera.position.set(...v.from); camera.lookAt(at.set(...v.at));
+  const v = SHOTS[name]; if (cut !== name) { cut = name; keys.clear(); stick.set(0, 0); }
+  vel = 0; me.actor.speed = 0; me.root.position.copy(pos); me.root.rotation.y = yaw; me.root.visible = name !== 'tv';
+  if (upright() && name !== 'tv') { // two people side by side do not fit: look over Nikhil's shoulder at Pintu instead
+    const dx = Math.sin(yaw), dz = Math.cos(yaw); lens(46); camera.position.set(pos.x - dx * 0.95 - dz * 0.5, pos.y + 1.62, pos.z - dz * 0.95 + dx * 0.5); camera.lookAt(at.set(pal.pos.x + dz * 0.1, pal.pos.y + 1.15, pal.pos.z - dx * 0.1)); return;
+  }
+  lens(v.fov); camera.position.set(...v.from); camera.lookAt(at.set(...v.at));
 }
-function release() { cut = null; camera.fov = 38; camera.updateProjectionMatrix(); me.root.visible = true; }
+function release() { cut = null; me.root.visible = true; }
 const stand = (x, z, his) => { if (his) pal.place(his[0], his[1], x, z); pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(pal.pos.x - x, pal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, and Pintu on `his` if given, facing each other
 // The story marker, and how to find it: distance next to the goal, and an arrow at the screen edge when the marker is out of view.
 const marker = createMarker(scene, time), distEl = document.getElementById('dist'), arrowEl = document.getElementById('arrow'), ndc = new T.Vector3();
@@ -93,7 +99,7 @@ function guide(shot) {
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
 const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout });
-window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } marker.update(t); guide(shot); company(dt); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render(); };
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
@@ -113,6 +119,7 @@ if (still) { stage.setLevel(stage.top); stage.shade.every = 1; __render({ view: 
   const hidden = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; hidden.push(o); } }); __step(0, 0); for (const o of hidden) o.frustumCulled = true; // draw everything once, so nothing is sent to the graphics card mid-walk
   await loading.step(0.98); if (!p.has('fixed')) speed.pick(() => __step(0, 0)); // ?fixed keeps the starting level, for tests
   const panel = p.has('dev') ? (await import('./panel.js')).createPanel({ stage, speed, world }) : null;
+  loading.ready(); const over = await createTitle(game.saved); keys.clear(); game.begin(over); // nothing moves or draws until they press play
   const timer = new T.Timer(); renderer.setAnimationLoop(ts => { timer.update(ts); const t = performance.now(); __step(timer.getElapsed(), Math.min(0.05, timer.getDelta())); if (!p.has('fixed')) speed.frame(ts); panel?.frame(ts, performance.now() - t); });
   loading.done();
 }
