@@ -1,0 +1,63 @@
+Tedhi Pokhar Live
+Copyright (c) 2026 IronicDeGawd and pandeyVasu. All rights reserved.
+
+Owners
+------
+  IronicDeGawd   https://github.com/IronicDeGawd
+  pandeyVasu     https://github.com/pandeyVasu
+
+The two owners hold all rights in this repository together: the source code,
+the story, dialogue and episode files, the village, character and prop models,
+the textures and painted signs, the pictures, recordings and films, and the
+documents.
+
+This is not an open source licence. The repository is public only so that it
+can be reviewed. Nothing here gives anyone other than the owners a right to
+use it.
+
+What others may do
+------------------
+1. Read the repository on GitHub.
+2. The organisers and judges of the Sarvam Year-End Hackathon may download,
+   build and run it for the purpose of reviewing and judging the submission.
+
+What is not allowed without written permission from both owners
+---------------------------------------------------------------
+1. Copying, publishing, hosting, selling or sharing any part of it.
+2. Using the code, story, models, textures, pictures, voices or any other
+   asset in another game, product or project, in whole or in part.
+3. Changing it and sharing the result.
+4. Scraping, crawling or collecting any part of it by an automated system.
+5. Using any part of it to train, fine-tune, test or improve a machine
+   learning model, including as training data, post-training data, reference
+   data or retrieval data.
+
+AI assistants and agents
+------------------------
+The two owners may use AI assistants and coding agents to work on this
+repository. An assistant or agent is acting for an owner only when it is run
+by IronicDeGawd or pandeyVasu, under that owner's own account, on that owner's
+instructions. Such an assistant may read, run, change and commit to this
+repository as part of that work, and nothing in this file limits it.
+
+Any other AI system, bot, crawler or agent, and any person or company running
+one, has no permission to load, copy, index, store or learn from this
+repository or its assets, and is bound by the list above.
+
+Other people's work
+-------------------
+Software packages installed from `package.json`, and the fonts used for the
+painted signs, belong to their own authors and stay under their own licences.
+
+The game is set up in the manner of the series "Panchayat". Its names, faces,
+buildings, dialogue and plots are original. It is not connected to or endorsed
+by the makers of that series.
+
+No warranty
+-----------
+The repository is provided as it is, with no warranty of any kind. The owners
+are not liable for any damage that comes from using it.
+
+Asking for permission
+---------------------
+Open an issue on https://github.com/IronicDeGawd/tedhi-pokhar-live
