@@ -139,7 +139,11 @@ Each episode is one JSON file, so writing does not need code changes.
 
 ## Saving
 
-Save after `CHANGE` and after `CARD`, in the browser: episode, scores, choices made, service file, scene layouts and language. If saving is blocked, the game continues for that session. Offer "Start again" on the title screen.
+Save after `CHANGE` and after `CARD`, in the browser: episode, scores, choices made, service file, scene layouts and language. If saving is blocked, the game continues for that session. With a save, the title screen offers "Continue" and "Start again".
+
+## Title screen
+
+The loading picture stays up and its progress bar gives way to the buttons. Nothing moves until the player presses play, and that press also lets the browser play sound. If the browser offers no microphone, or `GET /api/health` does not answer `hear` and `match` as true, the title screen says so in one line.
 
 ## Skipping and access
 

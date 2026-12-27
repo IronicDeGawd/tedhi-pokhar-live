@@ -18,6 +18,13 @@ export function createMic() {
   };
 }
 
+// Why speaking would not work here, or '' when all is well. Asked on the title screen, so nobody finds out in the middle of the story.
+export async function trouble() {
+  if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) return 'यह ब्राउज़र यहाँ माइक नहीं दे रहा। इस खेल में बोलकर जवाब देना होता है, इसलिए https वाला लिंक किसी नए ब्राउज़र में खोलिए।';
+  try { const r = await fetch('/api/health', { signal: AbortSignal.timeout(5000) }), h = await r.json(); if (r.ok && h.hear && h.match) return ''; } catch { /* no answer is the same as down */ }
+  return 'आवाज़ समझने वाला सर्वर अभी बंद है। गाँव घूम सकते हैं, पर जवाब अभी नहीं पहुँचेगा।';
+}
+
 // The server turns the recording into words and picks a choice, or none. Shape: { text, choice }.
 export async function answer(episode, blob) {
   const r = await fetch(`/api/answer?episode=${encodeURIComponent(episode)}&lang=hi-IN`, { method: 'POST', headers: { 'content-type': blob.type }, body: blob, signal: AbortSignal.timeout(8000) });

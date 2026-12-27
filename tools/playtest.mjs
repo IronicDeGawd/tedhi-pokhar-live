@@ -16,7 +16,11 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
     await pg.screenshot({ path: `${dir}/${id}-${name}.jpg`, type: 'jpeg', quality: 85, timeout: 60000 }); if (nodraw) await pg.evaluate(() => { window.__draw = false; });
   };
   const to = async (want, skip = true) => { for (let i = 0; i < 120; i++) { if (await state() === want) return true; if (skip) await pg.keyboard.press('Space'); await pg.waitForTimeout(150); } return false; };
-  console.log(id); await pg.goto(URL_ + (n === 2 ? '?dev' : '')); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 });
+  const title = () => pg.waitForSelector('#play', { timeout: 90000 }), press = async (b = '#play') => { await title(); await pg.click(b); await pg.waitForSelector('#load', { state: 'detached', timeout: 15000 }); };
+  await pg.route('**/api/health', r => r.fulfill(n === 0 ? { status: 503, json: {} } : { json: { hear: true, match: true, speak: true } }));
+  console.log(id); await pg.goto(URL_ + (n === 2 ? '?dev' : '')); await title(); await pg.waitForTimeout(400); await shot('0-title');
+  check(await pg.isHidden('#anew') && !(await pg.evaluate(() => __game.marker.on)), 'the title screen waits, with nothing to continue');
+  check(await pg.isVisible('#warn') === (n === 0), n === 0 ? 'it says when the speech server is down' : 'no warning when the speech server is up'); await press();
   check(await state() === 'ROAM' && await pg.textContent('#goaltext') === ep.objective, 'starts roaming with the objective'); await pg.waitForTimeout(500); await shot('1-roam');
   check(await pg.evaluate(() => __game.marker.on) && /\d+ मी/.test(await pg.textContent('#dist')), 'a marker is lit and its distance is shown');
   await pg.keyboard.down('KeyW'); const walked = await to('PROBLEM', false); await pg.keyboard.up('KeyW'); check(walked, 'walking into the marker starts the problem'); // he starts facing it
@@ -43,22 +47,26 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
   } else await pg.keyboard.press(`Digit${n + 1}`); // by the ?dev keys
   check(await to('CHANGE'), 'the answer leads to the change');
   const s = await pg.evaluate(() => __game.game.save); check(s.layout === c.layout && s.scores.trust === 50 + c.scores.trust && s.scores.peace === 50 + c.scores.peace && s.file[0].mark === c.file, 'scores, layout and file come from the episode file');
-  await pg.reload(); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 }); check(await state() === 'CHANGE', 'reload continues from the save');
+  await pg.reload(); await title(); check(await pg.isVisible('#anew') && (await pg.textContent('#play')).includes('जारी'), 'with a save the title offers both continue and start again'); await press(); check(await state() === 'CHANGE', 'continue goes on from the save');
   check(await pg.waitForFunction(() => __game.marker.on && Math.abs(__game.marker.pos.x - 5) < 0.01, null, { timeout: 5000 }).then(() => true, () => false), 'a marker is lit at the tea stall');
   await pg.evaluate(() => { __game.pos.set(0.62, 0.05, 6.53); }); await pg.keyboard.down('KeyW'); await pg.waitForTimeout(3500); const gap = await pg.evaluate(() => Math.hypot(__game.pos.x - __game.pal.pos.x, __game.pos.z - __game.pal.pos.z)); await shot('4b-walking'); await pg.keyboard.up('KeyW');
   check(gap > 0.4 && gap < 2.2, `Pintu walks with you (${gap.toFixed(1)} m away)`);
   await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8)); check(await to('GOSSIP', false), 'stepping into it starts the talk at the tea stall'); check((await pg.textContent('#sub')).startsWith(c.gossip[0]), 'Pintu tells what the village says about this choice');
   await pg.waitForTimeout(1200); check(await pg.evaluate(() => Math.hypot(__game.pos.x - __game.pal.pos.x, __game.pos.z - __game.pal.pos.z)) < 1.6, 'they stand together'); await shot('5-gossip');
-  check(await to('SUMMARY'), 'the talk leads to the summary'); await pg.waitForTimeout(300); await shot('6-summary');
+  check(await to('SUMMARY'), 'the talk leads to the summary'); await pg.waitForTimeout(600); await shot('6-summary');
   check((await pg.textContent('#summary')).includes(c.record), 'summary shows the service file entry'); await pg.keyboard.press('Enter'); check(await to('CARD', false), 'then the closing card');
   const bars = await pg.$$eval('#summary .bar i', a => a.map(i => i.style.width).join()), want = ['trust', 'money', 'peace'].map(k => `${50 + c.scores[k]}%`).join();
-  check(bars === want, `the closing card shows the scores (${bars})`); await pg.waitForTimeout(300); await shot('7-closing');
+  check(bars === want, `the closing card shows the scores (${bars})`); await pg.waitForTimeout(600); await shot('7-closing');
   await pg.keyboard.press('Enter'); check(await to('FREE', false), 'continue frees the player');
   if (n === 1) { // "start again" lives on the closing card: play from the save up to it once more
     await pg.evaluate(() => { const k = 'tedhi-pokhar-save', s = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...s, at: 'CHANGE' })); });
-    await pg.reload(); await pg.waitForFunction(() => window.__game?.marker.on, null, { timeout: 90000 }); await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8));
-    await to('SUMMARY'); await pg.keyboard.press('Enter'); await to('CARD', false); await Promise.all([pg.waitForNavigation(), pg.click('#summary .ghost')]);
-    await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 }); check(await state() === 'ROAM' && await pg.evaluate(() => __game.game.save.scores.trust === 50), 'start again clears the save');
+    await pg.reload(); await press(); await pg.waitForFunction(() => __game.marker.on); await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8));
+    await to('SUMMARY'); await pg.waitForTimeout(600); await pg.keyboard.press('Enter'); await to('CARD', false); await Promise.all([pg.waitForNavigation(), pg.click('#summary .ghost')]);
+    await title(); check(await pg.isHidden('#anew') && await state() === 'ROAM' && await pg.evaluate(() => __game.game.save.scores.trust === 50), 'start again clears the save');
+  }
+  if (n === 2) { // and from the title screen
+    await pg.reload(); await press('#anew'); check(await state() === 'ROAM' && await pg.evaluate(() => __game.marker.on && __game.game.save.scores.trust === 50 && !localStorage.getItem('tedhi-pokhar-save')), 'start again on the title begins from scratch');
+    check(await pg.textContent('#goaltext') === ep.objective, 'with the first objective');
   }
   await pg.context().close();
 }

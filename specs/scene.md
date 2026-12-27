@@ -72,6 +72,8 @@ Each character supports: stand, walk, look at a point, talk with one hand moving
 | Tea stall conversation | (4.2, 1.5, 1.1) | (4.3, 1.2, -2.9) | 40 |
 | Village, establishing | (1.35, 1.55, 7.0) | (0.75, 1.9, -3.5) | 47 |
 
+On a phone held upright these two shots do not fit both people. There the camera looks over Nikhil's shoulder at Pintu instead.
+
 Cut to the conversation shot when the player is asked for a decision, and back to the follow camera afterwards.
 
 ## Pintu's behaviour
