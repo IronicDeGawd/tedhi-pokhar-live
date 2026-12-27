@@ -2,12 +2,12 @@
 // The plot lives in the episode file. Nothing here, and no model, invents choices, scores or consequences.
 import * as T from 'three';
 import '@fontsource/khand/500.css'; import '@fontsource/khand/700.css';
-import { speak } from './speak.js';
+import { speak, prepare } from './speak.js';
+import { VOICE, lines } from './voices.js';
 import { createMic, answer } from './hear.js';
 
 const $ = id => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const wait = ms => new Promise(ok => setTimeout(ok, ms)), KEY = 'tedhi-pokhar-save';
-const VOICE = { pintu: ['sunny', 1.1, 'पिंटू, पंचायत सहायक'], anchor: ['kavya', 1.2, 'कसम से न्यूज़, स्टूडियो'] };
 const NEWS = false; // DISABLED (2026-12-27): the TV bulletin. The owner wants the village's reaction to come from Pintu at the tea stall, not from a news channel. See also the TV in world.js.
 const DEV_KEYS = new URLSearchParams(location.search).has('dev'); // `npm run dev` only: ?dev lets keys 1 2 3 answer while there is no speech server. Built games leave it out.
 const TALK = ['PROBLEM', 'ASK', 'LISTEN', 'MATCH', 'CLARIFY', 'REACT'], TEA = [5.0, -2.8], HIS = [3.7, -2.8], MARK = { good: 'अच्छा', mixed: 'मिला-जुला', bad: 'ख़राब' };
@@ -22,8 +22,8 @@ const VIEW = { // the closing card: [name, low, in between, high]
 };
 const band = score => score <= 45 ? 1 : score < 55 ? 2 : 3; // everyone starts at 50
 
-export async function createGame({ pintu, pal, pos, tv, stand, marker, onLayout = () => {} }) {
-  const ep = await (await fetch('episodes/ep1.json')).json();
+export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLayout = () => {} }) {
+  const ep = await (await fetch('episodes/ep1.json')).json(); prepare(lines(ep)); // every written line is ready before anyone speaks
   const fresh = () => ({ at: 'ROAM', scores: { trust: 50, money: 50, peace: 50 }, file: [], choices: {}, layout: ep.startLayout, bulletin: null });
   let S = fresh(); try { const old = JSON.parse(localStorage.getItem(KEY)); if (old?.at === 'CHANGE' || old?.at === 'FREE') S = old; } catch { /* no save, or saving is blocked */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* play on without saving */ } };
