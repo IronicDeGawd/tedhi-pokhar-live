@@ -23,13 +23,13 @@ Positions are the centre of each place, as `(x, z)`.
 |---|---|---|
 | Crossing | (0, 0) | Middle of the village, brick lane runs north to south |
 | Player start | (0.75, 9.2), facing north | Nikhil walks in from the south |
-| Lallan's spot | (-0.55, 4.7) | First meeting |
+| Pintu's spot | (-0.55, 4.7) | First meeting |
 | Panchayat ghar | (-7.0, -6.6) | Office, verandah, notice board |
 | Nikhil's room | about (-9.5, -5.6) | West door of the verandah, the open one |
 | Handpump | (-3.1, -2.7) | Episode 2 |
-| Tea stall | (5.1, -5.6) | Evening meeting place, news TV |
-| TV screen | (5.93, -6.36), 1.97 high | Every bulletin |
-| Bulletin marker | (5.0, -2.8) | Where the player stands to watch. The stall's own floor cannot be walked onto |
+| Tea stall | (5.1, -5.6) | Where the village's opinion is heard |
+| TV screen | (5.93, -6.36), 1.97 high | Switched off |
+| Tea stall marker | (5.0, -2.8) | Where the player stands to talk, with Pintu at (3.7, -2.8). The stall's own floor cannot be walked onto |
 | Peepal tree and platform | (0.9, -9.9) | Open meetings |
 | Vegetable cart | (2.6, 3.35) | Dressing |
 | Tiled house | (-7.3, 6.9) | Neighbour |
@@ -42,20 +42,20 @@ Positions are the centre of each place, as `(x, z)`.
 | Character | Role | State |
 |---|---|---|
 | Nikhil, 25 | Player, panchayat secretary | Built, rigged, face works |
-| Lallan, 24 | Reporter, Kasam Se News | Built, rigged, face and mic work |
-| Pintu, 22 | Office assistant | Needed for Episode 1 |
+| Pintu, 22 | Office assistant. Brings the problems, walks with the player | Built, rigged, face works. Uses the `lallan` model in other clothes |
 | Shivnath, late 50s | Pradhan's husband | Needed for Episode 1 |
 | Gupta ji, 50 | Tent house owner, rival | Needed for Episode 1 |
 | Savitri Devi, 50s | Elected pradhan | Needed from Episode 4 |
 | Girdhari, 45 | Deputy pradhan, tea stall | Needed from Episode 3 |
 | Suman, 28 | Handpump mechanic | Needed from Episode 2 |
 | Kiran, 23 | Shivnath's daughter, bride | Needed from Episode 2 |
-| Studio anchor, 30s | On the TV only | A still or short loop is enough |
 | Mallika | Buffalo | Needed from Episode 3 |
 
-Until the Episode 1 cast is built, Lallan presents the problem and speaks about the others.
+Until the others are built, Pintu presents the problem and speaks about them.
 
-Each character supports: stand, walk, look at a point, talk with one hand moving, blink, and six moods (`calm`, `warm`, `worried`, `doubtful`, `surprised`, `annoyed`). Lallan also holds the mic to himself or out to someone.
+Switched off on 27 December 2026, not deleted: Lallan, the reporter, and the studio anchor. A news channel has no reason to come to a new secretary. His problems reach him through the man who works for him.
+
+Each character supports: stand, walk, look at a point, talk with one hand moving, blink, and six moods (`calm`, `warm`, `worried`, `doubtful`, `surprised`, `annoyed`).
 
 ## Player and camera
 
@@ -68,21 +68,24 @@ Each character supports: stand, walk, look at a point, talk with one hand moving
 
 | Shot | Camera | Aimed at | Field of view |
 |---|---|---|---|
-| Conversation with Lallan | (-2.75, 1.55, 7.35) | (0.1, 1.22, 5.55) | 40 |
-| TV bulletin | (5.75, 1.80, -4.75) | (6.04, 1.86, -6.55) | 33 |
+| First conversation | (-2.75, 1.55, 7.35) | (0.1, 1.22, 5.55) | 40 |
+| Tea stall conversation | (4.2, 1.5, 1.1) | (4.3, 1.2, -2.9) | 40 |
 | Village, establishing | (1.35, 1.55, 7.0) | (0.75, 1.9, -3.5) | 47 |
 
 Cut to the conversation shot when the player is asked for a decision, and back to the follow camera afterwards.
 
-## Lallan's behaviour
+## Pintu's behaviour
 
-| Player's distance | What he does |
+| When | What he does |
 |---|---|
-| Under 6 m | Turns to face the player |
-| Under 2.7 m | Raises the mic |
-| Player steps into his marker at (0.62, 6.53) | Explains the problem, asks, then holds the mic out and waits |
+| Before they have met, under 6 m | Turns to face the player, who cannot come closer than 0.95 m |
+| Player steps into his marker at (0.62, 6.53) | Introduces himself, explains the problem, asks, and waits |
+| After the first answer | Walks beside the player, 0.95 m to the nearer side |
+| Something is in the way | Follows the player's own footsteps until he can come alongside |
+| Player stops | Stops and turns to the player |
+| Stuck for 2 s, or 14 m away | Turns up a few steps behind the player |
 
-The player cannot come closer than 0.95 m.
+He never blocks the player's way. `tools/paltest.mjs` checks this on the real map.
 
 ## Scene changes in Episode 1
 
@@ -97,7 +100,9 @@ The 200 chairs are 20 stacks of 10, drawn as instances in red and blue. The scen
 
 The change happens off screen, while the player walks to the tea stall. It stays for later episodes.
 
-## The TV
+## The TV (switched off)
+
+The set stays on the shelf with a dark screen. To bring the news back, set `NEWS` in `src/game.js` and restore the screen in `src/world.js`. It worked like this:
 
 - Tube set on the tea stall shelf, 4:3 picture, 860 x 670.
 - Fixed parts: channel name कसम से न्यूज़ at top left, लाइव at top right, yellow headline bar, blue ticker.

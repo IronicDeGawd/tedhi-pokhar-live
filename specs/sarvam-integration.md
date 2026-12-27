@@ -8,8 +8,8 @@ How the player's voice becomes a story choice, and how the village answers. Endp
 |---|---|---|---|
 | Hear the player | Saaras | Turn speech into text | Decide anything |
 | Understand the reply | Prism | Give a probability for each written choice | Add a choice |
-| Vary the wording | Sarvam 105B | Write one reaction line or ticker | Change facts, scores or outcomes |
-| Speak | Bulbul | Voice the villagers and the anchor | |
+| Vary the wording | Sarvam 105B | Write one reaction or gossip line | Change facts, scores or outcomes |
+| Speak | Bulbul | Voice Pintu and the villagers | |
 
 Code owns the plot. Models only understand the reply and vary the wording.
 
@@ -62,7 +62,7 @@ Speaking is the only way to answer, so nothing skips `/api/answer`.
 | `keyterms` | Names from the episode |
 
 - Sarvam accepts up to 30 seconds. The game stops at 12.
-- `keyterms` allows 50 terms of up to 64 characters, and only on `saaras:v4`. Use टेढ़ी पोखर, निखिल, लल्लन, शिवनाथ, गुप्ता जी, सावित्री देवी, गिरधारी, पिंटू, मल्लिका.
+- `keyterms` allows 50 terms of up to 64 characters, and only on `saaras:v4`. Use टेढ़ी पोखर, निखिल, शिवनाथ, गुप्ता जी, सावित्री देवी, गिरधारी, पिंटू, मल्लिका.
 - Use `transcript` from the response. An empty transcript counts as unclear.
 - Show the transcript to the player as "You said".
 
@@ -73,7 +73,7 @@ Speaking is the only way to answer, so nothing skips `/api/answer`.
 ```json
 {
   "model": "sarvam-prism",
-  "state": "Lallan asked Nikhil what he will do about the 200 wedding chairs in his room. Nikhil replied: \"अरे इनको बाहर निकालो, सब लोग बैठेंगे, बात करेंगे\"",
+  "state": "Pintu, the office assistant, asked Nikhil what to do about the 200 wedding chairs in his room. Nikhil replied: \"अरे इनको बाहर निकालो, सब लोग बैठेंगे, बात करेंगे\"",
   "questions": {
     "decision": {
       "type": "choice",
@@ -99,14 +99,14 @@ Speaking is the only way to answer, so nothing skips `/api/answer`.
 
 `POST https://api.sarvam.ai/v2/chat/completions`
 
-Used for one reaction line and one ticker line per choice. The written line in the episode file is always the fallback, so the game never waits on this step.
+Used for one reaction line and one gossip line per choice. The written line in the episode file is always the fallback, so the game never waits on this step.
 
 - Send the character's description, the chosen outcome, the written line and the player's words.
 - Ask for one line in the same language, at most 90 characters, with the same facts.
 - Put the JSON shape in the prompt and check it in code. The model page does not mention a strict schema mode.
 - Set `max_tokens` every time. On v2, leaving it out lets the reply run to the context limit.
 - Reject a line that is too long, empty, in the wrong script, or names a person, amount or outcome that is not in the written version. Use the written line instead.
-- Headlines are written by hand and never generated.
+- Service file entries (`record`) are written by hand and never generated.
 
 ## 4. Speaking: Bulbul
 
@@ -125,8 +125,6 @@ The response holds base64 audio in `audios`.
 
 | Character | First voice to try | Pace |
 |---|---|---|
-| Lallan | `rahul` | 1.15 |
-| Studio anchor | `kavya` | 1.2 |
 | Shivnath | `ratan` | 0.95 |
 | Savitri Devi | `roopa` | 0.95 |
 | Pintu | `sunny` | 1.1 |
@@ -136,7 +134,7 @@ The response holds base64 audio in `audios`.
 
 These are picked by name only. Listen to each before choosing. Nikhil has no voice, because the player is his voice.
 
-- Fixed lines (problems, questions, bulletins) are generated once and stored as files. Only generated lines are voiced live.
+- Fixed lines (problems, questions, gossip) are generated once and stored as files. Only generated lines are voiced live.
 - Lips follow the audio: measure loudness each frame and pass it to the character's face as mouth opening. `Face.voice` in `src/face.js` already accepts this.
 
 ## When something fails
@@ -161,7 +159,7 @@ The game says what happened in one short line and never shows an error code.
 | Transcript to choice | 0.5 s |
 | Choice to first word spoken | 1.5 s |
 
-Lallan's "thinking" look covers the wait. After 8 seconds in total, the player is asked to speak again.
+Pintu's "thinking" look covers the wait. After 8 seconds in total, the player is asked to speak again.
 
 ## Privacy
 
