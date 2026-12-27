@@ -7,9 +7,9 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
     npm install
     npm run dev        # then open the address it prints
 
-For voices, create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Without it the lines are shown as subtitles only.
+The voices of all written lines are already in `public/voice/`, so playing needs no key. Voicing new or changed lines does: create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Then, with `npm run dev` running, run `node tools/voices.mjs`. It voices only the lines that have no file yet.
 
-Roam the village and step into the yellow marker to start the next part of the story. Pintu asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound. Once you have met, he walks with you.
+Roam the village and step into the yellow marker to start the next part of the story. Pintu asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound. Once you have met, he walks with you, and you sit down together at the tea stall. The round map in the corner turns with you: yellow is the next marker, green is Pintu.
 
 **You answer by speaking.** Hold Space, or the button on screen, say what you want done, and let go. The three options are there to read, not to press. A microphone is required, and browsers only allow one on `localhost` or an HTTPS address.
 
@@ -30,7 +30,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `tools/` | Scripts that test the game and make review pictures and films | Game side |
 | `world/` | Blender scripts that build the village | Game side |
 
-Until `server/` exists, the only server call is `/api/speak`, inside `vite.config.js`, and it works with `npm run dev` only.
+Until `server/` exists, `/api/*` lives inside `vite.config.js` and works with `npm run dev` only. The game asks `/api/speak` only for a line that has no sound file.
 
 ## Test it
 
@@ -40,6 +40,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
     node tools/speedtest.mjs     # how the picture level is picked, no browser needed
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
+    node tools/voices.mjs --check   # every written line has its sound file
 
 ## What is where
 
@@ -52,6 +53,8 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 | `src/marker.js` | The yellow ring and beam at the next part of the story |
 | `src/hear.js` | The microphone, and sending the recording to the server |
 | `src/speak.js` | Plays a voiced line and reports loudness for the lips |
+| `src/voices.js` | Who has which voice, and which sound file belongs to a line |
+| `src/map.js` | The round map in the corner. `tools/mappic.mjs` retakes its picture after the village changes |
 | `public/episodes/ep1.json` | Episode 1 |
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
 | `src/stage.js` | Sun, shadows, contact shading, colour grade, picture levels |
@@ -60,7 +63,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 | `src/speed.js` | Picks the picture level and changes it if the game slows down |
 | `src/panel.js` | The `?dev` panel |
 | `src/face.js` | Talking, blinking, looking and moods for a one-piece character |
-| `src/actor.js` | Standing, walking, gestures, holding the mic |
+| `src/actor.js` | Standing, walking, sitting, gestures, holding the mic |
 | `src/cast.js` | Characters, their clothes and face measurements. Pintu is the `lallan` model in other clothes |
 | `world/village.py` | Builds the whole village as geometry in Blender |
 | `world/bake.py` | Bakes sky light and bounced sunlight into the village |

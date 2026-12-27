@@ -134,7 +134,7 @@ The response holds base64 audio in `audios`.
 
 These are picked by name only. Listen to each before choosing. Nikhil has no voice, because the player is his voice.
 
-- Fixed lines (problems, questions, gossip) are generated once and stored as files. Only generated lines are voiced live.
+- Fixed lines (problems, questions, gossip) are generated once with `tools/voices.mjs` and shipped in `public/voice/`. Only generated lines are voiced live, so `/api/speak` is needed only together with `/api/line`.
 - Lips follow the audio: measure loudness each frame and pass it to the character's face as mouth opening. `Face.voice` in `src/face.js` already accepts this.
 
 ## When something fails
