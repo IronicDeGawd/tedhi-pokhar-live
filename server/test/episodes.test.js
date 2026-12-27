@@ -40,3 +40,16 @@ test('picks the top choice only when it is clear', () => {
   assert.equal(pickChoice(undefined, IDS), null);
   assert.equal(pickChoice({}, IDS), null);
 });
+
+test('voiceable lines are the episode strings plus the anchor bulletin', async () => {
+  const { linesOf, allLines } = await import('../episodes.js');
+  const ep = await loadEpisode('ep1'), lines = linesOf(ep);
+  for (const l of [...ep.problem, ep.ask, ...ep.clarify, ep.after]) assert.ok(lines.has(l), l);
+  for (const c of Object.values(ep.choices)) {
+    assert.ok(lines.has(c.react));
+    for (const g of c.gossip) assert.ok(lines.has(g));
+    assert.ok(lines.has(`${c.bulletin.headline}। ${c.bulletin.ticker}।`));
+  }
+  assert.ok(!lines.has('any text someone wants voiced'));
+  assert.ok((await allLines()).has(ep.ask));
+});

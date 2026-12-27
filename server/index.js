@@ -1,9 +1,12 @@
 // The speech server: one program that answers the game's /api/* calls. See context/plan/speech-server.md.
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadEpisode, validEpisode, decisionRequest, pickChoice } from './episodes.js';
-import { hasKey, health, models, transcribe, decide, SarvamError } from './sarvam.js';
+import { loadEpisode, validEpisode, decisionRequest, pickChoice, allLines } from './episodes.js';
+import { hasKey, health, models, transcribe, decide, voice, SarvamError } from './sarvam.js';
 
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -11,6 +14,7 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 const PORT = Number(process.env.PORT) || 8787;
 const MAX_AUDIO = 2_000_000;
 const ANSWER_BUDGET_MS = 7500; // the game gives up at 8 s, retries included
+const SPEAK_BUDGET_MS = 5500; // the game gives up at 6 s
 const AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4']);
 
 const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
@@ -45,10 +49,46 @@ async function answer(req, res, url) {
   json(res, 200, { text, choice });
 }
 
+// Each voiced line is kept on disk and in memory, keyed by model, speaker, pace and text, so it is paid for once.
+const CACHE_DIR = fileURLToPath(new URL('./.cache/', import.meta.url));
+const voiced = new Map(); // key -> Promise<Buffer>
+let allowed = null;
+
+function cachedVoice(text, speaker, pace, deadline) {
+  const key = createHash('sha256').update(JSON.stringify([models().tts, speaker, pace, text])).digest('hex');
+  if (!voiced.has(key)) {
+    const file = join(CACHE_DIR, `${key}.mp3`);
+    voiced.set(key, readFile(file).catch(async () => {
+      const mp3 = await voice(text, speaker, pace, deadline);
+      await mkdir(CACHE_DIR, { recursive: true });
+      await writeFile(file, mp3).catch(() => {}); // a full disk only costs a new call next time
+      return mp3;
+    }).catch(e => { voiced.delete(key); throw e; }));
+  }
+  return voiced.get(key);
+}
+
+async function speak(req, res) {
+  if (!hasKey()) return json(res, 503, { error: 'no_key' });
+  const raw = await readBody(req, 8000);
+  if (!raw) return json(res, 413, { error: 'too_big' });
+  let body; try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'bad_json' }); }
+  const { text, speaker, pace } = body ?? {};
+  if (typeof speaker !== 'string' || !/^[a-z_]{2,40}$/.test(speaker)) return json(res, 400, { error: 'bad_speaker' });
+  if (typeof pace !== 'number' || !(pace >= 0.5 && pace <= 2)) return json(res, 400, { error: 'bad_pace' });
+  allowed ||= allLines();
+  if (typeof text !== 'string' || !(await allowed).has(text)) return json(res, 403, { error: 'not_a_game_line' });
+  const t0 = Date.now(), mp3 = await cachedVoice(text, speaker, pace, t0 + SPEAK_BUDGET_MS);
+  console.log(`[speak] ${speaker} ${Date.now() - t0}ms`);
+  res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': mp3.length });
+  res.end(mp3);
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://local');
   try {
     if (url.pathname === '/api/health') return json(res, 200, health());
+    if (url.pathname === '/api/speak') return req.method === 'POST' ? await speak(req, res) : json(res, 405, { error: 'post_only' });
     if (url.pathname === '/api/answer') return req.method === 'POST' ? await answer(req, res, url) : json(res, 405, { error: 'post_only' });
     json(res, 404, { error: 'not_found' });
   } catch (e) {

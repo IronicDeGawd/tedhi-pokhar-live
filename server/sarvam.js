@@ -54,6 +54,12 @@ export async function transcribe(audio, type, lang, deadline) {
   return typeof r.transcript === 'string' ? r.transcript.trim() : '';
 }
 
+export async function voice(text, speaker, pace, deadline) {
+  const r = await call('speak', '/text-to-speech', { text, language_code: 'hi-IN', speaker, pace, model: models().tts, output_audio_codec: 'mp3' }, deadline);
+  if (!Array.isArray(r.audios) || !r.audios.length) throw new SarvamError('no_audio', 502);
+  return Buffer.from(r.audios.join(''), 'base64');
+}
+
 export async function decide(request, deadline) {
   const r = await call('match', '/v2/systemone', request, deadline);
   return r.answers?.decision?.probabilities;
