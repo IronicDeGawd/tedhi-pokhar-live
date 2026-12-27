@@ -23,7 +23,7 @@ You are Nikhil, a city graduate and the new secretary of a village panchayat. Vi
 | `LISTEN` | Hold to talk, up to 12 seconds, with a live level meter | Player releases, or 12 seconds pass |
 | `MATCH` | The reply is matched to a choice while the speaker thinks | A result arrives, or 8 seconds pass. On a failure, back to `ASK` |
 | `CLARIFY` | The speaker asks again in different words, for as long as it takes | Back to `ASK` |
-| `REACT` | The speaker reacts to the matched choice in one line | The line ends |
+| `REACT` | The speaker reacts to the matched choice in one line, never a question, then says where to go next (`after`) | The lines end |
 | `CHANGE` | Scores and scene layout update, a marker lights in front of the tea stall | Player steps into the marker |
 | `BULLETIN` | Camera cuts to the TV, the bulletin plays | It ends, or the player skips it |
 | `SUMMARY` | One screen: what you chose, what changed, what went in your service file | Player continues |
@@ -101,11 +101,12 @@ Each episode is one JSON file, so writing does not need code changes.
     "मतलब कुर्सियाँ वापस जाएँगी, यहीं रहेंगी, या बाहर निकलेंगी?",
     "कैमरा चालू है सचिव जी, ज़रा साफ़ बोल दीजिए।"
   ],
+  "after": "चलिए, चाय की दुकान के टीवी पर देखिए, ख़बर चल रही है।",
   "choices": {
     "return": {
       "label": "गुप्ता जी को वापस भेजिए",
       "means": "The chairs should go back to Gupta ji or his tent house. Nikhil wants his room cleared by returning them.",
-      "react": "वापस? शिवनाथ जी को यह बात मैं बताऊँ या आप बताएँगे?",
+      "react": "वापस? ठीक है। शिवनाथ जी को यह ख़बर अब टीवी से ही मिलेगी।",
       "scores": { "trust": 5, "money": 0, "peace": -10 },
       "file": "mixed",
       "layout": "returned",
@@ -129,7 +130,7 @@ Each episode is one JSON file, so writing does not need code changes.
     "meeting": {
       "label": "बाहर लगाइए, सबको बुलाइए",
       "means": "Take the chairs outside and use them to seat the villagers for an open meeting or gathering.",
-      "react": "पहले ही दिन खुली बैठक? चाय का हिसाब कौन देगा?",
+      "react": "पहले ही दिन खुली बैठक? चाय का हिसाब आपके खाते में लिख रहा हूँ।",
       "scores": { "trust": 10, "money": -5, "peace": -5 },
       "file": "good",
       "layout": "meeting",

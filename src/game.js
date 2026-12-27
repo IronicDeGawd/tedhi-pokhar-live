@@ -123,7 +123,7 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
       go('PROBLEM'); goal(''); stand(...ep.marker); for (const l of ep.problem) await say('lallan', l, 'warm');
       go('ASK'); await say('lallan', ep.ask, 'doubtful');
       const id = await hear(), c = ep.choices[id]; mic.close(); choices.hidden = true;
-      go('REACT'); await say('lallan', c.react, 'surprised'); note(''); lal.mood = null;
+      go('REACT'); await say('lallan', c.react, 'surprised'); note(''); if (ep.after) await say('lallan', ep.after, 'warm'); lal.mood = null;
       for (const k of Object.keys(S.scores)) S.scores[k] = Math.min(100, Math.max(0, S.scores[k] + (c.scores[k] || 0)));
       S.file.push({ headline: c.bulletin.headline, mark: c.file }); S.choices[ep.id] = id; S.layout = c.layout; S.bulletin = c.bulletin; go('CHANGE'); save();
     }
