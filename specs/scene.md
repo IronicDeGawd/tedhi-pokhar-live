@@ -28,7 +28,8 @@ Positions are the centre of each place, as `(x, z)`.
 | Nikhil's room | about (-9.5, -5.6) | West door of the verandah, the open one |
 | Handpump | (-3.1, -2.7) | Episode 2 |
 | Tea stall | (5.1, -5.6) | Evening meeting place, news TV |
-| TV screen | (6.04, -6.55), 1.86 high | Every bulletin |
+| TV screen | (5.93, -6.36), 1.97 high | Every bulletin |
+| Bulletin marker | (5.0, -2.8) | Where the player stands to watch. The stall's own floor cannot be walked onto |
 | Peepal tree and platform | (0.9, -9.9) | Open meetings |
 | Vegetable cart | (2.6, 3.35) | Dressing |
 | Tiled house | (-7.3, 6.9) | Neighbour |
@@ -78,8 +79,8 @@ Cut to the conversation shot when the player is asked for a decision, and back t
 | Player's distance | What he does |
 |---|---|
 | Under 6 m | Turns to face the player |
-| Under 2.7 m | Raises the mic and asks his question for about 4 seconds |
-| After asking | Holds the mic out and waits |
+| Under 2.7 m | Raises the mic |
+| Player steps into his marker at (0.62, 6.53) | Explains the problem, asks, then holds the mic out and waits |
 
 The player cannot come closer than 0.95 m.
 
@@ -119,5 +120,4 @@ Models and textures together are about 12 MB.
 
 - Frame rate has not been measured on a real graphics card or phone.
 - Nikhil's texture cleanup was interrupted. Rebuild his model with `tools/prep_char.py` and check his pullover and zip before release.
-- The chair layouts, the conversation cut and a TV that changes are not built.
 - Interiors are dark boxes behind the doors. Nikhil's room needs a real interior only if a scene happens inside it.

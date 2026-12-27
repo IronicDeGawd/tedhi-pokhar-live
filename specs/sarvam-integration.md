@@ -16,13 +16,23 @@ Code owns the plot. Models only understand the reply and vary the wording.
 ## Flow
 
 ```
-hold to talk  ->  /api/hear    ->  Saaras       ->  text
-text          ->  /api/match   ->  Prism        ->  choice or unclear
-choice        ->  /api/line    ->  Sarvam 105B  ->  one line, checked
-line          ->  /api/speak   ->  Bulbul       ->  audio
+hold to talk  ->  /api/answer  ->  Saaras, then Prism  ->  text, and a choice or none
+choice        ->  /api/line    ->  Sarvam 105B         ->  one line, checked
+line          ->  /api/speak   ->  Bulbul              ->  audio
 ```
 
-Typed replies skip the first step. Tapped choices skip the first two.
+Speaking is the only way to answer, so nothing skips `/api/answer`.
+
+### What the game sends and expects
+
+`POST /api/answer?episode=ep1&lang=hi-IN`
+
+- Body: the recording itself, up to 12 seconds, as `audio/webm` or `audio/mp4` (see `content-type`).
+- Reply: `{ "text": "बाहर लगा दो", "choice": "meeting" }`.
+- `text` is the transcript, or an empty string when nothing was heard.
+- `choice` is an id from `public/episodes/<episode>.json`, or `null` when unclear. The game treats any other value as unclear.
+- Failure: any 4xx or 5xx status. The game gives up after 8 seconds and asks the player to speak again.
+- The server builds the options from the episode file's `means` lines. It never takes options from the browser.
 
 ## Key and server
 
@@ -133,10 +143,10 @@ These are picked by name only. Listen to each before choosing. Nikhil has no voi
 
 | Problem | What the player gets |
 |---|---|
-| No key on the server | Typing and buttons, written lines, no voices |
-| Microphone refused | Typing |
-| Saaras fails or hears nothing | "ज़रा फिर से बोलिए", then typing |
-| Prism fails or takes over 3 seconds | The three choices as buttons |
+| No key on the server | Written lines without voices. The question cannot be answered, so the chapter waits |
+| Microphone refused | One line on how to allow it. The chapter waits |
+| Saaras hears nothing | A short line asks the player to speak again |
+| Saaras or Prism fails, or the answer takes over 8 seconds | A short line asks the player to speak again |
 | Sarvam 105B fails or takes over 2.5 seconds | The written line |
 | Bulbul fails | Subtitles only |
 | Rate limit or overload | One retry after 1 second, then the fallback above |
@@ -151,7 +161,7 @@ The game says what happened in one short line and never shows an error code.
 | Transcript to choice | 0.5 s |
 | Choice to first word spoken | 1.5 s |
 
-Lallan's "thinking" look covers the wait. After 6 seconds in total, use the fallback.
+Lallan's "thinking" look covers the wait. After 8 seconds in total, the player is asked to speak again.
 
 ## Privacy
 

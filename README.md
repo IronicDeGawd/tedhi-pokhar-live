@@ -7,9 +7,13 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
     npm install
     npm run dev        # then open the address it prints
 
-For voices, create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Without it the game still runs, with subtitles only.
+For voices, create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Without it the lines are shown as subtitles only.
 
-Walk up to Lallan and he asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound.
+Roam the village and step into the yellow marker to start the next part of the story. Lallan asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound.
+
+**You answer by speaking.** Hold Space, or the button on screen, say what you want done, and let go. The three options are there to read, not to press. A microphone is required, and browsers only allow one on `localhost` or an HTTPS address.
+
+The speech server (`/api/answer`) is not built yet. Until it is, open the game with `?dev` under `npm run dev` and press 1, 2 or 3 to answer. Built games do not have these keys.
 
 WASD to walk, drag to look, scroll to zoom, Space skips a line. On a phone, left thumb walks and right thumb looks.
 Add `?q=0`, `?q=1` or `?q=2` to the address for light, balanced or full quality.
@@ -40,6 +44,8 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 | `src/main.js` | Walking, cameras, review pictures and the scripted film |
 | `src/game.js` | The episode from arrival to summary, the TV repaint, saving |
 | `src/chairs.js` | The 200 chairs and the four places they can stand |
+| `src/marker.js` | The yellow ring and beam at the next part of the story |
+| `src/hear.js` | The microphone, and sending the recording to the server |
 | `src/speak.js` | Plays a voiced line and reports loudness for the lips |
 | `public/episodes/ep1.json` | Episode 1 |
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |

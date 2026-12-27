@@ -1,26 +1,42 @@
 // node tools/playtest.mjs [shots-dir]  -> plays Episode 1 three times against `npm run dev`, once per choice, and checks every step
 import { chromium } from 'playwright'; import { readFileSync, mkdirSync } from 'node:fs';
 const URL_ = process.env.URL || 'http://localhost:5183/', dir = process.argv[2], ep = JSON.parse(readFileSync('public/episodes/ep1.json', 'utf8')); if (dir) mkdirSync(dir, { recursive: true });
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const b = await chromium.launch({ args: ['--use-gl=angle', ...(process.env.VULKAN ? ['--use-angle=vulkan', '--enable-features=Vulkan'] : ['--use-angle=gl-egl']), '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 let bad = 0; const check = (ok, what) => { console.log(ok ? '  ok  ' : '  FAIL', what); if (!ok) bad++; };
 for (const [n, id] of Object.keys(ep.choices).entries()) {
-  const c = ep.choices[id], typed = n === 0, pg = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); pg.on('pageerror', e => { console.log('pageerror', e.message); bad++; });
+  if (process.env.ONLY && process.env.ONLY !== id) continue; // ONLY=keep plays one choice, so the three can run side by side
+  const c = ep.choices[id], pg = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); let server = null, sent = null;
+  await pg.route('**/api/answer*', r => { const q = r.request(); sent = { url: q.url(), type: q.headers()['content-type'] || '', size: q.postDataBuffer()?.length || 0 }; return r.fulfill(server || { status: 503, json: {} }); }); // stands in for the speech server
+  pg.on('pageerror', e => { console.log('pageerror', e.message); bad++; });
   const state = () => pg.evaluate(() => __game.game.state), shot = name => dir && pg.screenshot({ path: `${dir}/${id}-${name}.jpg`, type: 'jpeg', quality: 85 });
   const to = async (want, skip = true) => { for (let i = 0; i < 120; i++) { if (await state() === want) return true; if (skip) await pg.keyboard.press('Space'); await pg.waitForTimeout(150); } return false; };
-  console.log(id); await pg.goto(URL_); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 });
+  console.log(id); await pg.goto(URL_ + (n === 2 ? '?dev' : '')); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 });
   check(await state() === 'ROAM' && await pg.textContent('#goaltext') === ep.objective, 'starts roaming with the objective'); await pg.waitForTimeout(500); await shot('1-roam');
   check(await pg.evaluate(() => __game.marker.on) && /\d+ मी/.test(await pg.textContent('#dist')), 'a marker is lit and its distance is shown');
   await pg.keyboard.down('KeyW'); const walked = await to('PROBLEM', false); await pg.keyboard.up('KeyW'); check(walked, 'walking into the marker starts the problem'); // he starts facing it
   check(!(await pg.evaluate(() => __game.marker.on)), 'the marker goes out once the story starts'); await pg.waitForTimeout(1500); await shot('2-problem');
   check((await pg.textContent('#sub')).startsWith(ep.problem[0]), 'subtitle shows the first line'); check(await to('ASK'), 'lines can be skipped');
-  await pg.waitForSelector('#answer:not([hidden])', { timeout: 15000 }); await shot('3-ask');
-  if (typed) { // no matcher on the server yet: a typed reply must fall back to the three buttons
-    await pg.fill('#say', 'कुर्सियाँ वापस भेज दो'); await pg.keyboard.press('Enter'); await pg.waitForSelector('#choices:not([hidden])', { timeout: 8000 }); check(true, 'typed reply falls back to buttons'); await shot('4-buttons');
-  } else { await pg.click('#more'); }
-  await pg.click(`#choices button:nth-child(${n + 1})`); check(await to('CHANGE'), 'choice leads to the change');
+  const ready = () => pg.waitForSelector('#talk:not([hidden])', { timeout: 15000 }), noted = async t => { try { await pg.waitForFunction(t => document.getElementById('note').textContent.includes(t), t, { timeout: 9000 }); return true; } catch { return false; } };
+  const hold = async (ms = 900) => { await pg.keyboard.down('Space'); await pg.waitForTimeout(ms); await pg.keyboard.up('Space'); };
+  await ready(); await shot('3-ask');
+  if (n === 0) { // everything that can go wrong, by keyboard, before an answer that is understood
+    check(await pg.evaluate(() => !document.querySelector('#choices button, #choices a, #turn input')) && (await pg.textContent('#choices')).includes(c.label), 'the options are plain text');
+    await pg.keyboard.press('Digit1'); await pg.waitForTimeout(300); check(await state() === 'ASK', 'number keys do nothing without ?dev');
+    await pg.evaluate(() => { const m = navigator.mediaDevices, real = m.getUserMedia.bind(m); m.getUserMedia = async () => { m.getUserMedia = real; throw new DOMException('no', 'NotAllowedError'); }; });
+    await hold(200); check(await noted('अनुमति') && await state() === 'ASK', 'a refused microphone is explained and the chapter waits');
+    await hold(150); check(await noted('दबाकर'), 'a tap is not an answer');
+    server = { status: 502, json: { error: 'down' } }; await hold(); check(await noted('नहीं पहुँची') && await state() === 'ASK', 'a server failure asks again'); await ready();
+    server = { json: { text: '', choice: null } }; await hold(); check(await noted('सुनाई नहीं'), 'silence asks again'); await ready();
+    server = { json: { text: 'मौसम अच्छा है', choice: 'unclear' } }; await hold(); check(await noted('मौसम') && await to('CLARIFY', false), 'an unknown choice is never accepted'); await shot('4-clarify'); check(await to('ASK'), 'he asks again'); await ready();
+    server = { json: { text: 'वापस भेज दो', choice: id } }; await pg.keyboard.down('Space'); check(await to('LISTEN', false), 'holding Space listens'); check(await pg.waitForFunction(() => +/scaleX\((.*)\)/.exec(document.getElementById('level').style.transform)?.[1] > 0.05, null, { timeout: 4000 }).then(() => true, () => false), 'the level bar follows the voice'); await pg.waitForTimeout(500); await shot('4-listen'); await pg.keyboard.up('Space');
+    check(sent?.type.startsWith('audio/') && sent.size > 500 && sent.url.includes(`episode=${ep.id}`), `the recording is sent (${sent?.type}, ${sent?.size} bytes)`);
+  } else if (n === 1) { // by the on-screen button
+    server = { json: { text: 'मैं यहीं सो जाऊँगा', choice: id } }; await pg.hover('#talk'); await pg.mouse.down(); await pg.waitForTimeout(900); await pg.mouse.up();
+  } else await pg.keyboard.press(`Digit${n + 1}`); // by the ?dev keys
+  check(await to('CHANGE'), 'the answer leads to the change');
   const s = await pg.evaluate(() => __game.game.save); check(s.layout === c.layout && s.scores.trust === 50 + c.scores.trust && s.scores.peace === 50 + c.scores.peace && s.file[0].mark === c.file, 'scores, layout and file come from the episode file');
   await pg.reload(); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 }); check(await state() === 'CHANGE', 'reload continues from the save');
-  check(await pg.evaluate(() => __game.marker.on && Math.abs(__game.marker.pos.x - 5) < 0.01), 'a marker is lit at the tea stall'); await pg.waitForTimeout(400); await shot('4b-roam-to-tv');
+  check(await pg.waitForFunction(() => __game.marker.on && Math.abs(__game.marker.pos.x - 5) < 0.01, null, { timeout: 5000 }).then(() => true, () => false), 'a marker is lit at the tea stall'); // it lights once the TV picture has loaded await pg.waitForTimeout(400); await shot('4b-roam-to-tv');
   await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8)); check(await to('BULLETIN', false), 'stepping into it starts the bulletin'); await pg.waitForTimeout(1200); await shot('5-bulletin');
   check(await to('SUMMARY'), 'bulletin leads to the summary'); await pg.waitForTimeout(300); await shot('6-summary');
   check((await pg.textContent('#summary')).includes(c.bulletin.headline), 'summary shows the headline'); await pg.keyboard.press('Enter'); check(await to('FREE', false), 'continue frees the player');

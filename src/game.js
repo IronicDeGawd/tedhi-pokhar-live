@@ -3,11 +3,13 @@
 import * as T from 'three';
 import '@fontsource/khand/500.css'; import '@fontsource/khand/700.css';
 import { speak } from './speak.js';
+import { createMic, answer } from './hear.js';
 
 const $ = id => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const wait = ms => new Promise(ok => setTimeout(ok, ms)), KEY = 'tedhi-pokhar-save';
 const VOICE = { lallan: ['rahul', 1.15, 'लल्लन, कसम से न्यूज़'], anchor: ['kavya', 1.2, 'कसम से न्यूज़, स्टूडियो'] };
-const TALK = ['PROBLEM', 'ASK', 'MATCH', 'CLARIFY', 'REACT'], TV = [5.0, -2.8], MARK = { good: 'अच्छा', mixed: 'मिला-जुला', bad: 'ख़राब' };
+const DEV_KEYS = new URLSearchParams(location.search).has('dev'); // `npm run dev` only: ?dev lets keys 1 2 3 answer while there is no speech server. Built games leave it out.
+const TALK = ['PROBLEM', 'ASK', 'LISTEN', 'MATCH', 'CLARIFY', 'REACT'], TV = [5.0, -2.8], MARK = { good: 'अच्छा', mixed: 'मिला-जुला', bad: 'ख़राब' };
 // TV is where you stand to watch the bulletin: open ground in front of the tea stall. The stall's own floor cannot be walked onto.
 const WORDS = { // [went down, went up]
   trust: ['गाँव का भरोसा थोड़ा घटा', 'गाँव का भरोसा थोड़ा बढ़ा'], money: ['पंचायत का पैसा थोड़ा कम हुआ', 'पंचायत के पास थोड़ा पैसा बढ़ा'], peace: ['दोनों खेमों में तनातनी बढ़ी', 'दोनों खेमों में थोड़ी शांति आई'],
@@ -20,7 +22,7 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* play on without saving */ } };
   const go = at => { S.at = at; }, near = (x, z, d) => Math.hypot(pos.x - x, pos.z - z) < d, waiting = [];
   const until = test => new Promise(ok => waiting.push({ test, ok }));
-  const sub = $('sub'), goalEl = $('goal'), noteEl = $('note'), answer = $('answer'), input = $('say'), choices = $('choices'), sum = $('summary');
+  const sub = $('sub'), goalEl = $('goal'), noteEl = $('note'), talk = $('talk'), meter = $('level'), choices = $('choices'), sum = $('summary');
   const goal = t => { $('goaltext').textContent = t; goalEl.hidden = !t; }, note = t => { noteEl.textContent = t; noteEl.hidden = !t; };
   lal.ask = null; lal.offer = false; lal.mood = null;
 
@@ -38,21 +40,44 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
     await Promise.race([voiced, skipped]); gone = true; live?.stop(); skip = null; if (face) { face.voice = null; lal.ask = null; } sub.hidden = true; await wait(220);
   }
 
-  // ---- the player's turn: type it, or tap one of the three written choices ---------------------------------------------------
-  let reply = null;
-  for (const [id, c] of Object.entries(ep.choices)) { const b = el('button', c.label); b.type = 'button'; b.onclick = () => reply?.({ choice: id }); choices.append(b); }
-  answer.addEventListener('submit', ev => { ev.preventDefault(); const text = input.value.trim(); if (text) reply?.({ text }); });
-  $('more').onclick = () => { choices.hidden = false; };
-  function ask(all) {
-    lal.offer = true; lal.mood = 'doubtful'; answer.hidden = false; choices.hidden = !all; input.value = ''; if (!matchMedia('(pointer: coarse)').matches) input.focus();
-    return new Promise(ok => { reply = r => { reply = null; answer.hidden = choices.hidden = true; lal.offer = false; input.blur(); ok(r); }; });
+  // ---- the player's turn: speaking is the only way to answer. The three options are plain text, there to be said aloud -------
+  const mic = createMic(), ids = Object.keys(ep.choices); let turn = null, recording = false;
+  $('list').append(...ids.map(id => el('li', ep.choices[id].label)));
+  talk.addEventListener('pointerdown', ev => { ev.preventDefault(); talk.setPointerCapture(ev.pointerId); turn?.hold(); });
+  for (const type of ['pointerup', 'pointercancel']) talk.addEventListener(type, () => turn?.release());
+  talk.addEventListener('contextmenu', ev => ev.preventDefault()); // a long press on a phone is a hold, not a menu
+  addEventListener('keydown', ev => { if (!turn) return; if (ev.code === 'Space') { ev.preventDefault(); if (!ev.repeat) turn.hold(); } else if (import.meta.env.DEV && DEV_KEYS && /^Digit[1-9]$/.test(ev.code) && ids[ev.code[5] - 1]) turn.end({ choice: ids[ev.code[5] - 1] }); });
+  addEventListener('keyup', ev => { if (ev.code === 'Space') turn?.release(); }); addEventListener('blur', () => turn?.release());
+
+  function ask() { // resolves with the recording
+    lal.offer = true; lal.mood = 'doubtful'; talk.hidden = false; go('ASK');
+    return new Promise(ok => {
+      let held = false, busy = false, from = 0, timer = 0;
+      const end = r => { clearTimeout(timer); turn = null; recording = false; talk.hidden = true; talk.classList.remove('on'); lal.offer = false; ok(r); };
+      const release = async () => {
+        held = false; if (!recording) return; recording = false; busy = true; clearTimeout(timer); talk.classList.remove('on');
+        const long = performance.now() - from >= 400, blob = await mic.stop(); busy = false; if (!turn) return;
+        if (long && blob.size) end({ blob }); else { go('ASK'); note('बटन दबाकर रखिए और बोलिए'); }
+      };
+      const hold = async () => {
+        if (held || busy) return; held = true;
+        try { await mic.open(); } catch { held = false; note('माइक नहीं मिला। ब्राउज़र में माइक की अनुमति दीजिए, फिर दबाकर बोलिए।'); return; }
+        if (recording || !turn) return; if (!held) return note('माइक तैयार है। दबाकर रखिए और बोलिए'); // they let go to press "Allow"
+        mic.start(); recording = true; from = performance.now(); note(''); talk.classList.add('on'); go('LISTEN'); timer = setTimeout(release, 12000);
+      };
+      turn = { hold, release, end };
+    });
   }
-  // The server matches the words to a choice. Whatever it says, only an id from this episode's file is accepted.
-  async function match(text) {
-    try {
-      const r = await fetch('/api/match', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ episode: ep.id, text }), signal: AbortSignal.timeout(3000) }); if (!r.ok) throw new Error(r.status);
-      const { choice } = await r.json(); return { choice: Object.hasOwn(ep.choices, choice) ? choice : null };
-    } catch { return { failed: true }; }
+  // Whatever the server says, only an id from this episode's file is accepted.
+  async function hear() {
+    choices.hidden = false;
+    for (let tries = 0; ;) {
+      const r = await ask(); if (r.choice) return r.choice;
+      go('MATCH'); note('लल्लन सोच रहा है…'); let a; try { a = await answer(ep.id, r.blob); } catch { note('आवाज़ नहीं पहुँची। फिर से बोलिए।'); continue; }
+      if (!a.text) { note('कुछ सुनाई नहीं दिया। फिर से बोलिए।'); continue; }
+      note(`आपने कहा: ${a.text}`); if (Object.hasOwn(ep.choices, a.choice)) return a.choice;
+      go('CLARIFY'); await say('lallan', ep.clarify[tries++ % ep.clarify.length], 'doubtful');
+    }
   }
 
   // ---- the tea stall TV: the same set, with this episode's headline and ticker painted over the bars ------------------------
@@ -81,15 +106,8 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
       goal(ep.objective); marker.set(...ep.marker); await until(() => near(ep.marker[0], ep.marker[1], marker.radius)); marker.hide();
       go('PROBLEM'); goal(''); stand(...ep.marker); for (const l of ep.problem) await say('lallan', l, 'warm');
       go('ASK'); await say('lallan', ep.ask, 'doubtful');
-      let id = null, tries = 0, all = false;
-      while (!id) {
-        const r = await ask(all); if (r.choice) { id = r.choice; break; }
-        go('MATCH'); note(`आपने कहा: ${r.text}`); const m = await match(r.text);
-        if (m.choice) id = m.choice;
-        else if (m.failed) { all = true; go('ASK'); note('लल्लन ठीक से सुन नहीं पाया। नीचे से एक चुन लीजिए।'); }
-        else { go('CLARIFY'); await say('lallan', ep.clarify[Math.min(tries, ep.clarify.length - 1)], 'doubtful'); if (++tries >= 2) all = true; }
-      }
-      note(''); const c = ep.choices[id]; go('REACT'); await say('lallan', c.react, 'surprised'); lal.mood = null;
+      const id = await hear(), c = ep.choices[id]; mic.close(); choices.hidden = true;
+      go('REACT'); await say('lallan', c.react, 'surprised'); note(''); lal.mood = null;
       for (const k of Object.keys(S.scores)) S.scores[k] = Math.min(100, Math.max(0, S.scores[k] + (c.scores[k] || 0)));
       S.file.push({ headline: c.bulletin.headline, mark: c.file }); S.choices[ep.id] = id; S.layout = c.layout; S.bulletin = c.bulletin; go('CHANGE'); save();
     }
@@ -107,6 +125,6 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
   return {
     get state() { return S.at; }, get save() { return S; },
     get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' || S.at === 'SUMMARY' ? 'tv' : null; }, // the fixed camera for this moment, if any
-    update() { for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].test()) waiting.splice(i, 1)[0].ok(); },
+    update() { if (recording) meter.style.transform = `scaleX(${mic.level().toFixed(2)})`; for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].test()) waiting.splice(i, 1)[0].ok(); },
   };
 }
