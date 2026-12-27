@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadEpisode, validEpisode, decisionRequest, pickChoice } from './episodes.js';
-import { hasKey, models, transcribe, decide, SarvamError } from './sarvam.js';
+import { hasKey, health, models, transcribe, decide, SarvamError } from './sarvam.js';
 
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -48,6 +48,7 @@ async function answer(req, res, url) {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://local');
   try {
+    if (url.pathname === '/api/health') return json(res, 200, health());
     if (url.pathname === '/api/answer') return req.method === 'POST' ? await answer(req, res, url) : json(res, 405, { error: 'post_only' });
     json(res, 404, { error: 'not_found' });
   } catch (e) {
