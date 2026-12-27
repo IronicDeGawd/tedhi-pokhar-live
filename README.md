@@ -1,6 +1,6 @@
 # Tedhi Pokhar Live
 
-A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on the foundation of the Panchayat series. You play Nikhil, the new panchayat secretary, speak your decisions aloud, and the TV at the tea stall reports what they caused.
+A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on the foundation of the Panchayat series. You play Nikhil, the new panchayat secretary, and Pintu, your office assistant, brings you the village's problems. You speak your decisions aloud, and hear at the tea stall what the village makes of them.
 
 ## Run it
 
@@ -9,7 +9,7 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
 
 For voices, create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Without it the lines are shown as subtitles only.
 
-Roam the village and step into the yellow marker to start the next part of the story. Lallan asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound.
+Roam the village and step into the yellow marker to start the next part of the story. Pintu asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound. Once you have met, he walks with you.
 
 **You answer by speaking.** Hold Space, or the button on screen, say what you want done, and let go. The three options are there to read, not to press. A microphone is required, and browsers only allow one on `localhost` or an HTTPS address.
 
@@ -24,7 +24,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 |---|---|---|
 | `src/`, `index.html` | The game in the browser | Game side |
 | `public/` | Models, textures and episode files, served as they are | Game side |
-| `public/episodes/` | One file per episode: lines, choices, scores, headlines. The server reads these too | Game side owns them |
+| `public/episodes/` | One file per episode: lines, choices, scores, village gossip. The server reads these too | Game side owns them |
 | `server/` (to come) | The small server that holds the Sarvam key and answers `/api/*` | Sarvam side |
 | `specs/` | What the game, the scene and the Sarvam calls should do | Both |
 | `tools/` | Scripts that test the game and make review pictures and films | Game side |
@@ -38,13 +38,15 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
     NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
     node tools/speedtest.mjs     # how the picture level is picked, no browser needed
+    node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
 
 ## What is where
 
 | Path | What it does |
 |---|---|
 | `src/main.js` | Walking, cameras, review pictures and the scripted film |
-| `src/game.js` | The episode from arrival to summary, the TV repaint, saving |
+| `src/game.js` | The episode from arrival to summary, saving. The TV news is here too, switched off by `NEWS` |
+| `src/pal.js` | Pintu: waiting for you, turning to you, walking beside you |
 | `src/chairs.js` | The 200 chairs and the four places they can stand |
 | `src/marker.js` | The yellow ring and beam at the next part of the story |
 | `src/hear.js` | The microphone, and sending the recording to the server |
@@ -57,7 +59,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 | `src/panel.js` | The `?dev` panel |
 | `src/face.js` | Talking, blinking, looking and moods for a one-piece character |
 | `src/actor.js` | Standing, walking, gestures, holding the mic |
-| `src/cast.js` | Characters and their face measurements |
+| `src/cast.js` | Characters, their clothes and face measurements. Pintu is the `lallan` model in other clothes |
 | `world/village.py` | Builds the whole village as geometry in Blender |
 | `world/bake.py` | Bakes sky light and bounced sunlight into the village |
 | `world/nav.py` | Works out where people can walk |
@@ -74,7 +76,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
     $B/blender/blender -b $B/build/village.blend --python world/bake.py -- $B/build 2048 28 36
     npx gltf-transform optimize $B/build/village_big.glb public/models/village.glb --compress meshopt --simplify false --join false --flatten false --palette false --instance false --prune-attributes false
 
-The TV picture comes from `world/tvface.jpg`, a still of Lallan rendered with `tools/views.mjs`.
+The TV is switched off in the current story. Its old news picture comes from `world/tvface.jpg`, a still rendered with `tools/views.mjs`.
 
 The village, characters, signs and shop names are original.
 

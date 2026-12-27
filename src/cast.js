@@ -23,6 +23,9 @@ export const CAST = {
     mouth: { x: 0, y: 149.38, corner: 149.88, half: 3.9 }, chin: 145.4, brow: { y: 160, inner: 1.2, outer: 7.2 },
   },
 };
+// Pintu, the office assistant: the same model without the mic, in his own clothes.
+// DISABLED (2026-12-27): Lallan himself, with the news channel. The owner wants problems to come from someone who works for the secretary.
+CAST.pintu = { ...CAST.lallan, name: 'Pintu', model: 'lallan', mic: false, clothes: { shirt: '#a9c39a', check: '#3f6b52', trousers: '#6b5a49' } };
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new T.TextureLoader();
 
@@ -37,8 +40,8 @@ export function makeMic() {
 }
 
 export async function loadCharacter(id, onBytes) {
-  const L = CAST[id];
-  const [gltf, meta, tex] = await Promise.all([loader.loadAsync(`models/${id}.glb`, onBytes), fetch(`models/${id}_card.json`).then(r => r.json()), tl.loadAsync(`models/${id}_face.webp`)]);
+  const L = CAST[id], file = L.model || id;
+  const [gltf, meta, tex] = await Promise.all([loader.loadAsync(`models/${file}.glb`, onBytes), fetch(`models/${file}_card.json`).then(r => r.json()), tl.loadAsync(`models/${file}_face.webp`)]);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 16;
   const root = new T.Group(); root.add(gltf.scene); root.updateMatrixWorld(true);
   let mesh, head; root.traverse(o => { if (o.isSkinnedMesh) mesh = o; if (o.isBone && o.name === 'Head') head = o; });

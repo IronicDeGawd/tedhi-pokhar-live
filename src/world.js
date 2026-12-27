@@ -160,7 +160,9 @@ export async function buildWorld(scene, renderer, quality = 1, onBytes) {
     else if (name === 'dark') o.material = new T.MeshBasicMaterial({ color: '#0d0a07', side: T.DoubleSide });
     else if (name === 'glow') o.material = new T.MeshBasicMaterial({ color: new T.Color(3.2, 2.0, 0.95) });
     else if (name === 'ember') o.material = new T.MeshBasicMaterial({ color: new T.Color(2.4, 0.62, 0.12) });
-    else if (name === 'tvscreen') { o.material = new T.MeshBasicMaterial({ map: tex('sign_tv', true, false) }); o.material.color.setScalar(1.15); W.userData.tv = o; }
+    // DISABLED (2026-12-27): no news channel in the story, so the TV is off. To bring it back, use the next line and set NEWS in game.js.
+    // else if (name === 'tvscreen') { o.material = new T.MeshBasicMaterial({ map: tex('sign_tv', true, false) }); o.material.color.setScalar(1.15); W.userData.tv = o; }
+    else if (name === 'tvscreen') { o.material = new T.MeshStandardMaterial({ color: '#0c1013', roughness: 0.16 }); W.userData.tv = o; }
     else if (name === 'glass') { o.material = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.08, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false, specularIntensity: 1 }); }
     else if (name === 'water2') o.material = new T.MeshStandardMaterial({ color: '#4d5a55', roughness: 0.08 });
     else o.material = surface(name, cls, lm);

@@ -39,7 +39,7 @@ Sarvam has not published separate criteria for the judges' part. The leaderboard
 | Does it work? | Episode 1 playable from start to finish | The loop is not built |
 | Sarvam depth | Four products, each with its own job | Not connected yet |
 | Usefulness | Practice in speaking up and deciding in your own language | Our weakest area, needs a clear pitch |
-| Originality | Spoken decisions change a village, and local TV reports it | Show it in the first 15 seconds of the demo |
+| Originality | Spoken decisions change a village, and your assistant tells you what people make of it | Show it in the first 15 seconds of the demo |
 | Polish | 3D village and characters | Speed on real devices is untested |
 
 ## Prizes
