@@ -11,7 +11,10 @@ export const validEpisode = id => typeof id === 'string' && /^ep\d+$/.test(id);
 const loaded = new Map();
 export function loadEpisode(id) {
   if (!validEpisode(id)) return Promise.resolve(null);
-  if (!loaded.has(id)) loaded.set(id, readFile(new URL(`${id}.json`, DIR), 'utf8').then(JSON.parse).catch(() => { loaded.delete(id); return null; }));
+  if (!loaded.has(id)) loaded.set(id, readFile(new URL(`${id}.json`, DIR), 'utf8').then(JSON.parse).catch(e => {
+    if (e.code !== 'ENOENT') console.error(`[episodes] ${id} unreadable:`, e.message);
+    loaded.delete(id); return null;
+  }));
   return loaded.get(id);
 }
 
@@ -44,7 +47,9 @@ export function linesOf(ep) {
 export async function allLines() {
   const ids = (await readdir(DIR)).map(f => f.replace(/\.json$/, '')).filter(validEpisode);
   const lines = new Set();
-  for (const ep of await Promise.all(ids.map(loadEpisode))) if (ep) for (const l of linesOf(ep)) lines.add(l);
+  const eps = await Promise.all(ids.map(loadEpisode));
+  if (eps.includes(null)) throw new Error('an episode file could not be read'); // never keep a partial set
+  for (const ep of eps) for (const l of linesOf(ep)) lines.add(l);
   return lines;
 }
 

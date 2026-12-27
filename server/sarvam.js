@@ -1,6 +1,7 @@
 // Calls to Sarvam. The key is read from the environment on each call and never leaves this file.
 const BASE = 'https://api.sarvam.ai';
 const RETRY = new Set([429, 500, 502, 503]);
+const REQUEST_FAULT = new Set([400, 413, 415, 422]); // about this request only, so health stays as it was
 const KEYTERMS = ['टेढ़ी पोखर', 'निखिल', 'शिवनाथ', 'गुप्ता जी', 'सावित्री देवी', 'गिरधारी', 'पिंटू', 'मल्लिका'];
 const MIN_TRY_MS = 500; // no point retrying if this little time is left
 
@@ -27,18 +28,21 @@ async function call(service, path, body, deadline) {
   for (let attempt = 0; ; attempt++) {
     const left = deadline - Date.now();
     if (left <= 0) throw new SarvamError('timeout', 504);
-    let r;
+    let r, data;
     try {
       r = await fetch(BASE + path, { method: 'POST', headers, body, signal: AbortSignal.timeout(left) });
+      if (r.ok) data = await r.json();
     } catch (e) {
+      const timeout = e.name === 'TimeoutError', bad = e instanceof SyntaxError;
+      console.error(`[sarvam] ${service} ${timeout ? 'timeout' : bad ? 'bad json' : 'unreachable'}`);
       working[service] = false;
-      throw e.name === 'TimeoutError' ? new SarvamError('timeout', 504) : new SarvamError('unreachable', 502);
+      throw timeout ? new SarvamError('timeout', 504) : new SarvamError(bad ? 'bad_response' : 'unreachable', 502);
     }
-    if (r.ok) { working[service] = true; return r.json(); }
+    if (r.ok) { working[service] = true; return data; }
     await r.body?.cancel();
-    console.log(`[sarvam] ${service} status ${r.status}`); // status only: error bodies can echo the request
+    console.error(`[sarvam] ${service} status ${r.status}`); // status only: error bodies can echo the request
     if (attempt === 0 && RETRY.has(r.status) && deadline - Date.now() > 1000 + MIN_TRY_MS) { await sleep(1000); continue; }
-    working[service] = false;
+    if (!REQUEST_FAULT.has(r.status)) working[service] = false; // one player's broken recording is not an outage
     throw new SarvamError(r.status === 429 ? 'busy' : 'upstream_failed', 502);
   }
 }
@@ -51,16 +55,19 @@ export async function transcribe(audio, type, lang, deadline) {
   form.append('language_code', lang);
   form.append('keyterms', JSON.stringify(KEYTERMS));
   const r = await call('hear', '/speech-to-text', form, deadline);
-  return typeof r.transcript === 'string' ? r.transcript.trim() : '';
+  if (typeof r?.transcript !== 'string') { console.error('[sarvam] hear reply has no transcript'); throw new SarvamError('bad_response', 502); }
+  return r.transcript.trim();
 }
 
 export async function voice(text, speaker, pace, deadline) {
   const r = await call('speak', '/text-to-speech', { text, language_code: 'hi-IN', speaker, pace, model: models().tts, output_audio_codec: 'mp3' }, deadline);
-  if (!Array.isArray(r.audios) || !r.audios.length) throw new SarvamError('no_audio', 502);
+  if (!Array.isArray(r?.audios) || !r.audios.length) { console.error('[sarvam] speak reply has no audio'); throw new SarvamError('no_audio', 502); }
   return Buffer.from(r.audios.join(''), 'base64');
 }
 
 export async function decide(request, deadline) {
   const r = await call('match', '/v2/systemone', request, deadline);
-  return r.answers?.decision?.probabilities;
+  const p = r?.answers?.decision?.probabilities;
+  if (!p || typeof p !== 'object') { console.error('[sarvam] match reply has no probabilities'); throw new SarvamError('bad_response', 502); }
+  return p;
 }

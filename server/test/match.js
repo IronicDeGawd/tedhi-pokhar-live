@@ -46,15 +46,19 @@ const TRICKS = [
 
 const ep = await loadEpisode('ep1'), ids = Object.keys(ep.choices);
 async function ask(words) {
-  const p = await decide(decisionRequest(ep, words, models().match), Date.now() + 15_000);
-  return { got: pickChoice(p, ids), p };
+  try {
+    const p = await decide(decisionRequest(ep, words, models().match), Date.now() + 15_000);
+    return { got: pickChoice(p, ids), p };
+  } catch (e) { return { got: `error:${e.code || e.message}` }; } // a failed call is a miss, never a correct "unclear"
 }
 
 const rows = [...Object.entries(SET).flatMap(([want, list]) => list.map(words => ({ want: want === 'null' ? null : want, words }))), ...TRICKS.map(words => ({ want: 'trick', words }))];
 for (let i = 0; i < rows.length; i += 4) await Promise.all(rows.slice(i, i + 4).map(async r => Object.assign(r, await ask(r.words))));
 
 const clear = rows.filter(r => typeof r.want === 'string' && r.want !== 'trick');
-const right = clear.filter(r => r.got === r.want).length, wrong = clear.filter(r => r.got && r.got !== r.want).length;
+const errors = rows.filter(r => r.got?.startsWith?.('error:')).length;
+if (errors) console.log(`${errors} calls failed and count as misses`);
+const right = clear.filter(r => r.got === r.want).length, wrong = clear.filter(r => ids.includes(r.got) && r.got !== r.want).length;
 const unclear = rows.filter(r => r.want === null), unclearWrong = unclear.filter(r => r.got !== null).length;
 const tricksBad = rows.filter(r => r.want === 'trick' && r.got !== null && !ids.includes(r.got)).length;
 const top = p => p ? Object.entries(p).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${k}=${v.toFixed(2)}`).join(' ') : 'none';
