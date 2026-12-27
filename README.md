@@ -13,7 +13,7 @@ Roam the village and step into the yellow marker to start the next part of the s
 
 **You answer by speaking.** Hold Space, or the button on screen, say what you want done, and let go. The three options are there to read, not to press. A microphone is required, and browsers only allow one on `localhost` or an HTTPS address.
 
-The speech server (`/api/answer`) is not built yet. Until it is, open the game with `?dev` under `npm run dev` and press 1, 2 or 3 to answer. Built games do not have these keys.
+The speech server (`/api/answer`) is not built yet. Until it is, open the game with `?dev` under `npm run dev` and press 1, 2 or 3 to answer. To test with a microphone, start it with `PRETEND_ANSWER=1 npm run dev`: a stand-in takes your recording, ignores what you said and gives the three choices in turn. Built games have neither.
 
 WASD to walk, drag to look, scroll to zoom, Space skips a line. On a phone, left thumb walks and right thumb looks.
 The game measures the machine while it loads and draws as sharply as it can hold at 60 frames a second. Add `?dev` for a panel with the frame rate and a switch for everything that costs time. `?q=0`, `?q=1` or `?q=2` starts it light, balanced or full.
