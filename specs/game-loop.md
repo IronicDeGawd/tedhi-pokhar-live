@@ -10,24 +10,25 @@ You are Nikhil, a city graduate and the new secretary of a village panchayat. Vi
 - Every answer leads to one of three written choices.
 - Every choice changes something the player can see in the village.
 - The TV is always a little unfair to Nikhil.
-- The game is fully playable by typing or tapping, without a microphone.
+- The player answers only by speaking. The three options are shown as plain text, and there is no typing or tapping path. A microphone is required.
+- The village is open. The player roams freely inside its borders, and picks up a fixed timeline at markers, one at a time.
 
 ## States
 
 | State | What happens | Moves on when |
 |---|---|---|
-| `ARRIVE` | Player controls Nikhil, a short objective is shown | Player is within 2.7 m of the speaker |
+| `ROAM` | Free walking. A marker is lit at the next part of the story, with the objective and distance on screen | Player steps into the marker |
 | `PROBLEM` | Camera cuts to the conversation shot, the speaker explains the problem | The line ends, or the player skips it |
-| `ASK` | The speaker asks for a decision, the mic is held out | Player starts speaking, typing or taps "Show choices" |
+| `ASK` | The speaker asks for a decision, the three options appear as text, the mic is held out | Player holds Space or the talk button |
 | `LISTEN` | Hold to talk, up to 12 seconds, with a live level meter | Player releases, or 12 seconds pass |
-| `MATCH` | The reply is matched to a choice while the speaker thinks | A result arrives, or 6 seconds pass |
-| `CLARIFY` | The speaker asks again in different words | Player answers. After two tries, the three choices appear as buttons |
+| `MATCH` | The reply is matched to a choice while the speaker thinks | A result arrives, or 8 seconds pass. On a failure, back to `ASK` |
+| `CLARIFY` | The speaker asks again in different words, for as long as it takes | Back to `ASK` |
 | `REACT` | The speaker reacts to the matched choice in one line | The line ends |
-| `CHANGE` | Scores and scene layout update, the objective becomes "Go to the tea stall" | Player is within 3 m of the TV |
+| `CHANGE` | Scores and scene layout update, a marker lights in front of the tea stall | Player steps into the marker |
 | `BULLETIN` | Camera cuts to the TV, the bulletin plays | It ends, or the player skips it |
 | `SUMMARY` | One screen: what you chose, what changed, what went in your service file | Player continues |
 
-After `SUMMARY`, the next episode begins at `ARRIVE`. Episode 6 ends the game.
+After `SUMMARY`, the next episode begins at `ROAM`. Episode 6 ends the game.
 
 ## Scores
 
@@ -144,11 +145,11 @@ Each episode is one JSON file, so writing does not need code changes.
 
 ## Matching a reply
 
-1. Typed or spoken text goes to the matcher with the three choices and an `unclear` option.
+1. The transcript goes to the matcher with the three choices and an `unclear` option.
 2. Accept a choice when its probability is at least 0.60 and at least 0.20 above the next one.
 3. Otherwise go to `CLARIFY`.
 4. If the player refuses to answer, jokes or asks a question, treat it as `unclear`. The speaker stays in character and asks again.
-5. After two unclear replies, show the three `label` lines as buttons.
+5. The player may use their own words or read an option aloud. The options never become buttons.
 
 ## Saving
 
@@ -157,12 +158,12 @@ Save after `CHANGE` and after `SUMMARY`, in the browser: episode, scores, choice
 ## Skipping and access
 
 - Every spoken line has a subtitle, and any line can be skipped.
-- The microphone is asked for only when the player first holds to talk. If it is refused, typing is shown and never asked about again that session.
-- Buttons are at least 44 px high. The whole loop works with a keyboard.
+- The microphone is asked for only when the player first holds to talk. If it is refused, one line says how to allow it, and the chapter waits.
+- Buttons are at least 44 px high. Everything except the spoken answer works with a keyboard.
 
 ## Build order
 
-1. Episode 1 from `ARRIVE` to `SUMMARY`, with typed replies and written lines
+1. Episode 1 from `ROAM` to `SUMMARY`, with written lines
 2. The four chair layouts and the changing TV
 3. Speech in, matching and voices, as described in `sarvam-integration.md`
 4. Pintu, Shivnath and Gupta ji in Episode 1
@@ -171,7 +172,7 @@ Save after `CHANGE` and after `SUMMARY`, in the browser: episode, scores, choice
 ## Done when
 
 - A new player finishes Episode 1 without help in under 4 minutes.
-- All three choices can be reached by typing, by speaking and by tapping.
+- All three choices can be reached by speaking, on a laptop and on a phone.
 - Each choice shows a different scene, headline and summary.
-- Refusing the microphone or losing the network never stops the game.
+- Refusing the microphone or losing the network is explained in one line, and the player can try again at once.
 - Reloading the page continues from the last save.
