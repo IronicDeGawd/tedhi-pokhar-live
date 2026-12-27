@@ -22,6 +22,7 @@ export function dressCharacter(mesh, headBone, card, L) {
     uLip: { value: new T.Vector4(L.mouth.x, L.mouth.y, L.mouth.corner, L.mouth.half) }, uChin: { value: L.chin },
     uBrow: { value: new T.Vector3(L.brow.y, L.brow.inner, L.brow.outer) },
     uBlink: { value: new T.Vector2() }, uGaze: { value: new T.Vector2() }, uMouth: { value: new T.Vector4() }, uBrowMove: { value: new T.Vector3() },
+    uShirt: { value: new T.Color(L.clothes?.shirt || 0) }, uCheck: { value: new T.Color(L.clothes?.check || 0) }, uTrousers: { value: new T.Color(L.clothes?.trousers || 0) }, uDressed: { value: L.clothes ? 1 : 0 },
     uFaceZ: { value: L.faceZ }, uHairTint: { value: new T.Color(L.hair || '#1b1512') }, uHairKeep: { value: L.hairKeep ?? 0.55 }, uFringe: { value: new T.Vector4(...(L.fringe || [9999, 9999, 0, 0])) },
   };
   m.onBeforeCompile = s => {
@@ -40,7 +41,14 @@ uniform mat4 uDeq, uDeqInv; uniform vec4 uLip, uMouth; uniform vec3 uBrow, uBrow
   transformed=(uDeqInv*vec4(b*.01,1.)).xyz; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vB; varying vec2 vMat; float gSkin=0., gEye=0., gCav=0., gGlint=0., gHair=0., gLid=0.; vec3 gEyeN=vec3(0.,0.,1.);
-uniform sampler2D uCard; uniform vec3 uCardBox, uIris[2], uIrisCol, uHairTint; uniform vec2 uEyeA[2], uEyeB[2], uEyeY[2], uBlink, uGaze; uniform vec4 uLip, uMouth; uniform mat3 uV2H, uH2V; uniform float uChin, uFaceZ, uHairKeep; uniform vec4 uFringe;
+uniform sampler2D uCard; uniform vec3 uCardBox, uIris[2], uIrisCol, uHairTint; uniform vec2 uEyeA[2], uEyeB[2], uEyeY[2], uBlink, uGaze; uniform vec4 uLip, uMouth; uniform mat3 uV2H, uH2V; uniform float uChin, uFaceZ, uHairKeep, uDressed; uniform vec4 uFringe; uniform vec3 uShirt, uCheck, uTrousers;
+// Other clothes on the same model: the rust shirt becomes a checked one, the blue jeans plain trousers. Skin and hair are left alone.
+float thread(float x){ float w=fwidth(x)+1e-4, d=abs(fract(x)-.5); return (1.-smoothstep(.10,.10+w,d))*(1.-smoothstep(.35,.9,w)); }
+void dress(inout vec3 c){
+  float l=dot(c,vec3(.2126,.7152,.0722)), cloth=(1.-smoothstep(.15,.5,vMat.x))*(1.-smoothstep(.3,.7,vMat.y));
+  float shirt=cloth*smoothstep(.42,.32,c.g/max(c.r,.004))*smoothstep(.03,.08,c.r), jeans=cloth*smoothstep(1.2,1.7,c.b/max(c.r,.004));
+  shirt=max(shirt,smoothstep(.36,.29,c.g/max(c.r,.004))*smoothstep(.03,.08,c.r)*(1.-smoothstep(uChin-1.5,uChin-.5,vB.y))); // collar and cuffs, where the skin mask fades; never the lips
+  float k=max(thread(vB.x/3.1),thread(vB.y/3.1)); c=mix(c,mix(uShirt,uCheck,k*.75)*l/.119,shirt); c=mix(c,uTrousers*(.25+.75*l/.087),jeans); }
 vec2 gDx=vec2(0.), gDy=vec2(0.); float gFw=0.;
 vec3 card(vec2 p){ vec2 q=(p-uCardBox.xy)/uCardBox.z+.5; return textureGrad(uCard,q,gDx/uCardBox.z,gDy/uCardBox.z).rgb; }
 void mouth(vec2 p, vec3 vd, inout vec3 col){
@@ -90,7 +98,7 @@ void livingFace(inout vec3 col){
   gDx=dFdx(vB.xy); gDy=dFdy(vB.xy); gFw=min(abs(gDx.y)+abs(gDy.y),.5);
   if(vB.z<uFaceZ-8.5) return; vec3 vd=normalize(uV2H*normalize(vViewPosition)); mouth(vB.xy,vd,col); eye(0,vB.xy,vd,col); eye(1,vB.xy,vd,col); }`)
       .replace('#include <map_fragment>', `diffuseColor*=texture2D(map,vMapUv,-1.); // one step sharper, so neighbouring patches of the texture never blend together
-{ gSkin=clamp(vMat.x,0.,1.); vec3 c=diffuseColor.rgb; livingFace(c); float hr=clamp(vMat.y,0.,1.)*(1.-gEye), fr=step(uFringe.x,vB.y)*step(vB.y,uFringe.y)*smoothstep(0.,.25,vB.z-(uFringe.z-uFringe.w*vB.x*vB.x)); if(fr>0.){ c=mix(c,uHairTint,fr); hr=max(hr,fr); } gHair=hr; float lm=dot(c,vec3(.333)); c=mix(c,mix(uHairTint*(.75+lm*7.),c,uHairKeep),hr); gSkin*=(1.-gEye)*(1.-gCav)*(1.-hr); diffuseColor.rgb=c; }`)
+{ gSkin=clamp(vMat.x,0.,1.); vec3 c=diffuseColor.rgb; if(uDressed>.5) dress(c); livingFace(c); float hr=clamp(vMat.y,0.,1.)*(1.-gEye), fr=step(uFringe.x,vB.y)*step(vB.y,uFringe.y)*smoothstep(0.,.25,vB.z-(uFringe.z-uFringe.w*vB.x*vB.x)); if(fr>0.){ c=mix(c,uHairTint,fr); hr=max(hr,fr); } gHair=hr; float lm=dot(c,vec3(.333)); c=mix(c,mix(uHairTint*(.75+lm*7.),c,uHairKeep),hr); gSkin*=(1.-gEye)*(1.-gCav)*(1.-hr); diffuseColor.rgb=c; }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 { float hr=gHair; roughnessFactor=max(roughnessFactor,.42); roughnessFactor=mix(roughnessFactor,.58,gSkin); roughnessFactor=mix(roughnessFactor,.66,hr); roughnessFactor=mix(roughnessFactor,.10,gEye); roughnessFactor=mix(roughnessFactor,.42,gCav); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

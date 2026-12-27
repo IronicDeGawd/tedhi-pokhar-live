@@ -45,11 +45,12 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
   const s = await pg.evaluate(() => __game.game.save); check(s.layout === c.layout && s.scores.trust === 50 + c.scores.trust && s.scores.peace === 50 + c.scores.peace && s.file[0].mark === c.file, 'scores, layout and file come from the episode file');
   await pg.reload(); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 }); check(await state() === 'CHANGE', 'reload continues from the save');
   check(await pg.waitForFunction(() => __game.marker.on && Math.abs(__game.marker.pos.x - 5) < 0.01, null, { timeout: 5000 }).then(() => true, () => false), 'a marker is lit at the tea stall');
-  // that marker lights once the TV picture has loaded
-  await pg.waitForTimeout(400); await shot('4b-roam-to-tv');
-  await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8)); check(await to('BULLETIN', false), 'stepping into it starts the bulletin'); await pg.waitForTimeout(1200); await shot('5-bulletin');
-  check(await to('SUMMARY'), 'bulletin leads to the summary'); await pg.waitForTimeout(300); await shot('6-summary');
-  check((await pg.textContent('#summary')).includes(c.bulletin.headline), 'summary shows the headline'); await pg.keyboard.press('Enter'); check(await to('CARD', false), 'then the closing card');
+  await pg.evaluate(() => { __game.pos.set(0.62, 0.05, 6.53); }); await pg.keyboard.down('KeyW'); await pg.waitForTimeout(3500); const gap = await pg.evaluate(() => Math.hypot(__game.pos.x - __game.pal.pos.x, __game.pos.z - __game.pal.pos.z)); await shot('4b-walking'); await pg.keyboard.up('KeyW');
+  check(gap > 0.4 && gap < 2.2, `Pintu walks with you (${gap.toFixed(1)} m away)`);
+  await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8)); check(await to('GOSSIP', false), 'stepping into it starts the talk at the tea stall'); check((await pg.textContent('#sub')).startsWith(c.gossip[0]), 'Pintu tells what the village says about this choice');
+  await pg.waitForTimeout(1200); check(await pg.evaluate(() => Math.hypot(__game.pos.x - __game.pal.pos.x, __game.pos.z - __game.pal.pos.z)) < 1.6, 'they stand together'); await shot('5-gossip');
+  check(await to('SUMMARY'), 'the talk leads to the summary'); await pg.waitForTimeout(300); await shot('6-summary');
+  check((await pg.textContent('#summary')).includes(c.record), 'summary shows the service file entry'); await pg.keyboard.press('Enter'); check(await to('CARD', false), 'then the closing card');
   const bars = await pg.$$eval('#summary .bar i', a => a.map(i => i.style.width).join()), want = ['trust', 'money', 'peace'].map(k => `${50 + c.scores[k]}%`).join();
   check(bars === want, `the closing card shows the scores (${bars})`); await pg.waitForTimeout(300); await shot('7-closing');
   await pg.keyboard.press('Enter'); check(await to('FREE', false), 'continue frees the player');
