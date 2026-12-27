@@ -7,6 +7,7 @@ import { join, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEpisode, validEpisode, decisionRequest, pickChoice, allLines } from './episodes.js';
 import { hasKey, health, models, transcribe, decide, voice, SarvamError } from './sarvam.js';
+import { fromGame, playerOf, limiter } from './guard.js';
 
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -15,6 +16,7 @@ const PORT = Number(process.env.PORT) || 8787;
 const MAX_AUDIO = 2_000_000;
 const ANSWER_BUDGET_MS = 7500; // the game gives up at 8 s, retries included
 const SPEAK_BUDGET_MS = 5500; // the game gives up at 6 s
+const allowAnswer = limiter(20, 10 * 60_000);
 const AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4']);
 
 const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
@@ -37,6 +39,7 @@ async function answer(req, res, url) {
   const ep = await loadEpisode(id);
   if (!ep) return json(res, 404, { error: 'no_episode' });
   if (!hasKey()) return json(res, 503, { error: 'no_key' });
+  if (!allowAnswer(playerOf(req))) return json(res, 429, { error: 'too_many' });
   const audio = await readBody(req, MAX_AUDIO);
   if (!audio) { res.setHeader('connection', 'close'); return json(res, 413, { error: 'too_big' }); }
   if (!audio.length) return json(res, 200, { text: '', choice: null });
@@ -105,6 +108,7 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://local');
   try {
     if (url.pathname === '/api/health') return json(res, 200, health());
+    if (req.method === 'POST' && url.pathname.startsWith('/api/') && !fromGame(req)) return json(res, 403, { error: 'not_from_game' });
     if (url.pathname === '/api/speak') return req.method === 'POST' ? await speak(req, res) : json(res, 405, { error: 'post_only' });
     if (url.pathname === '/api/answer') return req.method === 'POST' ? await answer(req, res, url) : json(res, 405, { error: 'post_only' });
     if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
