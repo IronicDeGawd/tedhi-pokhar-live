@@ -11,14 +11,37 @@ For voices, create a file named `.env` in this folder with one line, `SARVAM_API
 
 Walk up to Lallan and he asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound.
 
-WASD to walk, drag to look, scroll to zoom, T to make Lallan talk. On a phone, left thumb walks and right thumb looks.
+WASD to walk, drag to look, scroll to zoom, Space skips a line. On a phone, left thumb walks and right thumb looks.
 Add `?q=0`, `?q=1` or `?q=2` to the address for light, balanced or full quality.
+
+## How the folders are split
+
+| Folder | Holds | Who works here |
+|---|---|---|
+| `src/`, `index.html` | The game in the browser | Game side |
+| `public/` | Models, textures and episode files, served as they are | Game side |
+| `public/episodes/` | One file per episode: lines, choices, scores, headlines. The server reads these too | Game side owns them |
+| `server/` (to come) | The small server that holds the Sarvam key and answers `/api/*` | Sarvam side |
+| `specs/` | What the game, the scene and the Sarvam calls should do | Both |
+| `tools/` | Scripts that test the game and make review pictures and films | Game side |
+| `world/` | Blender scripts that build the village | Game side |
+
+Until `server/` exists, the only server call is `/api/speak`, inside `vite.config.js`, and it works with `npm run dev` only.
+
+## Test it
+
+    npm run dev                  # in one terminal
+    node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
 
 ## What is where
 
 | Path | What it does |
 |---|---|
-| `src/main.js` | Walking, camera, review pictures and the scripted film |
+| `src/main.js` | Walking, cameras, review pictures and the scripted film |
+| `src/game.js` | The episode from arrival to summary, the TV repaint, saving |
+| `src/chairs.js` | The 200 chairs and the four places they can stand |
+| `src/speak.js` | Plays a voiced line and reports loudness for the lips |
+| `public/episodes/ep1.json` | Episode 1 |
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
 | `src/stage.js` | Sun, shadows, contact shading, colour grade |
 | `src/face.js` | Talking, blinking, looking and moods for a one-piece character |
