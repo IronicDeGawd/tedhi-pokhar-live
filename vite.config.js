@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { defineConfig, loadEnv } from 'vite';
 
 // The browser never sees the Sarvam key. It asks this small server, which holds SARVAM_API_KEY from .env.
@@ -23,4 +24,23 @@ const sarvam = env => ({
   },
 });
 
-export default defineConfig(({ mode }) => ({ base: './', build: { target: 'es2022', chunkSizeWarningLimit: 3000 }, plugins: [sarvam(loadEnv(mode, process.cwd(), ''))] }));
+// Stands in for the speech server until it exists: it takes the recording, ignores what was said and gives each choice in turn.
+// Dev server only, and only with PRETEND_ANSWER=1, so it never hides the real /api/answer.
+const pretend = () => { let turn = 0; return {
+  name: 'pretend-answer',
+  configureServer(server) {
+    server.middlewares.use('/api/answer', async (req, res) => {
+      const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+      try {
+        if (req.method !== 'POST') return send(405, { error: 'POST only' });
+        let size = 0; for await (const c of req) if ((size += c.length) > 2e6) return send(413, { error: 'too long' });
+        if (!size) return send(200, { text: '', choice: null });
+        const id = new URL(req.url, 'http://x').searchParams.get('episode'); if (!/^ep\d+$/.test(id)) return send(400, { error: 'bad episode' });
+        const { choices } = JSON.parse(await readFile(new URL(`./public/episodes/${id}.json`, import.meta.url), 'utf8')), ids = Object.keys(choices), choice = ids[turn++ % ids.length];
+        console.log('[pretend] heard', size, 'bytes, answering', choice); send(200, { text: `${choices[choice].label} (नकली जवाब)`, choice });
+      } catch (e) { console.log('[pretend]', e.message); send(500, { error: 'answer failed' }); }
+    });
+  },
+}; };
+
+export default defineConfig(({ mode }) => { const env = loadEnv(mode, process.cwd(), ''); return { base: './', build: { target: 'es2022', chunkSizeWarningLimit: 3000 }, plugins: [sarvam(env), env.PRETEND_ANSWER === '1' && pretend()] }; });
