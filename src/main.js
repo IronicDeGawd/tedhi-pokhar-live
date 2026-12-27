@@ -4,6 +4,7 @@ import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
 import { createGame } from './game.js';
 import { createChairs } from './chairs.js';
+import { createMarker } from './marker.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
@@ -81,8 +82,18 @@ function hold(name) {
 }
 function release() { cut = null; camera.fov = 38; camera.updateProjectionMatrix(); me.root.visible = true; }
 const stand = (x, z) => { pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(lal.pos.x - x, lal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, facing Lallan
-const game = still ? null : await createGame({ lallan, lal, pos, tv: world.group.userData.tv, stand, onLayout: name => chairs.set(name) });
-window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } reporter(dt); aimSun(pos); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render(); };
+// The story marker, and how to find it: distance next to the goal, and an arrow at the screen edge when the marker is out of view.
+const marker = createMarker(scene, time), distEl = document.getElementById('dist'), arrowEl = document.getElementById('arrow'), ndc = new T.Vector3();
+function guide(shot) {
+  if (!marker.on || shot) { if (distEl) distEl.textContent = ''; if (arrowEl) arrowEl.hidden = true; return; }
+  distEl.textContent = ` · ${Math.max(1, Math.round(Math.hypot(pos.x - marker.pos.x, pos.z - marker.pos.z)))} मी`;
+  ndc.copy(marker.pos); ndc.y += 1.2; ndc.project(camera); const behind = ndc.z > 1; let x = behind ? -ndc.x : ndc.x, y = behind ? -ndc.y : ndc.y;
+  const out = behind || Math.abs(x) > 0.9 || Math.abs(y) > 0.84; arrowEl.hidden = !out; if (!out) return;
+  const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.84, 1e-3); if (behind || k < 1) { x *= k; y *= k; }
+  arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
+}
+const game = still ? null : await createGame({ lallan, lal, pos, tv: world.group.userData.tv, stand, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: name => chairs.set(name) });
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } marker.update(t); guide(shot); reporter(dt); aimSun(pos); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Lallan is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
@@ -92,7 +103,7 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; reporter(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render();
 };
-window.__game = { game, chairs, layout: name => chairs.set(name), me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+window.__game = { game, chairs, marker, layout: name => chairs.set(name), me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 document.getElementById('load')?.remove();
 if (still) { __render({ view: p.get('v') || 'crossing' }); document.title = 'done'; } else {
   const timer = new T.Timer(); renderer.setAnimationLoop(ts => { timer.update(ts); __step(timer.getElapsed(), Math.min(0.05, timer.getDelta())); });
