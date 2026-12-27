@@ -9,7 +9,8 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
   if (process.env.ONLY && process.env.ONLY !== id) continue; // ONLY=keep plays one choice, so the three can run side by side
   const c = ep.choices[id], pg = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); let server = null, sent = null;
   await pg.route('**/api/answer*', r => { const q = r.request(); sent = { url: q.url(), type: q.headers()['content-type'] || '', size: q.postDataBuffer()?.length || 0 }; return r.fulfill(server || { status: 503, json: {} }); }); // stands in for the speech server
-  pg.on('pageerror', e => { console.log('pageerror', e.message); bad++; });
+  let asked = 0; await pg.route('**/api/speak', r => { asked++; return r.fulfill({ status: 503, json: {} }); }); // every line in an episode has its own file, so nobody should ask for a voice
+  pg.on('pageerror',e => { console.log('pageerror', e.message); bad++; });
   if (nodraw) await pg.addInitScript(() => { for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const real = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { if (window.__draw) return real.apply(this, a); }; } });
   const state = () => pg.evaluate(() => __game.game.state), shot = async name => {
     if (!dir) return; if (nodraw) await pg.evaluate(() => new Promise(ok => { window.__draw = true; requestAnimationFrame(() => requestAnimationFrame(ok)); }));
@@ -25,6 +26,7 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
   check(await pg.evaluate(() => __game.marker.on) && /\d+ मी/.test(await pg.textContent('#dist')), 'a marker is lit and its distance is shown');
   await pg.keyboard.down('KeyW'); const walked = await to('PROBLEM', false); await pg.keyboard.up('KeyW'); check(walked, 'walking into the marker starts the problem'); // he starts facing it
   check(!(await pg.evaluate(() => __game.marker.on)), 'the marker goes out once the story starts'); await pg.waitForTimeout(1500); await shot('2-problem');
+  if (n === 1) { await pg.keyboard.press('Space'); const late = await pg.evaluate(() => new Promise(ok => { const real = AudioBufferSourceNode.prototype.start, sub = document.getElementById('sub'), first = sub.textContent; let shown = 0; const look = setInterval(() => { if (!sub.hidden && sub.textContent !== first) { shown ||= performance.now(); } }, 5); AudioBufferSourceNode.prototype.start = function (...a) { AudioBufferSourceNode.prototype.start = real; clearInterval(look); ok(shown ? performance.now() - shown : 0); return real.apply(this, a); }; setTimeout(() => ok(9999), 5000); })); check(late < 150, `the voice starts with the subtitle (${Math.round(late)} ms)`); } else
   check((await pg.textContent('#sub')).startsWith(ep.problem[0]), 'subtitle shows the first line'); check(await to('ASK'), 'lines can be skipped');
   const ready = () => pg.waitForSelector('#talk:not([hidden])', { timeout: 15000 }), noted = async t => { try { await pg.waitForFunction(t => document.getElementById('note').textContent.includes(t), t, { timeout: 9000 }); return true; } catch { return false; } };
   const hold = async (ms = 900) => { await pg.keyboard.down('Space'); await pg.waitForTimeout(ms); await pg.keyboard.up('Space'); };
@@ -52,12 +54,13 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
   await pg.evaluate(() => { __game.pos.set(0.62, 0.05, 6.53); }); await pg.keyboard.down('KeyW'); await pg.waitForTimeout(3500); const gap = await pg.evaluate(() => Math.hypot(__game.pos.x - __game.pal.pos.x, __game.pos.z - __game.pal.pos.z)); await shot('4b-walking'); await pg.keyboard.up('KeyW');
   check(gap > 0.4 && gap < 2.2, `Pintu walks with you (${gap.toFixed(1)} m away)`);
   await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8)); check(await to('GOSSIP', false), 'stepping into it starts the talk at the tea stall'); check((await pg.textContent('#sub')).startsWith(c.gossip[0]), 'Pintu tells what the village says about this choice');
-  await pg.waitForTimeout(1200); check(await pg.evaluate(() => Math.hypot(__game.pos.x - __game.pal.pos.x, __game.pos.z - __game.pal.pos.z)) < 1.6, 'they stand together'); await shot('5-gossip');
+  await pg.waitForTimeout(1200); check(await pg.evaluate(() => Math.hypot(__game.pos.x - __game.pal.pos.x, __game.pos.z - __game.pal.pos.z)) < 1.2 && await pg.evaluate(() => __game.me.actor.seat !== null && __game.pintu.actor.seat !== null) && await pg.isHidden('#map'), 'they sit together, and the map is out of the way'); await shot('5-gossip');
   check(await to('SUMMARY'), 'the talk leads to the summary'); await pg.waitForTimeout(600); await shot('6-summary');
   check((await pg.textContent('#summary')).includes(c.record), 'summary shows the service file entry'); await pg.keyboard.press('Enter'); check(await to('CARD', false), 'then the closing card');
   const bars = await pg.$$eval('#summary .bar i', a => a.map(i => i.style.width).join()), want = ['trust', 'money', 'peace'].map(k => `${50 + c.scores[k]}%`).join();
   check(bars === want, `the closing card shows the scores (${bars})`); await pg.waitForTimeout(600); await shot('7-closing');
   await pg.keyboard.press('Enter'); check(await to('FREE', false), 'continue frees the player');
+  await pg.waitForTimeout(300); check(await pg.evaluate(() => __game.me.actor.seat === null && __game.floor(__game.pos.x, __game.pos.z) !== null) && await pg.isVisible('#map'), 'they are back on their feet, with the map'); check(asked === 0, 'no known line asked the voice service');
   if (n === 1) { // "start again" lives on the closing card: play from the save up to it once more
     await pg.evaluate(() => { const k = 'tedhi-pokhar-save', s = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...s, at: 'CHANGE' })); });
     await pg.reload(); await press(); await pg.waitForFunction(() => __game.marker.on); await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8));

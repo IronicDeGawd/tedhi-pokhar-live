@@ -18,6 +18,17 @@ for (let run = 0; run < 24; run++) {
   }
   for (let f = 0; f < 60 * 6; f++) pal.update(dt, { yaw, vel: 0, joined: true, game: true }); const a = pal.pos.clone(); for (let f = 0; f < 120; f++) pal.update(dt, { yaw, vel: 0, joined: true, game: true }); if (a.distanceTo(pal.pos) > 0.05) shuffle++; if (Math.hypot(a.x - pos.x, a.z - pos.z) > 2) { console.log('   left behind in run', run, a.toArray().map(v => +v.toFixed(1)), pos.toArray().map(v => +v.toFixed(1))); bad++; }
 }
+// The moment after the first answer: he stands in front of you, and you walk off in any direction. He must fall in calmly, not dash round behind you.
+let dash = 0, dashAt = 0, restless = 0, apartMost = 0;
+for (let i = 0; i < 16; i++) for (const wait of [0, 90]) {
+  const pos = new T.Vector3(0.62, 0, 6.53), pal = createPal({ person: person(), pos, floor, blocks: [], home: { x: -0.55, z: 4.7, yaw: 0.35 } }); pos.y = floor(pos.x, pos.z); const heading = i / 16 * Math.PI * 2; let yaw = Math.atan2(-0.55 - 0.62, 4.7 - 6.53), vel = 0; const start = pal.pos.clone();
+  for (let f = 0; f < wait; f++) pal.update(dt, { yaw, vel: 0, joined: true, game: true }); restless = Math.max(restless, start.distanceTo(pal.pos));
+  for (let f = 0; f < 60 * 5; f++) {
+    vel += (1.45 - vel) * dt * 8; yaw += Math.atan2(Math.sin(heading - yaw), Math.cos(heading - yaw)) * dt * 9; const x = pos.x + Math.sin(yaw) * vel * dt, z = pos.z + Math.cos(yaw) * vel * dt, g = Math.hypot(x - pal.pos.x, z - pal.pos.z); if (floor(x, z) !== null && (g > 0.45 || g > Math.hypot(pos.x - pal.pos.x, pos.z - pal.pos.z))) { pos.x = x; pos.z = z; } else vel *= 0.6;
+    pal.update(dt, { yaw, vel, joined: true, game: true }); if (pal.speed > dash) { dash = pal.speed; dashAt = i; } if (f === 299) apartMost = Math.max(apartMost, Math.hypot(pos.x - pal.pos.x, pos.z - pal.pos.z));
+  }
+}
+check(restless < 0.05, 'after the talk he waits for you to move'); check(dash < 2.5, `then falls in at a walk (fastest ${dash.toFixed(2)} m/s, heading ${dashAt}, you walk at 1.45)`); check(apartMost < 2.6, `and is with you after 5 s (${apartMost.toFixed(1)} m)`);
 check(off === 0, 'he never leaves the floor'); check(far / frames < 0.02, `within 3 m for ${(100 - 100 * far / frames).toFixed(1)}% of the walk (furthest ${worst.toFixed(1)} m, longest ${lost.toFixed(1)} s)`);
 check(jump <= 3.3, `never faster than a jog (${jump.toFixed(2)} m/s)`); check(jumps <= 3, `skipped ahead ${jumps} times in 36 minutes`); check(inside / frames < 0.01, `walks through you ${(100 * inside / frames).toFixed(2)}% of the time`); check(shuffle === 0, 'stands still when you do');
 console.log(bad ? `${bad} problem(s)` : 'all good'); process.exit(bad ? 1 : 0);

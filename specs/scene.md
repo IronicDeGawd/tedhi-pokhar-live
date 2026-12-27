@@ -29,7 +29,7 @@ Positions are the centre of each place, as `(x, z)`.
 | Handpump | (-3.1, -2.7) | Episode 2 |
 | Tea stall | (5.1, -5.6) | Where the village's opinion is heard |
 | TV screen | (5.93, -6.36), 1.97 high | Switched off |
-| Tea stall marker | (5.0, -2.8) | Where the player stands to talk, with Pintu at (3.7, -2.8). The stall's own floor cannot be walked onto |
+| Tea stall marker | (5.0, -2.8) | Stepping in seats the player and Pintu on the blue bench for the talk. They get up here, with Pintu at (3.7, -2.8). The stall's own floor cannot be walked onto |
 | Peepal tree and platform | (0.9, -9.9) | Open meetings |
 | Vegetable cart | (2.6, 3.35) | Dressing |
 | Tiled house | (-7.3, 6.9) | Neighbour |
@@ -55,7 +55,7 @@ Until the others are built, Pintu presents the problem and speaks about them.
 
 Switched off on 27 December 2026, not deleted: Lallan, the reporter, and the studio anchor. A news channel has no reason to come to a new secretary. His problems reach him through the man who works for him.
 
-Each character supports: stand, walk, look at a point, talk with one hand moving, blink, and six moods (`calm`, `warm`, `worried`, `doubtful`, `surprised`, `annoyed`).
+Each character supports: stand, walk, sit, look at a point, talk with one hand moving, blink, and six moods (`calm`, `warm`, `worried`, `doubtful`, `surprised`, `annoyed`).
 
 ## Player and camera
 

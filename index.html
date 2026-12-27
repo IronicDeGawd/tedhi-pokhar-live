@@ -35,6 +35,15 @@ canvas{display:block;touch-action:none}
 #hint{transition:opacity .3s}#hint.off{opacity:0}
 #goal{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:#1b140cd9;color:#ffd97a;font-size:18px;white-space:nowrap}
 #dist{opacity:.8}
+#map{position:fixed;left:16px;top:14px;width:168px;height:168px;box-sizing:border-box;border-radius:50%;overflow:hidden;background:#b99b6b;box-shadow:0 0 0 3px #1b140cd9,0 4px 16px #0007;pointer-events:none}
+#map img{position:absolute;left:0;top:0;max-width:none;will-change:transform}
+#map i{position:absolute;left:0;top:0;font-style:normal;line-height:1}
+#map .place{font-size:16px;filter:drop-shadow(0 1px 1px #000a)}
+#map .pal,#map .goal{width:10px;height:10px;border-radius:50%;border:2px solid #fff8e6;background:#2f7d3a}
+#map .goal{width:12px;height:12px;border-color:#1b140c;background:#ffc21a}
+#map .you{left:50%;top:50%;margin:-9px 0 0 -7px;border:7px solid transparent;border-top:0;border-bottom:16px solid #fff;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px #000)}
+@media (max-width:600px){#map{left:12px;top:60px;width:112px;height:112px}}
+@media (max-height:500px){#map{width:112px;height:112px;top:10px}}
 #arrow{position:fixed;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;display:grid;place-content:center;border-radius:50%;background:#1b140cd9;color:#ffc21a;font-size:20px;pointer-events:none}
 #turn{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:min(92vw,640px);display:grid;gap:8px}
 #note{padding:6px 12px;border-radius:8px;background:#1b140cd9;color:#fff8e6;text-align:center}
@@ -72,6 +81,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="menu" hidden><p>आप निखिल हैं, गाँव के नए पंचायत सचिव। घूमिए, लोगों से मिलिए, और अपने फ़ैसले बोलकर सुनाइए।</p><p id="warn" role="status" hidden></p><button id="play" type="button"></button><button id="anew" type="button" class="ghost" hidden>फिर से शुरू</button><small>🎤 जवाब देते समय माइक की अनुमति माँगी जाएगी</small></div></div>
 <div id="hint"><span class="k">WASD to walk, drag to look, scroll to zoom, Space skips a line</span><span class="t">Left thumb walks, right thumb looks</span></div>
 <div id="goal" lang="hi" hidden><span id="goaltext"></span><span id="dist"></span></div>
+<div id="map" hidden aria-hidden="true"><img src="map.webp" alt=""></div>
 <div id="arrow" hidden>➤</div>
 <div id="sub" lang="hi" title="Skip" hidden></div>
 <div id="turn" lang="hi">

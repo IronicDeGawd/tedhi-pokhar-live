@@ -9,6 +9,7 @@ import { createPal } from './pal.js';
 import { createLoading } from './loading.js';
 import { createSpeed } from './speed.js';
 import { createTitle } from './title.js';
+import { createMap } from './map.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
@@ -76,18 +77,22 @@ window.__render = o => { // o: you, o.l: Pintu
   setView(o); time.value = o.t ?? 3; camera.updateMatrixWorld(); still_(me, o, pos, yaw); still_(pintu, l, pal.pos, pal.yaw); composer.render();
 };
 // Fixed cameras for the conversations. While one is held, Nikhil stands still. `tv` is only for the news, which is switched off.
-const SHOTS = { talk: { from: [-2.75, 1.55, 7.35], at: [0.1, 1.22, 5.55], fov: 40 }, tea: { from: [4.2, 1.5, 1.1], at: [4.3, 1.2, -2.9], fov: 40 }, tv: { from: [5.673, 1.982, -5.45], at: [5.934, 1.87, -6.363], fov: 33 } }; let cut = null; // the tv shot faces the screen, measured from the model, aimed low so the subtitle sits under the set
+const SHOTS = { talk: { from: [-2.75, 1.55, 7.35], at: [0.1, 1.22, 5.55], fov: 40 }, tea: { from: [3.75, 1.5, 0.35], at: [3.35, 0.98, -3.3], fov: 34, wide: 0.27 }, tv: { from: [5.673, 1.982, -5.45], at: [5.934, 1.87, -6.363], fov: 33 } }; let cut = null; // the tv shot faces the screen, measured from the model, aimed low so the subtitle sits under the set
 const upright = () => camera.aspect < 1, lens = fov => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }; // a phone held upright; checked every frame, because it can be turned at any moment
 function hold(name) {
   const v = SHOTS[name]; if (cut !== name) { cut = name; keys.clear(); stick.set(0, 0); }
   vel = 0; me.actor.speed = 0; me.root.position.copy(pos); me.root.rotation.y = yaw; me.root.visible = name !== 'tv';
-  if (upright() && name !== 'tv') { // two people side by side do not fit: look over Nikhil's shoulder at Pintu instead
+  if (upright() && name === 'talk') { // two people side by side do not fit: look over Nikhil's shoulder at Pintu instead
     const dx = Math.sin(yaw), dz = Math.cos(yaw); lens(46); camera.position.set(pos.x - dx * 0.95 - dz * 0.5, pos.y + 1.62, pos.z - dz * 0.95 + dx * 0.5); camera.lookAt(at.set(pal.pos.x + dz * 0.1, pal.pos.y + 1.15, pal.pos.z - dx * 0.1)); return;
   }
-  lens(v.fov); camera.position.set(...v.from); camera.lookAt(at.set(...v.at));
+  lens(v.wide ? Math.max(v.fov, 2 * Math.atan(v.wide / camera.aspect) * 180 / Math.PI) : v.fov); camera.position.set(...v.from); camera.lookAt(at.set(...v.at));
 }
 function release() { cut = null; me.root.visible = true; }
-const stand = (x, z, his) => { if (his) pal.place(his[0], his[1], x, z); pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(pal.pos.x - x, pal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, and Pintu on `his` if given, facing each other
+// The blue bench at the tea stall, facing the low table. Measured from tea() in world/village.py: both sit on it, turned a little towards each other.
+const BENCH = { y: 0.09, top: 0.4525, yaw: -0.17, me: [3.67, -3.32], pal: [2.86, -3.46], turn: 0.22 };
+const sit = () => {
+  const B = BENCH; pal.sit(B.pal[0], B.y, B.pal[1], B.yaw + B.turn); pos.set(B.me[0], B.y, B.me[1]); yaw = B.yaw - B.turn; vel = 0; me.actor.seat = pintu.actor.seat = B.top; pintu.actor.lean = 0.3; me.actor.lean = -0.3; };
+const stand = (x, z, his) => { me.actor.seat = pintu.actor.seat = null; if (his) pal.place(his[0], his[1], x, z); pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(pal.pos.x - x, pal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, and Pintu on `his` if given, facing each other
 // The story marker, and how to find it: distance next to the goal, and an arrow at the screen edge when the marker is out of view.
 const marker = createMarker(scene, time), distEl = document.getElementById('dist'), arrowEl = document.getElementById('arrow'), ndc = new T.Vector3();
 function guide(shot) {
@@ -98,8 +103,8 @@ function guide(shot) {
   const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.84, 1e-3); if (behind || k < 1) { x *= k; y *= k; }
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
-const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout });
-window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render(); };
+const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout }), map = game && createMap();
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
