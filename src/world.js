@@ -38,7 +38,7 @@ export function skyMaterial(forLight = false) {
 }
 
 const TL = new T.TextureLoader(); let aniso = 16;
-function tex(name, srgb = true, repeat = true) { const t = TL.load(`textures/${name}.webp`); if (srgb) t.colorSpace = T.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping; else t.flipY = name.startsWith('sign_') ? false : true; t.anisotropy = aniso; return t; }
+export function tex(name, srgb = true, repeat = true) { const t = TL.load(`textures/${name}.webp`); if (srgb) t.colorSpace = T.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping; else t.flipY = name.startsWith('sign_') ? false : true; t.anisotropy = aniso; return t; }
 
 // ---- surfaces -------------------------------------------------------------------------------------------------------
 // kind: which weathering story the surface tells.
