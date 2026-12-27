@@ -1,7 +1,7 @@
 // The speech server: one program that answers the game's /api/* calls. See context/plan/speech-server.md.
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, unlink } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,15 +56,23 @@ async function answer(req, res, url) {
 const CACHE_DIR = fileURLToPath(new URL('./.cache/', import.meta.url));
 const voiced = new Map(); // key -> Promise<Buffer>
 let allowed = null;
+// The voices and paces src/game.js uses (its VOICE table). Anything else would be a new paid call. Keep in step with game.js.
+const GAME_VOICES = { sunny: 1.1, kavya: 1.2 };
+
+async function keep(file, mp3) {
+  const tmp = `${file}.${process.pid}.tmp`; // write then rename, so a half-written file is never served
+  try { await mkdir(CACHE_DIR, { recursive: true }); await writeFile(tmp, mp3); await rename(tmp, file); }
+  catch (e) { console.error('[speak] cache write failed', e.code); await unlink(tmp).catch(() => {}); }
+}
 
 function cachedVoice(text, speaker, pace, deadline) {
   const key = createHash('sha256').update(JSON.stringify([models().tts, speaker, pace, text])).digest('hex');
   if (!voiced.has(key)) {
     const file = join(CACHE_DIR, `${key}.mp3`);
-    voiced.set(key, readFile(file).catch(async () => {
+    voiced.set(key, readFile(file).catch(async e => {
+      if (e.code !== 'ENOENT') console.error('[speak] cache read failed', e.code);
       const mp3 = await voice(text, speaker, pace, deadline);
-      await mkdir(CACHE_DIR, { recursive: true });
-      await writeFile(file, mp3).catch(() => {}); // a full disk only costs a new call next time
+      await keep(file, mp3);
       return mp3;
     }).catch(e => { voiced.delete(key); throw e; }));
   }
@@ -77,10 +85,10 @@ async function speak(req, res) {
   if (!raw) return json(res, 413, { error: 'too_big' });
   let body; try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'bad_json' }); }
   const { text, speaker, pace } = body ?? {};
-  if (typeof speaker !== 'string' || !/^[a-z_]{2,40}$/.test(speaker)) return json(res, 400, { error: 'bad_speaker' });
-  if (typeof pace !== 'number' || !(pace >= 0.5 && pace <= 2)) return json(res, 400, { error: 'bad_pace' });
-  allowed ||= allLines();
-  if (typeof text !== 'string' || !(await allowed).has(text)) return json(res, 403, { error: 'not_a_game_line' });
+  if (!Object.hasOwn(GAME_VOICES, speaker) || GAME_VOICES[speaker] !== pace) return json(res, 400, { error: 'bad_voice' });
+  if (typeof text !== 'string') return json(res, 400, { error: 'bad_text' });
+  allowed ||= allLines().catch(e => { allowed = null; throw e; });
+  if (!(await allowed).has(text)) return json(res, 403, { error: 'not_a_game_line' });
   const t0 = Date.now(), mp3 = await cachedVoice(text, speaker, pace, t0 + SPEAK_BUDGET_MS);
   console.log(`[speak] ${speaker} ${Date.now() - t0}ms`);
   res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': mp3.length });
@@ -116,7 +124,7 @@ const server = createServer(async (req, res) => {
     await serveStatic(req, res, url);
   } catch (e) {
     if (e instanceof SarvamError) return json(res, e.status, { error: e.code });
-    console.log('[server]', e.name);
+    console.error(`[server] ${req.method} ${url.pathname}`, e.stack);
     if (!res.headersSent) json(res, 500, { error: 'server_error' });
   }
 });
