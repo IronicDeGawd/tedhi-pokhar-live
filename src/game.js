@@ -7,20 +7,21 @@ import { speak } from './speak.js';
 const $ = id => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const wait = ms => new Promise(ok => setTimeout(ok, ms)), KEY = 'tedhi-pokhar-save';
 const VOICE = { lallan: ['rahul', 1.15, 'लल्लन, कसम से न्यूज़'], anchor: ['kavya', 1.2, 'कसम से न्यूज़, स्टूडियो'] };
-const TALK = ['PROBLEM', 'ASK', 'MATCH', 'CLARIFY', 'REACT'], TV = [6.04, -6.55], MARK = { good: 'अच्छा', mixed: 'मिला-जुला', bad: 'ख़राब' };
+const TALK = ['PROBLEM', 'ASK', 'MATCH', 'CLARIFY', 'REACT'], TV = [5.0, -2.8], MARK = { good: 'अच्छा', mixed: 'मिला-जुला', bad: 'ख़राब' };
+// TV is where you stand to watch the bulletin: open ground in front of the tea stall. The stall's own floor cannot be walked onto.
 const WORDS = { // [went down, went up]
   trust: ['गाँव का भरोसा थोड़ा घटा', 'गाँव का भरोसा थोड़ा बढ़ा'], money: ['पंचायत का पैसा थोड़ा कम हुआ', 'पंचायत के पास थोड़ा पैसा बढ़ा'], peace: ['दोनों खेमों में तनातनी बढ़ी', 'दोनों खेमों में थोड़ी शांति आई'],
 };
 
-export async function createGame({ lallan, lal, pos, tv, stand, onLayout = () => {} }) {
+export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout = () => {} }) {
   const ep = await (await fetch('episodes/ep1.json')).json();
-  const fresh = () => ({ at: 'ARRIVE', scores: { trust: 50, money: 50, peace: 50 }, file: [], choices: {}, layout: ep.startLayout, bulletin: null });
+  const fresh = () => ({ at: 'ROAM', scores: { trust: 50, money: 50, peace: 50 }, file: [], choices: {}, layout: ep.startLayout, bulletin: null });
   let S = fresh(); try { const old = JSON.parse(localStorage.getItem(KEY)); if (old?.at === 'CHANGE' || old?.at === 'FREE') S = old; } catch { /* no save, or saving is blocked */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* play on without saving */ } };
   const go = at => { S.at = at; }, near = (x, z, d) => Math.hypot(pos.x - x, pos.z - z) < d, waiting = [];
   const until = test => new Promise(ok => waiting.push({ test, ok }));
   const sub = $('sub'), goalEl = $('goal'), noteEl = $('note'), answer = $('answer'), input = $('say'), choices = $('choices'), sum = $('summary');
-  const goal = t => { goalEl.textContent = t; goalEl.hidden = !t; }, note = t => { noteEl.textContent = t; noteEl.hidden = !t; };
+  const goal = t => { $('goaltext').textContent = t; goalEl.hidden = !t; }, note = t => { noteEl.textContent = t; noteEl.hidden = !t; };
   lal.ask = null; lal.offer = false; lal.mood = null;
 
   // ---- one spoken line: subtitle always, Bulbul's voice when the server has it, and any line can be skipped ----------------
@@ -76,9 +77,9 @@ export async function createGame({ lallan, lal, pos, tv, stand, onLayout = () =>
 
   async function play() {
     onLayout(S.layout);
-    if (S.at === 'ARRIVE') {
-      goal(ep.objective); await until(() => near(lal.pos.x, lal.pos.z, 2.7));
-      go('PROBLEM'); goal(''); stand(0.62, 6.53); for (const l of ep.problem) await say('lallan', l, 'warm');
+    if (S.at === 'ROAM') {
+      goal(ep.objective); marker.set(...ep.marker); await until(() => near(ep.marker[0], ep.marker[1], marker.radius)); marker.hide();
+      go('PROBLEM'); goal(''); stand(...ep.marker); for (const l of ep.problem) await say('lallan', l, 'warm');
       go('ASK'); await say('lallan', ep.ask, 'doubtful');
       let id = null, tries = 0, all = false;
       while (!id) {
@@ -95,7 +96,7 @@ export async function createGame({ lallan, lal, pos, tv, stand, onLayout = () =>
     onLayout(S.layout); await paintTV(S.bulletin);
     if (S.at === 'CHANGE') {
       const id = S.choices[ep.id], c = ep.choices[id];
-      goal('चाय की दुकान पर टीवी देखिए'); await until(() => near(TV[0], TV[1], 3));
+      goal('चाय की दुकान पर टीवी देखिए'); marker.set(...TV); await until(() => near(TV[0], TV[1], marker.radius)); marker.hide();
       go('BULLETIN'); goal(''); await say('anchor', `${c.bulletin.headline}। ${c.bulletin.ticker}।`);
       go('SUMMARY'); await summary(c, id); go('FREE'); save();
     }

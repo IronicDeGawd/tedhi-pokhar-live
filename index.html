@@ -15,6 +15,8 @@ canvas{display:block;touch-action:none}
 [hidden]{display:none!important}
 #sub{cursor:pointer;bottom:150px}
 #goal{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:#1b140cd9;color:#ffd97a;font-size:18px;white-space:nowrap}
+#dist{opacity:.8}
+#arrow{position:fixed;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;display:grid;place-content:center;border-radius:50%;background:#1b140cd9;color:#ffc21a;font-size:20px;pointer-events:none}
 #turn{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:min(92vw,640px);display:grid;gap:8px}
 #note{padding:6px 12px;border-radius:8px;background:#1b140cd9;color:#fff8e6;text-align:center}
 #choices{display:grid;gap:8px}
@@ -38,7 +40,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <body>
 <div id="load"><b lang="hi">टेढ़ी पोखर</b><span>Opening the village</span></div>
 <div id="hint"><span class="k">WASD to walk, drag to look, scroll to zoom, Space skips a line</span><span class="t">Left thumb walks, right thumb looks</span></div>
-<div id="goal" lang="hi" hidden></div>
+<div id="goal" lang="hi" hidden><span id="goaltext"></span><span id="dist"></span></div>
+<div id="arrow" hidden>➤</div>
 <div id="sub" lang="hi" title="Skip" hidden></div>
 <div id="turn" lang="hi">
   <div id="note" hidden></div>
