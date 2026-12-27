@@ -14,6 +14,12 @@ const TALK = ['PROBLEM', 'ASK', 'LISTEN', 'MATCH', 'CLARIFY', 'REACT'], TV = [5.
 const WORDS = { // [went down, went up]
   trust: ['गाँव का भरोसा थोड़ा घटा', 'गाँव का भरोसा थोड़ा बढ़ा'], money: ['पंचायत का पैसा थोड़ा कम हुआ', 'पंचायत के पास थोड़ा पैसा बढ़ा'], peace: ['दोनों खेमों में तनातनी बढ़ी', 'दोनों खेमों में थोड़ी शांति आई'],
 };
+const VIEW = { // the closing card: [name, low, in between, high]
+  trust: ['गाँव का भरोसा', 'लोग अभी आप पर भरोसा नहीं करते', 'लोग अभी आपको परख रहे हैं', 'लोग आप पर भरोसा करने लगे हैं'],
+  money: ['पंचायत का पैसा', 'पंचायत का हाथ थोड़ा तंग है', 'पैसा जितना था, उतना ही है', 'पंचायत के पास थोड़ा पैसा है'],
+  peace: ['गाँव की शांति', 'दोनों खेमे खिंचे हुए हैं', 'दोनों खेमे अभी चुपचाप देख रहे हैं', 'दोनों खेमे फ़िलहाल शांत हैं'],
+};
+const band = score => score <= 45 ? 1 : score < 55 ? 2 : 3; // everyone starts at 50
 
 export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout = () => {} }) {
   const ep = await (await fetch('episodes/ep1.json')).json();
@@ -94,9 +100,19 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
   function summary(c, id) {
     const changed = el('ul'); if (c.changed) changed.append(el('li', c.changed));
     for (const k of Object.keys(WORDS)) if (c.scores[k]) changed.append(el('li', WORDS[k][c.scores[k] > 0 ? 1 : 0]));
-    const next = el('button', 'आगे बढ़िए'), again = el('button', 'फिर से शुरू', 'ghost');
-    sum.replaceChildren(el('h2', `कड़ी 1: ${ep.title}`), el('p', 'आपने चुना', 'k'), el('p', ep.choices[id].label), el('p', 'क्या बदला', 'k'), changed, el('p', 'आपकी सर्विस फ़ाइल में', 'k'), el('p', `«${c.bulletin.headline}» · ${MARK[c.file]}`), next, again);
-    sum.hidden = false; next.focus(); again.onclick = () => { try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } location.reload(); };
+    return card('आगे बढ़िए', el('h2', `कड़ी 1: ${ep.title}`), el('p', 'आपने चुना', 'k'), el('p', ep.choices[id].label), el('p', 'क्या बदला', 'k'), changed, el('p', 'आपकी सर्विस फ़ाइल में', 'k'), el('p', `«${c.bulletin.headline}» · ${MARK[c.file]}`));
+  }
+  // What the village thinks so far: every score as a bar and a sentence. It reads only the scores, so it works after any chapter.
+  function closing() {
+    const rows = Object.keys(VIEW).flatMap(k => {
+      const bar = el('div', '', 'bar'), fill = el('i', ''), at = band(S.scores[k]); fill.style.width = `${S.scores[k]}%`; fill.className = ['low', 'mid', 'high'][at - 1]; bar.append(fill);
+      return [el('p', VIEW[k][0], 'k'), bar, el('p', VIEW[k][at])];
+    });
+    const again = el('button', 'फिर से शुरू', 'ghost'); again.onclick = () => { try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } location.reload(); };
+    const done = card('गाँव में घूमिए', el('h2', 'गाँव आपके बारे में क्या सोचता है'), ...rows, el('p', 'कड़ी 2 जल्द आ रही है', 'soon')); sum.append(again); return done;
+  }
+  function card(label, ...parts) { // resolves when its button is pressed
+    const next = el('button', label); sum.replaceChildren(...parts, next); sum.hidden = false; sum.scrollTop = 0; next.focus({ preventScroll: true });
     return new Promise(ok => { next.onclick = () => { sum.hidden = true; ok(); }; });
   }
 
@@ -116,7 +132,7 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
       const id = S.choices[ep.id], c = ep.choices[id];
       goal('चाय की दुकान पर टीवी देखिए'); marker.set(...TV); await until(() => near(TV[0], TV[1], marker.radius)); marker.hide();
       go('BULLETIN'); goal(''); await say('anchor', `${c.bulletin.headline}। ${c.bulletin.ticker}।`);
-      go('SUMMARY'); await summary(c, id); go('FREE'); save();
+      go('SUMMARY'); await summary(c, id); go('CARD'); await closing(); go('FREE'); save();
     }
     goal('कड़ी 2 जल्द आ रही है');
   }
@@ -124,7 +140,7 @@ export async function createGame({ lallan, lal, pos, tv, stand, marker, onLayout
 
   return {
     get state() { return S.at; }, get save() { return S; },
-    get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' || S.at === 'SUMMARY' ? 'tv' : null; }, // the fixed camera for this moment, if any
+    get shot() { return TALK.includes(S.at) ? 'talk' : ['BULLETIN', 'SUMMARY', 'CARD'].includes(S.at) ? 'tv' : null; }, // the fixed camera for this moment, if any
     update() { if (recording) meter.style.transform = `scaleX(${mic.level().toFixed(2)})`; for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].test()) waiting.splice(i, 1)[0].ok(); },
   };
 }

@@ -36,6 +36,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 
     npm run dev                  # in one terminal
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
+    NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
 
 ## What is where
 

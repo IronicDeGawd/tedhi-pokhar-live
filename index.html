@@ -38,8 +38,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #summary p,#summary ul{margin:0 0 6px}
 #summary ul{padding-left:20px}
 #summary .k{margin-top:12px;font-size:13px;letter-spacing:.04em;color:#8a5a12}
+#summary .bar{height:10px;margin:0 0 4px;border-radius:5px;overflow:hidden;background:#1b140c26}
+#summary .bar i{display:block;height:100%;background:#d99a16}
+#summary .bar .low{background:#c4161c}#summary .bar .high{background:#2f7d3a}
+#summary .soon{margin-top:14px;font-weight:700}
 #summary button{margin:14px 8px 0 0}
 #summary button.ghost{background:none;color:#1b140c;border-color:#1b140c55}
+@media (max-height:430px){#summary{padding:10px 22px;max-height:96vh}#summary h2{margin:0;font-size:22px}#summary p{margin:0 0 2px}#summary .k,#summary .soon{margin-top:4px}#summary button{margin-top:6px}}
 #hint .t{display:none}#hint.touch .t{display:inline}#hint.touch .k{display:none}
 </style>
 </head>

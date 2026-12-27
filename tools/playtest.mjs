@@ -1,14 +1,20 @@
 // node tools/playtest.mjs [shots-dir]  -> plays Episode 1 three times against `npm run dev`, once per choice, and checks every step
 import { chromium } from 'playwright'; import { readFileSync, mkdirSync } from 'node:fs';
 const URL_ = process.env.URL || 'http://localhost:5183/', dir = process.argv[2], ep = JSON.parse(readFileSync('public/episodes/ep1.json', 'utf8')); if (dir) mkdirSync(dir, { recursive: true });
-const b = await chromium.launch({ args: ['--use-gl=angle', ...(process.env.VULKAN ? ['--use-angle=vulkan', '--enable-features=Vulkan'] : ['--use-angle=gl-egl']), '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+// NODRAW=1 needs no graphics card: the story runs at full speed on the processor and the 3D picture is only drawn for screenshots
+const nodraw = !!process.env.NODRAW, gpu = nodraw ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [process.env.VULKAN ? '--use-angle=vulkan' : '--use-angle=gl-egl', ...(process.env.VULKAN ? ['--enable-features=Vulkan'] : []), '--enable-gpu', '--ignore-gpu-blocklist'];
+const b = await chromium.launch({ args: ['--use-gl=angle', ...gpu,'--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 let bad = 0; const check = (ok, what) => { console.log(ok ? '  ok  ' : '  FAIL', what); if (!ok) bad++; };
 for (const [n, id] of Object.keys(ep.choices).entries()) {
   if (process.env.ONLY && process.env.ONLY !== id) continue; // ONLY=keep plays one choice, so the three can run side by side
   const c = ep.choices[id], pg = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); let server = null, sent = null;
   await pg.route('**/api/answer*', r => { const q = r.request(); sent = { url: q.url(), type: q.headers()['content-type'] || '', size: q.postDataBuffer()?.length || 0 }; return r.fulfill(server || { status: 503, json: {} }); }); // stands in for the speech server
   pg.on('pageerror', e => { console.log('pageerror', e.message); bad++; });
-  const state = () => pg.evaluate(() => __game.game.state), shot = name => dir && pg.screenshot({ path: `${dir}/${id}-${name}.jpg`, type: 'jpeg', quality: 85 });
+  if (nodraw) await pg.addInitScript(() => { for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const real = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { if (window.__draw) return real.apply(this, a); }; } });
+  const state = () => pg.evaluate(() => __game.game.state), shot = async name => {
+    if (!dir) return; if (nodraw) await pg.evaluate(() => new Promise(ok => { window.__draw = true; requestAnimationFrame(() => requestAnimationFrame(ok)); }));
+    await pg.screenshot({ path: `${dir}/${id}-${name}.jpg`, type: 'jpeg', quality: 85, timeout: 60000 }); if (nodraw) await pg.evaluate(() => { window.__draw = false; });
+  };
   const to = async (want, skip = true) => { for (let i = 0; i < 120; i++) { if (await state() === want) return true; if (skip) await pg.keyboard.press('Space'); await pg.waitForTimeout(150); } return false; };
   console.log(id); await pg.goto(URL_ + (n === 2 ? '?dev' : '')); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 });
   check(await state() === 'ROAM' && await pg.textContent('#goaltext') === ep.objective, 'starts roaming with the objective'); await pg.waitForTimeout(500); await shot('1-roam');
@@ -36,10 +42,21 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
   check(await to('CHANGE'), 'the answer leads to the change');
   const s = await pg.evaluate(() => __game.game.save); check(s.layout === c.layout && s.scores.trust === 50 + c.scores.trust && s.scores.peace === 50 + c.scores.peace && s.file[0].mark === c.file, 'scores, layout and file come from the episode file');
   await pg.reload(); await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 }); check(await state() === 'CHANGE', 'reload continues from the save');
-  check(await pg.waitForFunction(() => __game.marker.on && Math.abs(__game.marker.pos.x - 5) < 0.01, null, { timeout: 5000 }).then(() => true, () => false), 'a marker is lit at the tea stall'); // it lights once the TV picture has loaded await pg.waitForTimeout(400); await shot('4b-roam-to-tv');
+  check(await pg.waitForFunction(() => __game.marker.on && Math.abs(__game.marker.pos.x - 5) < 0.01, null, { timeout: 5000 }).then(() => true, () => false), 'a marker is lit at the tea stall');
+  // that marker lights once the TV picture has loaded
+  await pg.waitForTimeout(400); await shot('4b-roam-to-tv');
   await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8)); check(await to('BULLETIN', false), 'stepping into it starts the bulletin'); await pg.waitForTimeout(1200); await shot('5-bulletin');
   check(await to('SUMMARY'), 'bulletin leads to the summary'); await pg.waitForTimeout(300); await shot('6-summary');
-  check((await pg.textContent('#summary')).includes(c.bulletin.headline), 'summary shows the headline'); await pg.keyboard.press('Enter'); check(await to('FREE', false), 'continue frees the player');
+  check((await pg.textContent('#summary')).includes(c.bulletin.headline), 'summary shows the headline'); await pg.keyboard.press('Enter'); check(await to('CARD', false), 'then the closing card');
+  const bars = await pg.$$eval('#summary .bar i', a => a.map(i => i.style.width).join()), want = ['trust', 'money', 'peace'].map(k => `${50 + c.scores[k]}%`).join();
+  check(bars === want, `the closing card shows the scores (${bars})`); await pg.waitForTimeout(300); await shot('7-closing');
+  await pg.keyboard.press('Enter'); check(await to('FREE', false), 'continue frees the player');
+  if (n === 1) { // "start again" lives on the closing card: play from the save up to it once more
+    await pg.evaluate(() => { const k = 'tedhi-pokhar-save', s = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...s, at: 'CHANGE' })); });
+    await pg.reload(); await pg.waitForFunction(() => window.__game?.marker.on, null, { timeout: 90000 }); await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8));
+    await to('SUMMARY'); await pg.keyboard.press('Enter'); await to('CARD', false); await Promise.all([pg.waitForNavigation(), pg.click('#summary .ghost')]);
+    await pg.waitForFunction(() => window.__game?.game, null, { timeout: 90000 }); check(await state() === 'ROAM' && await pg.evaluate(() => __game.game.save.scores.trust === 50), 'start again clears the save');
+  }
   await pg.context().close();
 }
 await b.close(); console.log(bad ? `${bad} problem(s)` : 'all good'); process.exit(bad ? 1 : 0);
