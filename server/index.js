@@ -105,7 +105,8 @@ async function serveStatic(req, res, url) {
 }
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://local');
+  let url;
+  try { url = new URL(`http://local${req.url.startsWith('/') ? '' : '/'}${req.url}`); } catch { return json(res, 400, { error: 'bad_path' }); }
   try {
     if (url.pathname === '/api/health') return json(res, 200, health());
     if (req.method === 'POST' && url.pathname.startsWith('/api/') && !fromGame(req)) return json(res, 403, { error: 'not_from_game' });
