@@ -108,9 +108,19 @@ The change happens off screen, while the player walks to the tea stall. It stays
 
 | Setting | For | Differences |
 |---|---|---|
-| `?q=2` | Desktop with a graphics card | Everything on |
-| `?q=1` | Phones, laptops | Lighter contact shading |
-| `?q=0` | Weak devices | Fewer leaves and crops, smaller shadows, no multisampling |
+| `?q=2` | Computers (the default) | Starts at picture level 2 |
+| `?q=1` | Phones (the default) | Starts at picture level 1 |
+| `?q=0` | Weak devices | Starts at level 1, with fewer leaves and crops and smaller shadows |
+
+There are five picture levels, 0 to 4: 0.85, 1, 1.25, 1.5 and 2 pixels per screen point. The game picks one while it loads and changes it if frames come late. Level 0 also turns contact shading off.
+
+What keeps it fast, measured on a MacBook Air M2 at 1470 x 840, where a frame went from about 100 ms to about 16 ms at level 2 (17 to 19 ms while walking, turning or beside the pond, timed with the processor and graphics card taking turns, which is slower than real play):
+
+- Contact shading is worked out at half size. It was half of the frame.
+- Fewer pixels per screen point, and edges smoothed once (SMAA) instead of twice.
+- The village's shadows are drawn once and kept. Only people's shadows are renewed. Anything new that moves in the village must call `stage.still()`, or be added to `stage.people()`.
+- The pond's reflection is renewed only when it would look different.
+- The weathering pattern on walls and ground is read from a small 3D texture instead of being worked out for every pixel.
 
 Sky light and bounced sunlight are baked. The sun's own shadows are live.
 
@@ -118,6 +128,6 @@ Models and textures together are about 12 MB.
 
 ## Known gaps
 
-- Frame rate has not been measured on a real graphics card or phone.
+- Frame rate has not been measured on a phone.
 - Nikhil's texture cleanup was interrupted. Rebuild his model with `tools/prep_char.py` and check his pullover and zip before release.
 - Interiors are dark boxes behind the doors. Nikhil's room needs a real interior only if a scene happens inside it.

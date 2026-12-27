@@ -5,12 +5,15 @@ import { loadCharacter } from './cast.js';
 import { createGame } from './game.js';
 import { createChairs } from './chairs.js';
 import { createMarker } from './marker.js';
+import { createLoading } from './loading.js';
+import { createSpeed } from './speed.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
-const stage = createStage({ quality }), { renderer, scene, camera, composer, aimSun } = stage;
-const [world, me, lallan] = await Promise.all([buildWorld(scene, renderer, quality > 0 ? 1 : 0.5), loadCharacter(p.get('me') || 'nikhil'), loadCharacter('lallan')]);
-scene.add(me.root, lallan.root); // you are Nikhil, the new secretary; Lallan is the reporter
+const loading = createLoading(), stage = createStage({ quality }), { renderer, scene, camera, composer, aimSun } = stage, speed = createSpeed(stage);
+const [world, me, lallan] = await Promise.all([buildWorld(scene, renderer, quality > 0 ? 1 : 0.5, loading.bytes('village')), loadCharacter(p.get('me') || 'nikhil', loading.bytes('nikhil')), loadCharacter('lallan', loading.bytes('lallan'))]);
+await loading.step(0.82, 'गलियाँ और खेत सज रहे हैं');
+stage.people(me.root, lallan.root); scene.add(me.root, lallan.root); // you are Nikhil, the new secretary; Lallan is the reporter
 
 // ---- where feet can go ------------------------------------------------------------------------------------------------
 const nav = world.info.nav;
@@ -19,7 +22,7 @@ function floor(x, z) { // height in metres, or null where something is in the wa
   const g = (a, b) => nav.h[b * nav.n + a], c = g(Math.round(u), Math.round(v)); if (c <= -900) return null; const k = [g(i, j), g(i + 1, j), g(i, j + 1), g(i + 1, j + 1)].map(h => (h <= -900 ? c : h));
   return ((k[0] * (1 - fu) + k[1] * fu) * (1 - fv) + (k[2] * (1 - fu) + k[3] * fu) * fv) / 100;
 }
-const chairs = await createChairs(scene, floor); chairs.set('blocked');
+const chairs = await createChairs(scene, floor), layout = name => { chairs.set(name); stage.still(); }; layout('blocked');
 const pos = new T.Vector3(num('x', 0.75), 0, num('z', 9.2)); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
 const keys = new Set(), stick = new T.Vector2();
 addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });
@@ -92,7 +95,7 @@ function guide(shot) {
   const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.84, 1e-3); if (behind || k < 1) { x *= k; y *= k; }
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
-const game = still ? null : await createGame({ lallan, lal, pos, tv: world.group.userData.tv, stand, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: name => chairs.set(name) });
+const game = still ? null : await createGame({ lallan, lal, pos, tv: world.group.userData.tv, stand, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout });
 window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } marker.update(t); guide(shot); reporter(dt); aimSun(pos); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Lallan is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -103,8 +106,16 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; reporter(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); lallan.update(t + 3.1, dt, camera); composer.render();
 };
-window.__game = { game, chairs, marker, layout: name => chairs.set(name), me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
-document.getElementById('load')?.remove();
-if (still) { __render({ view: p.get('v') || 'crossing' }); document.title = 'done'; } else {
-  const timer = new T.Timer(); renderer.setAnimationLoop(ts => { timer.update(ts); __step(timer.getElapsed(), Math.min(0.05, timer.getDelta())); });
+const handle = { game, chairs, marker, layout, speed, me, lallan, lal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+// ---- behind the loading screen: wait for every picture, build the shaders, draw the first frames, and choose how sharp to draw ----------------
+await loading.textures(); await loading.step(0.86, 'धूप और परछाईं उतर रही है'); stage.still();
+renderer.setRenderTarget(composer.inputBuffer); const built = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await built; // built for the buffer the game really draws into
+await loading.step(0.94, 'बस, पहुँच ही गए');
+window.__game = handle; // the test scripts wait for this
+if (still) { stage.setLevel(stage.top); stage.shade.every = 1; __render({ view: p.get('v') || 'crossing' }); document.title = 'done'; loading.done(); } else {
+  const hidden = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; hidden.push(o); } }); __step(0, 0); for (const o of hidden) o.frustumCulled = true; // draw everything once, so nothing is sent to the graphics card mid-walk
+  await loading.step(0.98); if (!p.has('fixed')) speed.pick(() => __step(0, 0)); // ?fixed keeps the starting level, for tests
+  const panel = p.has('dev') ? (await import('./panel.js')).createPanel({ stage, speed, world }) : null;
+  const timer = new T.Timer(); renderer.setAnimationLoop(ts => { timer.update(ts); const t = performance.now(); __step(timer.getElapsed(), Math.min(0.05, timer.getDelta())); if (!p.has('fixed')) speed.frame(ts); panel?.frame(ts, performance.now() - t); });
+  loading.done();
 }

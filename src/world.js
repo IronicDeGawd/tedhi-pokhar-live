@@ -18,15 +18,23 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #endif`;
 export const FOG = new T.FogExp2(new T.Color(0.66, 0.60, 0.485), 0.0112);
 
+// Random values on a 128 x 128 x 128 grid, worked out once by the same formula as h13 below. Reading them back costs one lookup; working out eight per octave per pixel was a large part of the frame on a laptop.
+// The grid is centred on the village, and big enough that the large patches of wear come out where the formula puts them. Only the finest grain repeats.
+const noise = { value: (() => {
+  const N = 128, D = new Uint8Array(N ** 3), fr = v => v - Math.floor(v), c = k => fr((k < N / 2 ? k : k - N) * 0.1031);
+  for (let z = 0, i = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++, i++) { const a = c(x), b = c(y), d = c(z), s = a * (d + 31.32) + b * (b + 31.32) + d * (a + 31.32); D[i] = Math.round(fr((a + s + b + s) * (d + s)) * 255); }
+  const t = new T.Data3DTexture(D, N, N, N); t.format = T.RedFormat; t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t;
+})() };
 const NOISE = `
+uniform highp sampler3D uNoise;
 float h13(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
-float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return texture(uNoise,(i+f+.5)/128.).r; }
 float fb(vec3 p){ return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3+1.9)*.08; }`;
 
 // The drawn sky, shared by the visible dome and by reflections.
 export function skyMaterial(forLight = false) {
   return new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, fog: false, uniforms: { time, sun: { value: SUN_DIR } },
+    side: T.BackSide, depthWrite: false, fog: false, uniforms: { time, uNoise: noise, sun: { value: SUN_DIR } },
     vertexShader: 'varying vec3 d; void main(){ d=(modelMatrix*vec4(position,0.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec3 d; uniform vec3 sun; uniform float time; ${NOISE}
     void main(){ vec3 n=normalize(d); float h=n.y; vec3 c=mix(vec3(${SKY_LOW}),vec3(${SKY_HIGH}),smoothstep(0.,.75,h));
@@ -62,7 +70,7 @@ export function surface(name, cls, lm) {
 }
 export function patch(m, S, cls) {
   m.onBeforeCompile = s => {
-    s.uniforms.uTime = time;
+    s.uniforms.uTime = time; s.uniforms.uNoise = noise;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; varying vec3 vWN; ${cls === 'V' ? 'attribute vec3 _light; varying vec3 vL;' : ''}`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal); ${cls === 'V' ? 'vL=_light;' : ''}`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; varying vec3 vWN; float gShade=1.; ${cls === 'V' ? 'varying vec3 vL;' : ''} ${NOISE}`);
@@ -89,6 +97,7 @@ export function patch(m, S, cls) {
 function groundMaterial() {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, map: tex('earth'), normalMap: tex('earth_n', false) }); m.map.repeat.setScalar(0.42); m.normalMap.repeat.setScalar(0.42); m.normalScale.setScalar(0.85);
   m.onBeforeCompile = s => {
+    s.uniforms.uNoise = noise;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; attribute vec3 _light; varying vec3 vL;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz; vL=_light;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; varying vec3 vL; float gShade=1.; float gWet=0.; ${NOISE}`)
       .replace('#include <color_fragment>', `{ vec3 M=vColor.rgb; vec2 uv2=vMapUv*.23+.37; vec3 t2=texture2D(map,uv2).rgb; vec3 tx=diffuseColor.rgb*.62+t2*.45; float n=fb(vW*.5), n2=fb(vW*3.1);
@@ -137,10 +146,10 @@ const PLANE = new T.PlaneGeometry(1, 1), CROSS = (() => { // three crossed blade
 const laneX = y => 0.55 * Math.sin(y * 0.16) + 0.003 * y * Math.abs(y), laneY = x => 0.5 * Math.sin(x * 0.13 + 0.6) - 0.3;
 export { laneX, laneY };
 
-export async function buildWorld(scene, renderer, quality = 1) {
+export async function buildWorld(scene, renderer, quality = 1, onBytes) {
   aniso = renderer.capabilities.getMaxAnisotropy();
   const lm = tex('lightmap', true, false); lm.channel = 1; lm.flipY = false;
-  const [gltf, info] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/village.glb'), fetch('models/village.json').then(r => r.json())]);
+  const [gltf, info] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/village.glb', onBytes), fetch('models/village.json').then(r => r.json())]);
   const W = new T.Group(); W.name = 'village'; const V3 = p => new T.Vector3(p[0], p[2], -p[1]);
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse(o => {
@@ -168,13 +177,14 @@ export async function buildWorld(scene, renderer, quality = 1) {
   W.add(cards(leaves, foliage('leaf', { wind: 0.035, trans: 0.8 }), PLANE, true));
 
   // trees beyond the houses, and hedges
-  const far = [], trunks = [], cores = []; const bushMat = foliage('bush', { wind: 0.05, trans: 0.6 });
+  // the far ring is always outside the shadow box, so only the near trees are asked for shadows
+  const near = [], far = [], trunks = [], cores = []; const bushMat = foliage('bush', { wind: 0.05, trans: 0.6 });
   const tree = (x, z, h, w, solid) => { const c = new T.Vector3(x, h * 0.62, z), n = Math.round((solid ? 140 : 300) * quality); trunks.push([x, z, h]); const lobes = Array.from({ length: 7 }, () => sph().multiply(new T.Vector3(w * 0.55, h * 0.22, w * 0.55)).add(c)); if (solid) for (const L of lobes) cores.push([L.clone(), w * 0.25, w * 0.20]); const hue = [0.8 + r() * 0.35, 0.86 + r() * 0.25, 0.75 + r() * 0.35];
-    for (let i = 0; i < n; i++) { const L = lobes[i % 7], d = sph(), p = L.clone().add(d.clone().multiplyScalar(w * 0.40)); const o = p.clone().sub(c).normalize().lerp(d, 0.45).normalize(), s = w * (0.30 + r() * 0.18), k = 0.78 + r() * 0.3; far.push({ p, s: [s, s], rot: [r() * 6.28, r() * 6.28, r() * 6.28], n: o.toArray(), ao: T.MathUtils.clamp(0.58 + 0.42 * d.y + 0.12 * o.y, 0.24, 1), tint: hue.map(v => v * k) }); } };
+    for (let i = 0; i < n; i++) { const L = lobes[i % 7], d = sph(), p = L.clone().add(d.clone().multiplyScalar(w * 0.40)); const o = p.clone().sub(c).normalize().lerp(d, 0.45).normalize(), s = w * (0.30 + r() * 0.18), k = 0.78 + r() * 0.3; (solid ? far : near).push({ p, s: [s, s], rot: [r() * 6.28, r() * 6.28, r() * 6.28], n: o.toArray(), ao: T.MathUtils.clamp(0.58 + 0.42 * d.y + 0.12 * o.y, 0.24, 1), tint: hue.map(v => v * k) }); } };
   for (const [x, z, h, w] of [[-12.5, -13.5, 7.5, 4.2], [12.8, -12.5, 8.5, 4.6], [14.9, 9.4, 6.6, 3.4], [-12.4, 12.4, 7.6, 4.2], [5.0, -19.5, 9, 5], [-20.5, 3.5, 8, 4.6], [21, 6, 9, 5], [-3.2, 24, 8, 4.6], [9.5, 20, 8.6, 5], [-21, -17, 9.4, 5.4], [23, -15, 8.6, 5]]) tree(x, z, h, w);
   for (let i = 0; i < 74; i++) { const a = (i / 74) * 6.283 + r() * 0.05, R = 66 + r() * 34; tree(Math.cos(a) * R, Math.sin(a) * R - 4, 8 + r() * 6, 6 + r() * 5, true); }
-  W.add(cards(far, bushMat, PLANE, true));
-  const cg = new T.IcosahedronGeometry(1, 2), cm = new T.InstancedMesh(cg, new T.MeshStandardMaterial({ color: '#2f3d1a', roughness: 1, envMapIntensity: 0.7 }), cores.length); cores.forEach(([c, a, b2], i) => { dummy.position.copy(c); dummy.rotation.set(0, i, 0); dummy.scale.set(a, b2, a); dummy.updateMatrix(); cm.setMatrixAt(i, dummy.matrix); }); cm.castShadow = true; cm.frustumCulled = false; W.add(cm);
+  W.add(cards(near, bushMat, PLANE, true), cards(far, bushMat, PLANE, false));
+  const cg = new T.IcosahedronGeometry(1, 2), cm = new T.InstancedMesh(cg, new T.MeshStandardMaterial({ color: '#2f3d1a', roughness: 1, envMapIntensity: 0.7 }), cores.length); cores.forEach(([c, a, b2], i) => { dummy.position.copy(c); dummy.rotation.set(0, i, 0); dummy.scale.set(a, b2, a); dummy.updateMatrix(); cm.setMatrixAt(i, dummy.matrix); }); cm.frustumCulled = false; W.add(cm);
   const tg = new T.CylinderGeometry(0.11, 0.2, 1, 9).translate(0, 0.5, 0), tm = new T.InstancedMesh(tg, new T.MeshStandardMaterial({ color: '#5b4a39', roughness: 1 }), trunks.length); trunks.forEach(([x, z, h], i) => { dummy.position.set(x, -0.2, z); dummy.rotation.set(0.05 * r(), r() * 6, 0.06 * r()); dummy.scale.set(h * 0.17, h * 0.6, h * 0.17); dummy.updateMatrix(); tm.setMatrixAt(i, dummy.matrix); }); tm.castShadow = true; tm.frustumCulled = false; W.add(tm);
   const pots = []; for (const p of info.plants) for (let i = 0; i < 40; i++) { const d = sph(); d.y = Math.abs(d.y); const q = V3(p).add(d.clone().multiplyScalar(0.30 * Math.cbrt(r()))); pots.push({ p: q.setY(q.y + 0.12), s: [0.26, 0.26], rot: [r() * 6, r() * 6, r() * 6], n: d.toArray(), ao: 0.55 + 0.45 * d.y, tint: [0.85, 1, 0.8] }); }
   W.add(cards(pots, bushMat, PLANE, true));
@@ -191,13 +201,13 @@ export async function buildWorld(scene, renderer, quality = 1) {
 
   // land past the village edge: a patchwork of crops fading into haze
   const land = new T.Mesh(new T.PlaneGeometry(600, 600, 1, 1).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ roughness: 1, color: '#ffffff' }));
-  land.material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; ${NOISE}`).replace('#include <map_fragment>', 'if(max(abs(vW.x),abs(vW.z+2.))<33.6) discard; vec2 q=mat2(.96,-.28,.28,.96)*vW.xz/vec2(27.,17.); vec2 c=floor(q), e=abs(fract(q)-.5); float k=h13(vec3(c,1.)); vec3 col=k<.36?vec3(.46,.40,.09):k<.68?vec3(.25,.32,.11):k<.84?vec3(.40,.31,.19):vec3(.30,.33,.14); col=mix(col,vec3(.40,.33,.20),smoothstep(.470,.488,max(e.x,e.y))); diffuseColor.rgb=col*(.75+.5*fb(vec3(vW.xz*.6,1.)));'); };
+  land.material.onBeforeCompile = s => { s.uniforms.uNoise = noise; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; ${NOISE}`).replace('#include <map_fragment>', 'if(max(abs(vW.x),abs(vW.z+2.))<33.6) discard; vec2 q=mat2(.96,-.28,.28,.96)*vW.xz/vec2(27.,17.); vec2 c=floor(q), e=abs(fract(q)-.5); float k=h13(vec3(c,1.)); vec3 col=k<.36?vec3(.46,.40,.09):k<.68?vec3(.25,.32,.11):k<.84?vec3(.40,.31,.19):vec3(.30,.33,.14); col=mix(col,vec3(.40,.33,.20),smoothstep(.470,.488,max(e.x,e.y))); diffuseColor.rgb=col*(.75+.5*fb(vec3(vW.xz*.6,1.)));'); };
   land.position.y = -0.32; land.receiveShadow = false; W.add(land);
 
   // the crooked pond: true reflections, murky green depth, lily pads and reeds
   const sd = SUN_DIR.toArray().map(v => v.toFixed(4)).join(',');
-  const water = new Reflector(new T.CircleGeometry(9.6, 72), { textureWidth: 1024, textureHeight: 1024, clipBias: 0.002, multisample: 4, shader: {
-    name: 'Pond', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uTime: { value: 0 } },
+  const water = new Reflector(new T.CircleGeometry(9.6, 72), { textureWidth: 768, textureHeight: 768, clipBias: 0.002, multisample: 0, shader: {
+    name: 'Pond', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uTime: { value: 0 }, uNoise: { value: null } },
     vertexShader: 'uniform mat4 textureMatrix; varying vec4 vR; varying vec3 vW; void main(){ vR=textureMatrix*vec4(position,1.); vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec4 vR; varying vec3 vW; ${NOISE}
       float pd(vec2 p){ vec2 d=p-vec2(-17.5,9.); float a=atan(d.y,d.x); return length(d*vec2(.82,1.))-(5.6+1.5*sin(a*2.+.6)+.9*sin(a*3.-1.1)+.35*sin(a*5.)); }
@@ -207,7 +217,15 @@ export async function buildWorld(scene, renderer, quality = 1) {
         vec3 deep=vec3(.020,.030,.014), shallow=vec3(.115,.085,.042); vec3 c=mix(shallow,deep,smoothstep(-.1,-1.9,bank)); float alg=smoothstep(.62,.80,fb(vec3(q*.55,2.))+.16*smoothstep(-2.6,-.3,bank)); c=mix(c,vec3(.055,.090,.020),alg*.6);
         vec3 col=mix(c,refl,fr*(1.-.55*alg)); vec3 h=normalize(v+vec3(${sd})); col+=vec3(1.,.74,.47)*pow(max(dot(n,h),0.),420.)*2.2; col=mix(col,shallow*.55,smoothstep(-.22,.02,bank)*.55);
         vec3 fv=vW-cameraPosition; float fl=length(fv), ff=1.-exp(-pow(fl*0.0112,1.6)); col=mix(col,mix(vec3(.66,.60,.485),vec3(1.02,.80,.50),pow(max(dot(normalize(fv),vec3(${sd})),0.),4.)*.65),ff); gl_FragColor=vec4(col,1.); }` } });
-  water.material.uniforms.uTime = time; water.rotation.x = -Math.PI / 2; water.position.set(-17.5, -0.34, -9); W.add(water); W.userData.water = water;
+  water.material.uniforms.uTime = time; water.material.uniforms.uNoise = noise; water.rotation.x = -Math.PI / 2; water.position.set(-17.5, -0.34, -9); W.add(water); W.userData.water = water;
+  // The reflection draws the whole village again, so it is only refreshed when it would look different: every second frame beside the pond, and further off only once the camera has moved or turned.
+  const mirror = water.onBeforeRender, was = { p: new T.Vector3(1e9, 0, 0), q: new T.Quaternion(), n: 1e9 }; water.userData.every = 0; // every: 1 = each frame, for comparing
+  water.onBeforeRender = (rd, sc, cam) => {
+    was.n++; const d = cam.position.distanceTo(water.position), moved = was.p.distanceTo(cam.position) > d * 0.012 || was.q.angleTo(cam.quaternion) > 0.02;
+    const jumped = was.p.distanceTo(cam.position) > 2 || was.q.angleTo(cam.quaternion) > 0.4; // a cut, or the pond coming back into view
+    if (water.userData.every !== 1 && !jumped && (d < 17 ? was.n < 2 : was.n < (moved ? 3 : 45))) return;
+    was.n = 0; was.p.copy(cam.position); was.q.copy(cam.quaternion); mirror.call(water, rd, sc, cam);
+  };
   const pondD = (x, y) => { const dx = x + 17.5, dy = y - 9, a = Math.atan2(dy, dx); return Math.hypot(dx * 0.82, dy) - (5.6 + 1.5 * Math.sin(a * 2 + 0.6) + 0.9 * Math.sin(a * 3 - 1.1) + 0.35 * Math.sin(a * 5)); };
   const padG = new T.CircleGeometry(1, 22, 0.25, Math.PI * 2 - 0.5).rotateX(-Math.PI / 2), pads = []; for (let i = 0; i < 900 && pads.length < 120; i++) { const x = -17.5 + (r() * 2 - 1) * 8, y = 9 + (r() * 2 - 1) * 8, d = pondD(x, y); if (d > -0.5 || d < -3.2 || Math.sin(x * 0.9) + Math.cos(y * 1.1) < 0.35) continue; pads.push([x, -y]); }
   const pm = new T.InstancedMesh(padG, new T.MeshStandardMaterial({ roughness: 0.5, side: T.DoubleSide }), pads.length); const pc = new T.Color(); pads.forEach(([x, z], i) => { dummy.position.set(x, -0.325 + r() * 0.006, z); dummy.rotation.set((r() - 0.5) * 0.07, r() * 6.3, (r() - 0.5) * 0.07); dummy.scale.setScalar(0.10 + r() * 0.15); dummy.updateMatrix(); pm.setMatrixAt(i, dummy.matrix); pm.setColorAt(i, pc.setRGB(0.12 + r() * 0.10, 0.23 + r() * 0.12, 0.06)); }); pm.receiveShadow = true; W.add(pm);

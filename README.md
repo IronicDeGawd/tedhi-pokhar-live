@@ -16,7 +16,7 @@ Roam the village and step into the yellow marker to start the next part of the s
 The speech server (`/api/answer`) is not built yet. Until it is, open the game with `?dev` under `npm run dev` and press 1, 2 or 3 to answer. Built games do not have these keys.
 
 WASD to walk, drag to look, scroll to zoom, Space skips a line. On a phone, left thumb walks and right thumb looks.
-Add `?q=0`, `?q=1` or `?q=2` to the address for light, balanced or full quality.
+The game measures the machine while it loads and draws as sharply as it can hold at 60 frames a second. Add `?dev` for a panel with the frame rate and a switch for everything that costs time. `?q=0`, `?q=1` or `?q=2` starts it light, balanced or full.
 
 ## How the folders are split
 
@@ -37,6 +37,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
     npm run dev                  # in one terminal
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
     NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
+    node tools/speedtest.mjs     # how the picture level is picked, no browser needed
 
 ## What is where
 
@@ -50,7 +51,10 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 | `src/speak.js` | Plays a voiced line and reports loudness for the lips |
 | `public/episodes/ep1.json` | Episode 1 |
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
-| `src/stage.js` | Sun, shadows, contact shading, colour grade |
+| `src/stage.js` | Sun, shadows, contact shading, colour grade, picture levels |
+| `src/loading.js` | The loading screen's progress, and what it says if the download fails |
+| `src/speed.js` | Picks the picture level and changes it if the game slows down |
+| `src/panel.js` | The `?dev` panel |
 | `src/face.js` | Talking, blinking, looking and moods for a one-piece character |
 | `src/actor.js` | Standing, walking, gestures, holding the mic |
 | `src/cast.js` | Characters and their face measurements |

@@ -36,9 +36,9 @@ export function makeMic() {
   g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return g;
 }
 
-export async function loadCharacter(id) {
+export async function loadCharacter(id, onBytes) {
   const L = CAST[id];
-  const [gltf, meta, tex] = await Promise.all([loader.loadAsync(`models/${id}.glb`), fetch(`models/${id}_card.json`).then(r => r.json()), tl.loadAsync(`models/${id}_face.webp`)]);
+  const [gltf, meta, tex] = await Promise.all([loader.loadAsync(`models/${id}.glb`, onBytes), fetch(`models/${id}_card.json`).then(r => r.json()), tl.loadAsync(`models/${id}_face.webp`)]);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 16;
   const root = new T.Group(); root.add(gltf.scene); root.updateMatrixWorld(true);
   let mesh, head; root.traverse(o => { if (o.isSkinnedMesh) mesh = o; if (o.isBone && o.name === 'Head') head = o; });
