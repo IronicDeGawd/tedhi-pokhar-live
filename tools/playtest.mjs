@@ -37,7 +37,9 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
     server = { json: { text: 'वापस भेज दो', choice: id } }; await pg.keyboard.down('Space'); check(await to('LISTEN', false), 'holding Space listens'); check(await pg.waitForFunction(() => +/scaleX\((.*)\)/.exec(document.getElementById('level').style.transform)?.[1] > 0.05, null, { timeout: 4000 }).then(() => true, () => false), 'the level bar follows the voice'); await pg.waitForTimeout(500); await shot('4-listen'); await pg.keyboard.up('Space');
     check(sent?.type.startsWith('audio/') && sent.size > 500 && sent.url.includes(`episode=${ep.id}`), `the recording is sent (${sent?.type}, ${sent?.size} bytes)`);
   } else if (n === 1) { // by the on-screen button
+    await pg.evaluate(() => { AudioBufferSourceNode.prototype.start = () => {}; }); // the sound stalls and never reports its end
     server = { json: { text: 'मैं यहीं सो जाऊँगा', choice: id } }; await pg.hover('#talk'); await pg.mouse.down(); await pg.waitForTimeout(900); await pg.mouse.up();
+    check(await to('CHANGE', false), 'the story goes on by itself when the sound stalls');
   } else await pg.keyboard.press(`Digit${n + 1}`); // by the ?dev keys
   check(await to('CHANGE'), 'the answer leads to the change');
   const s = await pg.evaluate(() => __game.game.save); check(s.layout === c.layout && s.scores.trust === 50 + c.scores.trust && s.scores.peace === 50 + c.scores.peace && s.file[0].mark === c.file, 'scores, layout and file come from the episode file');
