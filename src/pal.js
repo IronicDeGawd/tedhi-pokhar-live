@@ -7,7 +7,7 @@ const BESIDE = 0.95, BACK = 0.2, TOP = 3.2; // metres to your side, metres behin
 
 export function createPal({ person, pos, floor, blocks, home }) {
   const at = new T.Vector3(home.x, floor(home.x, home.z) ?? 0.05, home.z), me = { pos: at, yaw: home.yaw, home: home.yaw, since: 0, side: -1, speed: 0 };
-  let steps = [], going = false, stuck = 0;
+  let steps = [], going = false, stuck = 0, held = 0;
   const free = (x, z, fx, fz, y) => { // can he step from (fx, fz) to (x, z)? A chair or a person never traps him: moving away is always allowed
     const h = floor(x, z); return h !== null && Math.abs(h - y) < 0.36 && blocks.every(b => { const d = Math.hypot(x - b.x, z - b.z); return d > b.r + 0.2 || d > Math.hypot(fx - b.x, fz - b.z); }) && (Math.hypot(x - pos.x, z - pos.z) > 0.55 || Math.hypot(x - pos.x, z - pos.z) > Math.hypot(fx - pos.x, fz - pos.z));
   };
@@ -16,34 +16,38 @@ export function createPal({ person, pos, floor, blocks, home }) {
 
   function along(dt, yaw, vel) {
     const last = steps[steps.length - 1]; if (!last || Math.hypot(pos.x - last[0], pos.z - last[1]) > 0.35) { steps.push([pos.x, pos.z]); if (steps.length > 60) steps.shift(); }
-    const far = s => { const [x, z] = beside(yaw, s); return floor(x, z) === null ? 99 : Math.hypot(x - at.x, z - at.z); };
-    if (far(-me.side) + 0.5 < far(me.side)) me.side *= -1; // change sides only when it is clearly shorter
-    const [gx, gz] = beside(yaw, me.side), off = Math.hypot(gx - at.x, gz - at.z), direct = floor(gx, gz) !== null && clear(gx, gz); let vx = 0, vz = 0;
-    if (direct) {
-      going = off > (going || vel > 0.2 ? 0.1 : 0.7);
-      if (going) { vx = Math.sin(yaw) * vel + (gx - at.x) * 1.7; vz = Math.cos(yaw) * vel + (gz - at.z) * 1.7; }
+    const sn = Math.sin(yaw), cs = Math.cos(yaw), rx = at.x - pos.x, rz = at.z - pos.z, ahead = rx * sn + rz * cs, aside = rx * cs - rz * sn, away = Math.hypot(rx, rz), open = s => floor(...beside(yaw, s)) !== null;
+    if ((aside * me.side < -0.35 && open(-me.side)) || (!open(me.side) && open(-me.side))) me.side *= -1; // he takes the side he is already on
+    const [gx, gz] = beside(yaw, me.side), off = Math.hypot(gx - at.x, gz - at.z), near = open(me.side) && ((away < 3 && held < 0.4) || clear(gx, gz)); let vx = 0, vz = 0, hurry = 8;
+    if (near && vel > 0.2) { // you are walking: he falls in. If he is in front he strolls until you draw level, and never runs round behind you
+      going = off > 0.1; const catchUp = ahead > 0 ? 0 : Math.max(0.35, (away - 1.6) * 0.9), fore = vel + clamp((-BACK - ahead) * 1.2, -0.65 * vel, catchUp), over = clamp((me.side * BESIDE - aside) * 1.4, -0.9, 0.9); hurry = 4;
+      if (going) { vx = sn * fore + cs * over; vz = cs * fore - sn * over; }
+    } else if (near) { // you are standing: he stays where he is, unless that is far off
+      going = away > (going ? 1.4 : 2.6); if (going) { const v = Math.min(1.5, off * 1.7) / (off || 1); vx = (gx - at.x) * v; vz = (gz - at.z) * v; }
     } else {
       const seen = steps.findLast(([x, z]) => clear(x, z)); // the latest of your footsteps he can walk straight to, or else the nearest one
       const [x, z] = seen || steps.reduce((a, b) => (Math.hypot(b[0] - at.x, b[1] - at.z) < Math.hypot(a[0] - at.x, a[1] - at.z) ? b : a)), d = Math.hypot(x - at.x, z - at.z), you = Math.hypot(pos.x - at.x, pos.z - at.z); going = you > (going ? 1.1 : 1.6);
       if (going && d > 0.01) { const v = Math.min(TOP, Math.max(1.3, vel + (you - 1.1) * 0.8)); vx = (x - at.x) / d * v; vz = (z - at.z) / d * v; }
     }
-    const want = Math.min(TOP, Math.hypot(vx, vz)); me.speed += (want - me.speed) * Math.min(1, dt * 8); let moved = false;
+    const want = Math.min(TOP, Math.hypot(vx, vz)); me.speed += (want - me.speed) * Math.min(1, dt * hurry); let moved = false;
     if (want > 0.05) {
       const dir = Math.atan2(vx, vz), s = me.speed * dt;
       for (const a of [0, 0.6, -0.6, 1.2, -1.2]) { const x = at.x + Math.sin(dir + a) * s, z = at.z + Math.cos(dir + a) * s; if (free(x, z, at.x, at.z, at.y)) { at.x = x; at.z = z; me.yaw += turn(me.yaw, dir + a) * Math.min(1, dt * 8); moved = true; break; } }
       stuck = moved ? 0 : stuck + dt; if (!moved) me.speed = 0;
     } else stuck = 0;
+    held = near && want > 0.05 && !moved ? held + dt : Math.max(0, held - dt * (near ? 1 : 0.3)); // something is between you: after a moment he takes your footsteps instead
     if (stuck > 2 || Math.hypot(pos.x - at.x, pos.z - at.z) > 14) { const p = steps.findLast(([x, z]) => Math.hypot(x - pos.x, z - pos.z) > 1) || steps[0]; at.set(p[0], floor(p[0], p[1]) ?? at.y, p[1]); steps = [[pos.x, pos.z]]; stuck = 0; } // lost him: he turns up a few steps behind you
     at.y += ((floor(at.x, at.z) ?? at.y) - at.y) * Math.min(1, dt * 12); return moved && me.speed > 0.15;
   }
 
   return Object.assign(me, {
-    place(x, z, faceX, faceZ) { at.set(x, floor(x, z) ?? 0.05, z); me.yaw = Math.atan2(faceX - x, faceZ - z); me.speed = 0; steps = []; going = false; },
+    place(x, z, faceX, faceZ) { at.set(x, floor(x, z) ?? 0.05, z); me.yaw = Math.atan2(faceX - x, faceZ - z); me.speed = 0; steps = []; going = false; held = 0; me.seated = false; },
+    sit(x, y, z, yaw) { at.set(x, y, z); me.yaw = yaw; me.speed = 0; steps = []; going = false; me.seated = true; },
     // `joined`: he walks with you. `game`: the story decides when he speaks; the review film has no story and times it itself.
     update(dt, { yaw, vel, joined, game }) {
       const A = person.actor, f = person.face, walking = joined && along(dt, yaw, vel); if (!joined) me.speed = 0;
       const dx = pos.x - at.x, dz = pos.z - at.z, d = Math.hypot(dx, dz), near = d < 6, close = d < 2.7, toYou = Math.atan2(dx, dz);
-      if (walking) { me.turning = false; A.speed = me.speed; } else {
+      if (walking || me.seated) { me.turning = false; A.speed = walking ? me.speed : 0; } else {
         const diff = turn(me.yaw, near ? toYou : me.home); me.turning = Math.abs(diff) > (me.turning ? 0.06 : 0.45); if (me.turning) me.yaw += Math.sign(diff) * Math.min(Math.abs(diff), dt * 2.4); A.speed = me.turning ? 0.5 : 0;
       }
       me.since = close ? me.since + dt : 0; const asking = me.ask === 'say' || (!game && me.ask === undefined && close && me.since > 0.4 && me.since < 4.2);
