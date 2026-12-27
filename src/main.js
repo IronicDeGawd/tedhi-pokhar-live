@@ -9,6 +9,7 @@ import { createPal } from './pal.js';
 import { createLoading } from './loading.js';
 import { createSpeed } from './speed.js';
 import { createTitle } from './title.js';
+import { createMap } from './map.js';
 
 const p = new URLSearchParams(location.search), num = (k, d) => (p.has(k) ? +p.get(k) : d), still = p.has('still');
 const quality = num('q', matchMedia('(pointer: coarse)').matches ? 1 : 2);
@@ -98,8 +99,8 @@ function guide(shot) {
   const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.84, 1e-3); if (behind || k < 1) { x *= k; y *= k; }
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
-const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout });
-window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render(); };
+const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout }), map = game && createMap();
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
