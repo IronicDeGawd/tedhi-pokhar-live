@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { join } from 'node:path';
+import { join, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEpisode, validEpisode, decisionRequest, pickChoice, allLines } from './episodes.js';
 import { hasKey, health, models, transcribe, decide, voice, SarvamError } from './sarvam.js';
@@ -84,13 +84,31 @@ async function speak(req, res) {
   res.end(mp3);
 }
 
+// The built game from dist/, on the same address as /api/*.
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
+
+async function serveStatic(req, res, url) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'get_only' });
+  let rel; try { rel = decodeURIComponent(url.pathname); } catch { return json(res, 400, { error: 'bad_path' }); }
+  const file = normalize(join(DIST, rel.endsWith('/') ? rel + 'index.html' : rel));
+  if (!file.startsWith(DIST)) return json(res, 403, { error: 'bad_path' });
+  let body, path = file;
+  try { body = await readFile(path); } catch { path = join(DIST, 'index.html'); body = await readFile(path).catch(() => null); }
+  if (!body) return json(res, 404, { error: 'no_build' }); // run npm run build first
+  const hashed = path.includes(`${sep}assets${sep}`);
+  res.writeHead(200, { 'content-type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream', 'content-length': body.length, 'cache-control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache' });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://local');
   try {
     if (url.pathname === '/api/health') return json(res, 200, health());
     if (url.pathname === '/api/speak') return req.method === 'POST' ? await speak(req, res) : json(res, 405, { error: 'post_only' });
     if (url.pathname === '/api/answer') return req.method === 'POST' ? await answer(req, res, url) : json(res, 405, { error: 'post_only' });
-    json(res, 404, { error: 'not_found' });
+    if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
+    await serveStatic(req, res, url);
   } catch (e) {
     if (e instanceof SarvamError) return json(res, e.status, { error: e.code });
     console.log('[server]', e.name);
