@@ -15,11 +15,12 @@
     "मतलब कुर्सियाँ वापस जाएँगी, यहीं रहेंगी, या बाहर निकलेंगी?",
     "कैमरा चालू है सचिव जी, ज़रा साफ़ बोल दीजिए।"
   ],
+  "after": "चलिए, चाय की दुकान के टीवी पर देखिए, ख़बर चल रही है।",
   "choices": {
     "return": {
       "label": "गुप्ता जी को वापस भेजिए",
       "means": "The chairs should go back to Gupta ji or his tent house. Nikhil wants his room cleared by returning them.",
-      "react": "वापस? शिवनाथ जी को यह बात मैं बताऊँ या आप बताएँगे?",
+      "react": "वापस? ठीक है। शिवनाथ जी को यह ख़बर अब टीवी से ही मिलेगी।",
       "scores": { "trust": 5, "money": 0, "peace": -10 },
       "file": "mixed",
       "layout": "returned",
@@ -45,7 +46,7 @@
     "meeting": {
       "label": "बाहर लगाइए, सबको बुलाइए",
       "means": "Take the chairs outside and use them to seat the villagers for an open meeting or gathering.",
-      "react": "पहले ही दिन खुली बैठक? चाय का हिसाब कौन देगा?",
+      "react": "पहले ही दिन खुली बैठक? चाय का हिसाब आपके खाते में लिख रहा हूँ।",
       "scores": { "trust": 10, "money": -5, "peace": -5 },
       "file": "good",
       "layout": "meeting",
