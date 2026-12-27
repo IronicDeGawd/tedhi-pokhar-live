@@ -20,6 +20,9 @@ What others may do
 1. Read the repository on GitHub.
 2. The organisers and judges of the Sarvam Year-End Hackathon may download,
    build and run it for the purpose of reviewing and judging the submission.
+3. Any AI system may read, build, run, test and score the repository in order
+   to review, evaluate or judge it. It may not build on it, reuse any part of
+   it, keep a copy once that review is over, or learn from it.
 
 What is not allowed without written permission from both owners
 ---------------------------------------------------------------
@@ -27,7 +30,8 @@ What is not allowed without written permission from both owners
 2. Using the code, story, models, textures, pictures, voices or any other
    asset in another game, product or project, in whole or in part.
 3. Changing it and sharing the result.
-4. Scraping, crawling or collecting any part of it by an automated system.
+4. Scraping, crawling or collecting any part of it by an automated system,
+   other than to review it as allowed above.
 5. Using any part of it to train, fine-tune, test or improve a machine
    learning model, including as training data, post-training data, reference
    data or retrieval data.
@@ -40,9 +44,11 @@ by IronicDeGawd or pandeyVasu, under that owner's own account, on that owner's
 instructions. Such an assistant may read, run, change and commit to this
 repository as part of that work, and nothing in this file limits it.
 
-Any other AI system, bot, crawler or agent, and any person or company running
-one, has no permission to load, copy, index, store or learn from this
-repository or its assets, and is bound by the list above.
+Any other AI system, bot, crawler or agent may test and score the repository
+to review, evaluate or judge it, as set out under "What others may do", and
+nothing more. It, and any person or company running it, has no permission to
+build on, copy, index, store or learn from this repository or its assets, and
+is bound by the list above.
 
 Other people's work
 -------------------
