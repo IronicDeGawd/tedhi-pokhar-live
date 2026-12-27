@@ -92,7 +92,7 @@ The 200 chairs are 20 stacks of 10, drawn as instances in red and blue. The scen
 |---|---|---|
 | `blocked` | Filling Nikhil's room and the west end of the verandah | Start of the episode |
 | `returned` | Under the canopy of Gupta Tent House | Player sends them back |
-| `slept` | Still in the room, with a charpai between the stacks | Player says nothing |
+| `slept` | Still on the verandah, with a charpai squeezed in at the west end | Player says nothing |
 | `meeting` | In rows south of the peepal platform, facing it | Player calls an open meeting |
 
 The change happens off screen, while the player walks to the tea stall. It stays for later episodes.

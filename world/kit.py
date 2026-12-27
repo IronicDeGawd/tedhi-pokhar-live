@@ -105,6 +105,32 @@ def wall(F, w, h, t, mat, tint, at=(0, 0, 0), yaw=0, holes=(), bevel=.02, cls='L
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     return _finish(bm, mat, G.M, tint, cls)
 
+# Furniture used both in the baked village and, through props.py, as loose props in the game.
+def charpai(F, tint=(.34, .27, .20)):
+    L, W, H = 1.85, .92, .42; pi = math.pi
+    for sx in (-1, 1):
+        for sy in (-1, 1): lathe(F((sx * L / 2, sy * W / 2, 0)), [(0, 0), (.03, 0), (.036, .12), (.026, .2), (.04, .30), (.043, H + .05), (.03, H + .075), (0, H + .08)], 'wood', tint, n=10)
+    for sy in (-1, 1): tube(F(), [(-L / 2, sy * W / 2, H - .02), (L / 2, sy * W / 2, H - .02)], .026, 'wood', tint, n=8)
+    for sx in (-1, 1): tube(F(), [(sx * L / 2, -W / 2, H - .02), (sx * L / 2, W / 2, H - .02)], .026, 'wood', tint, n=8)
+    sag = lambda u, v, p: Vector((p.x, p.z, -.085 * math.sin(pi * u) * math.sin(pi * v))); quad(F((0, 0, H)), L, W, 'weave', (.74, .62, .42), nx=16, ny=10, bend=sag)
+def chair(F, tint=(.50, .075, .05), legs=True, shell=True):
+    f = F; pi = math.pi
+    if shell:
+        seat = lambda u, v, p: Vector((p.x * (1 - .10 * v), p.z, .43 - .035 * math.sin(pi * u) * math.sin(pi * v) + (.02 if v < .1 else 0)))
+        quad(f(), .44, .42, 'plastic', tint, nx=8, ny=6, bend=seat)
+        back = lambda u, v, p: Vector(((u - .5) * (.40 + .05 * math.sin(pi * v)), .21 + .11 * v + .05 * (2 * u - 1) ** 2 * -1, .43 + .43 * v - .05 * (2 * u - 1) ** 2 * v))
+        bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); nu, nv = 9, 6; g = {}
+        for i in range(nu + 1):
+            for j in range(nv + 1): g[i, j] = bm.verts.new(back(i / nu, j / nv, None))
+        for i in range(nu):
+            for j in range(nv):
+                if i % 2 == 1 and 0 < j < nv - 1: continue
+                bm.faces.new((g[i, j], g[i + 1, j], g[i + 1, j + 1], g[i, j + 1]))
+        _finish(bm, 'plastic', f(), tint, 'V', keepuv=True)
+    for sx in (-1, 1):
+        if legs: tube(f(), [(sx * .20, -.19, .43), (sx * .245, -.23, 0)], [.024, .018], 'plastic', tint, n=6); tube(f(), [(sx * .18, .19, .43), (sx * .235, .27, 0)], [.024, .018], 'plastic', tint, n=6)
+        if shell: tube(f(), [(sx * .22, -.18, .43), (sx * .245, -.20, .62), (sx * .245, -.12, .655), (sx * .235, .12, .645), (sx * .20, .245, .60)], .017, 'plastic', tint, n=6)
+
 CLAY = [(.66, .37, .25), (.72, .42, .29), (.58, .32, .22), (.76, .48, .34), (.50, .30, .23), (.62, .39, .29)]
 def tile_slope(M, w, L, rad=.082, step=.255, pitchx=.152):
     """Country clay tiles (khaprail) on a slope: local x across, y down the slope, z out. One mesh, every tile a little off."""

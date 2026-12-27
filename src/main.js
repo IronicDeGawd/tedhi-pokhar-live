@@ -19,7 +19,7 @@ function floor(x, z) { // height in metres, or null where something is in the wa
   const g = (a, b) => nav.h[b * nav.n + a], c = g(Math.round(u), Math.round(v)); if (c <= -900) return null; const k = [g(i, j), g(i + 1, j), g(i, j + 1), g(i + 1, j + 1)].map(h => (h <= -900 ? c : h));
   return ((k[0] * (1 - fu) + k[1] * fu) * (1 - fv) + (k[2] * (1 - fu) + k[3] * fu) * fv) / 100;
 }
-const chairs = createChairs(scene, floor); chairs.set('blocked');
+const chairs = await createChairs(scene, floor); chairs.set('blocked');
 const pos = new T.Vector3(num('x', 0.75), 0, num('z', 9.2)); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
 const keys = new Set(), stick = new T.Vector2();
 addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });

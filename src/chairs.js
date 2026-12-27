@@ -1,27 +1,29 @@
 // Gupta ji's 200 wedding chairs: 20 stacks of 10 in red and blue. Where they stand is the visible result of the Episode 1 choice.
 import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { tex } from './world.js';
 
-const box = (w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z);
-const legs = [-1, 1].flatMap(a => [-1, 1].map(b => box(0.035, 0.43, 0.035, a * 0.19, 0.215, b * 0.19)));
-const shell = (y, z) => [box(0.44, 0.035, 0.44, 0, 0.43 + y, z), box(0.44, 0.40, 0.035, 0, 0.66 + y, -0.21 + z), box(0.035, 0.035, 0.40, -0.22, 0.60 + y, z), box(0.035, 0.035, 0.40, 0.22, 0.60 + y, z)]; // seat, back, two arms
-const ONE = mergeGeometries([...legs, ...shell(0, 0)]), STACK = mergeGeometries([...legs, ...Array.from({ length: 10 }, (_, i) => shell(i * 0.062, i * 0.012)).flat()]);
-const RED = new T.Color('#b3261e'), BLUE = new T.Color('#1d4c9c'), M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(1, 1, 1), UP = new T.Vector3(0, 1, 0);
+const COT = [-9.8, -4.6], RED =new T.Color('#b3261e'), BLUE = new T.Color('#1d4c9c'), M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(1, 1, 1), UP = new T.Vector3(0, 1, 0);
 
 // Every free spot on a grid whose ground height is in [lo, hi] metres, in reading order.
 function spots(floor, x0, x1, z0, z1, step, lo, hi) { const out = []; for (let z = z0; z <= z1 + 1e-6; z += step) for (let x = x0; x <= x1 + 1e-6; x += step) { const h = floor(x, z); if (h !== null && h >= lo && h <= hi) out.push([x, h, z]); } return out; }
 
-export function createChairs(scene, floor) {
-  const mat = new T.MeshStandardMaterial({ roughness: 0.42, metalness: 0 }), mesh = (g, n) => { const m = new T.InstancedMesh(g, mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
+export async function createChairs(scene, floor) {
+  const nodes = {}; (await new GLTFLoader().loadAsync('models/props.glb')).scene.traverse(o => { if (o.isMesh) nodes[o.name] = o.geometry; }); // built by world/props.py
+  const ONE = mergeGeometries([nodes.legs, nodes.shell]), STACK = mergeGeometries([nodes.legs, ...Array.from({ length: 10 }, (_, i) => nodes.shell.clone().translate(0, i * 0.075, i * -0.012))]); // inside a stack only the lowest legs show
+  const mat = new T.MeshStandardMaterial({ roughness: 0.42, metalness: 0, side: T.DoubleSide }), mesh = (g, n) => { const m = new T.InstancedMesh(g, mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
   const stacks = mesh(STACK, 20), singles = mesh(ONE, 80), blocks = [];
-  const cot = new T.Mesh(mergeGeometries([box(1.9, 0.07, 0.9, 0, 0.46, 0), ...[-1, 1].flatMap(a => [-1, 1].map(b => box(0.07, 0.5, 0.07, a * 0.9, 0.25, b * 0.4)))]), new T.MeshStandardMaterial({ color: '#8a6a45', roughness: 0.9 })); cot.castShadow = cot.receiveShadow = true; scene.add(cot);
+  const wood = tex('wood'), weave = tex('weave'); wood.repeat.setScalar(0.9); wood.rotation = Math.PI / 2; weave.repeat.set(5, 2.6); // the same looks as the charpais baked into the village
+  const cot = new T.Group(); cot.add(new T.Mesh(nodes.cot, new T.MeshStandardMaterial({ map: wood, color: new T.Color(0.20, 0.15, 0.10), roughness: 0.78 })), new T.Mesh(nodes.weave, new T.MeshStandardMaterial({ map: weave, color: new T.Color(0.46, 0.37, 0.24), roughness: 0.9, alphaTest: 0.5, side: T.DoubleSide })));
+  for (const m of cot.children) m.castShadow = m.receiveShadow = true; scene.add(cot);
   const put = (m, i, [x, y, z], yaw) => { m.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, yaw), S)); m.setColorAt(i, (i + Math.floor(i / 5)) % 2 ? BLUE : RED); blocks.push({ x, z, r: m === stacks ? 0.36 : 0.27 }); };
   const verandah = () => [...spots(floor, -10.7, -8.6, -6.0, -4.4, 0.5, 0.45, 0.65), ...spots(floor, -8.1, -5.0, -6.0, -4.4, 0.5, 0.45, 0.65)]; // west end first, then along the front of the office
   const LAYOUTS = {
     blocked: () => verandah().slice(0, 20).forEach((p, i) => put(stacks, i, p, 0.1 * Math.sin(i * 2.3))),
-    slept: () => { // the same stacks, with a charpai squeezed in where three of them stood
-      const all = verandah(), c = all[Math.min(4, all.length - 1)]; cot.visible = true; cot.position.set(c[0] + 0.5, c[1], c[2]); blocks.push({ x: c[0] + 0.5, z: c[2], r: 0.8 });
-      all.filter(p => Math.abs(p[0] - c[0] - 0.5) > 1.25 || Math.abs(p[2] - c[2]) > 0.75).slice(0, 20).forEach((p, i) => put(stacks, i, p, 0.1 * Math.sin(i * 2.3)));
+    slept: () => { // the same stacks, with a charpai squeezed in: west end, on the open floor in front of the office desk
+      const [x, z] = COT; cot.visible = true; cot.position.set(x, floor(x, z) ?? 0.5, z); for (const dx of [-0.5, 0.5]) blocks.push({ x: x + dx, z, r: 0.6 });
+      verandah().filter(p => Math.abs(p[0] - x) > 1.25 || Math.abs(p[2] - z) > 0.8).slice(0, 20).forEach((p, i) => put(stacks, i, p, 0.1 * Math.sin(i * 2.3)));
     },
     returned: () => { // back at Gupta Tent House: on the ground outside the shop front, nearest the opening first
       const near = p => Math.hypot(p[0] - 5.5, p[2] - 4.5);

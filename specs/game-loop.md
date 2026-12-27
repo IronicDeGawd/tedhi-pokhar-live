@@ -27,8 +27,9 @@ You are Nikhil, a city graduate and the new secretary of a village panchayat. Vi
 | `CHANGE` | Scores and scene layout update, a marker lights in front of the tea stall | Player steps into the marker |
 | `BULLETIN` | Camera cuts to the TV, the bulletin plays | It ends, or the player skips it |
 | `SUMMARY` | One screen: what you chose, what changed, what went in your service file | Player continues |
+| `CARD` | What the village thinks of you so far: trust, money and peace, each as a bar and a sentence | Player walks on, or starts again |
 
-After `SUMMARY`, the next episode begins at `ROAM`. Episode 6 ends the game.
+`CARD` closes the last finished episode. After it (or after `SUMMARY`, once there is a next episode), the next episode begins at `ROAM`. Episode 6 ends the game.
 
 ## Scores
 
@@ -42,7 +43,7 @@ Three scores from 0 to 100. Each starts at 50.
 
 **Service file:** each bulletin adds its headline and a mark of `good`, `mixed` or `bad`. The file decides what the transfer letter says in Episode 6.
 
-Scores are shown as words on the summary screen ("The village trusts you a little more"), not as numbers.
+Scores are shown as words on the summary screen ("The village trusts you a little more"), not as numbers. The closing card shows each score as a bar with a sentence: 45 or less is low, 55 or more is high.
 
 ## Choices
 
@@ -153,7 +154,7 @@ Each episode is one JSON file, so writing does not need code changes.
 
 ## Saving
 
-Save after `CHANGE` and after `SUMMARY`, in the browser: episode, scores, choices made, service file, scene layouts and language. If saving is blocked, the game continues for that session. Offer "Start again" on the title screen.
+Save after `CHANGE` and after `CARD`, in the browser: episode, scores, choices made, service file, scene layouts and language. If saving is blocked, the game continues for that session. Offer "Start again" on the title screen.
 
 ## Skipping and access
 

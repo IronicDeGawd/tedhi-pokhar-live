@@ -36,6 +36,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 
     npm run dev                  # in one terminal
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
+    NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
 
 ## What is where
 
@@ -56,6 +57,7 @@ Until `server/` exists, the only server call is `/api/speak`, inside `vite.confi
 | `world/village.py` | Builds the whole village as geometry in Blender |
 | `world/bake.py` | Bakes sky light and bounced sunlight into the village |
 | `world/nav.py` | Works out where people can walk |
+| `world/props.py` | Exports the chair and charpai the story moves around: `blender -b --python world/props.py -- public/models/props.glb` |
 | `world/signs.mjs`, `world/textures.py` | Painted Hindi signs and surface textures |
 | `tools/prep_char.py` | Makes a generated character game-ready |
 
