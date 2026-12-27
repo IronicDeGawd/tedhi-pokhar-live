@@ -11,7 +11,7 @@ const wait = ms => new Promise(ok => setTimeout(ok, ms)), KEY = 'tedhi-pokhar-sa
 const NEWS = false; // DISABLED (2026-12-27): the TV bulletin. The owner wants the village's reaction to come from Pintu at the tea stall, not from a news channel. See also the TV in world.js.
 const DEV_KEYS = new URLSearchParams(location.search).has('dev'); // `npm run dev` only: ?dev lets keys 1 2 3 answer while there is no speech server. Built games leave it out.
 const TALK = ['PROBLEM', 'ASK', 'LISTEN', 'MATCH', 'CLARIFY', 'REACT'], TEA = [5.0, -2.8], HIS = [3.7, -2.8], MARK = { good: 'अच्छा', mixed: 'मिला-जुला', bad: 'ख़राब' };
-// TEA is where you stand to talk at the tea stall, HIS is where Pintu stands: open ground in front. The stall's own floor cannot be walked onto.
+// TEA is where the tea stall marker is, HIS is beside it: where you and Pintu stand when you get up from the bench. The stall's own floor cannot be walked onto.
 const WORDS = { // [went down, went up]
   trust: ['गाँव का भरोसा थोड़ा घटा', 'गाँव का भरोसा थोड़ा बढ़ा'], money: ['पंचायत का पैसा थोड़ा कम हुआ', 'पंचायत के पास थोड़ा पैसा बढ़ा'], peace: ['दोनों खेमों में तनातनी बढ़ी', 'दोनों खेमों में थोड़ी शांति आई'],
 };
@@ -133,8 +133,8 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
       const id = S.choices[ep.id], c = ep.choices[id];
       goal('पिंटू के साथ चाय की दुकान चलिए'); marker.set(...TEA); await until(() => near(TEA[0], TEA[1], marker.radius)); marker.hide();
       if (NEWS) { go('BULLETIN'); goal(''); await say('anchor', `${c.bulletin.headline}। ${c.bulletin.ticker}।`); }
-      go('GOSSIP'); goal(''); stand(...TEA, HIS); for (const [i, l] of c.gossip.entries()) await say('pintu', l, i ? 'worried' : 'warm'); pal.mood = null; // first the good news, then the bad
-      go('SUMMARY'); await summary(c, id); go('CARD'); await closing(); go('FREE'); save();
+      go('GOSSIP'); goal(''); sit(); for (const [i, l] of c.gossip.entries()) await say('pintu', l, i ? 'worried' : 'warm'); pal.mood = null; // first the good news, then the bad
+      go('SUMMARY'); await summary(c, id); go('CARD'); await closing(); stand(...TEA, HIS); go('FREE'); save();
     }
     goal('कड़ी 2 जल्द आ रही है');
   }
