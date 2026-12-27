@@ -7,3 +7,7 @@ refs
 context
 .buildbox-extra
 __pycache__
+server/.cache
+*.webm
+*.m4a
+recordings
