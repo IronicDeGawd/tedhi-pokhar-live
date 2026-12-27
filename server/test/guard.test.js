@@ -23,8 +23,8 @@ test('behind a proxy the https address counts only when trusted', () => {
   assert.equal(fromGame(r), false);
 });
 
-test('the player is the forwarded address only when trusted', () => {
-  const r = req({ 'x-forwarded-for': '9.9.9.9, 10.0.0.1' });
+test('the player is the address the proxy added, only when trusted', () => {
+  const r = req({ 'x-forwarded-for': '6.6.6.6, 9.9.9.9' }); // 6.6.6.6 was sent by the player, 9.9.9.9 added by the proxy
   assert.equal(playerOf(r), '1.2.3.4');
   process.env.TRUST_PROXY = '1';
   assert.equal(playerOf(r), '9.9.9.9');

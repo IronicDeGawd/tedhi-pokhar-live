@@ -19,7 +19,8 @@ export function fromGame(req) {
 }
 
 export function playerOf(req) {
-  const fwd = trustProxy() && req.headers['x-forwarded-for']?.split(',')[0].trim();
+  // The proxy appends the address it saw, so the last entry is the one a player cannot fake.
+  const fwd = trustProxy() && req.headers['x-forwarded-for']?.split(',').at(-1).trim();
   return fwd || req.socket.remoteAddress || 'unknown';
 }
 
