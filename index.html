@@ -7,8 +7,18 @@
 <style>
 html,body{margin:0;height:100%;background:#a89a80;overflow:hidden;font:16px/1.45 "Mukta",system-ui,sans-serif}
 canvas{display:block;touch-action:none}
-#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#2b2114;background:#c9b48c}
-#load b{font-size:34px;line-height:1.2}
+#load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;padding:0 max(24px,6vw) max(28px,6vh);color:#fff8e6;background:#3a2c1a url(cover.webp) center/cover;transition:opacity .6s}
+#load::before{content:"";position:absolute;inset:0;background:linear-gradient(#1b140c00 35%,#1b140ce6)}
+#load>*{position:relative}
+#load.gone{opacity:0;pointer-events:none}
+#load h1{margin:0;font-size:clamp(44px,9vmin,96px);line-height:1.15}
+#load p{margin:2px 0 18px;font-size:18px;opacity:.9}
+#loadbar{height:6px;border-radius:3px;overflow:hidden;background:#fff8e640}
+#loadfill{display:block;height:100%;background:#ffc21a;transform:scaleX(0);transform-origin:left;transition:transform .35s}
+#loadline{display:flex;justify-content:space-between;gap:16px;margin-top:8px;font-size:16px;font-variant-numeric:tabular-nums}
+#load button{align-self:flex-start;margin-top:12px}
+#load.oops #loadfill{background:#c4161c}
+@media (prefers-reduced-motion:reduce){#load,#loadfill{transition:none}}
 #hint{position:fixed;left:16px;bottom:14px;color:#fff8e6;text-shadow:0 1px 3px #000a}
 #sub{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);max-width:min(86vw,720px);padding:8px 16px;border-radius:8px;background:#1b140cd9;color:#fff8e6;font-size:22px;text-align:center}
 #sub small{display:block;font-size:13px;opacity:.75}
@@ -49,7 +59,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="load"><b lang="hi">टेढ़ी पोखर</b><span>Opening the village</span></div>
+<div id="load" lang="hi" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><h1>टेढ़ी पोखर</h1><p lang="en">Tedhi Pokhar Live</p><div id="loadbar"><i id="loadfill"></i></div><div id="loadline"><span id="loadsay">गाँव का रास्ता खुल रहा है</span><span id="loadpct">0%</span></div><button id="loadagain" type="button" onclick="location.reload()" hidden>दोबारा कोशिश करें</button></div>
 <div id="hint"><span class="k">WASD to walk, drag to look, scroll to zoom, Space skips a line</span><span class="t">Left thumb walks, right thumb looks</span></div>
 <div id="goal" lang="hi" hidden><span id="goaltext"></span><span id="dist"></span></div>
 <div id="arrow" hidden>➤</div>
