@@ -6,8 +6,8 @@ export const ROUTINES = {
     rain: [[6, 'home_pintu', 'sleep'], [7, 'panchayat', 'sit'], [11, 'stall', 'talk', 'warm'], [13, 'panchayat', 'sit'], [17, 'stall', 'talk'], [19, 'home_pintu', 'sleep']],
   },
   shivnath: {
-    normal: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'calm', 'mallika'], [10, 'panchayat', 'stand'], [13, 'peepal', 'sit'], [17, 'stall', 'talk', 'warm'], [20, 'home_shivnath', 'sleep']],
-    upset: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'annoyed', 'mallika'], [10, 'panchayat', 'argue', 'annoyed'], [13, 'home_shivnath', 'sit', 'annoyed'], [17, 'peepal', 'sit', 'annoyed'], [20, 'home_shivnath', 'sleep']],
+    normal: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'calm', 'mallika'], [10, 'panchayat', 'stand'], [12, 'peepal', 'sit'], [17, 'stall', 'talk', 'warm'], [20, 'home_shivnath', 'sleep']],
+    upset: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'annoyed', 'mallika'], [10, 'panchayat', 'argue', 'annoyed'], [12, 'home_shivnath', 'sit', 'annoyed'], [17, 'peepal', 'sit', 'annoyed'], [20, 'home_shivnath', 'sleep']],
     rain: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'calm', 'mallika'], [10, 'panchayat', 'sit'], [13, 'home_shivnath', 'sit'], [17, 'stall', 'sit'], [20, 'home_shivnath', 'sleep']],
   },
   girdhari: {
@@ -28,7 +28,7 @@ export const ROUTINES = {
   raju: {
     normal: [[6, 'home_raju', 'sleep'], [8, 'lane', 'cycle', 'worried'], [9, 'fields', 'stand'], [17, 'lane', 'cycle', 'worried'], [18, 'stall', 'talk', 'warm'], [20, 'home_raju', 'sleep']],
     upset: [[6, 'home_raju', 'sleep'], [8, 'lane', 'cycle', 'annoyed'], [9, 'fields', 'stand', 'annoyed'], [17, 'lane', 'cycle', 'annoyed'], [18, 'home_raju', 'sit', 'annoyed'], [20, 'home_raju', 'sleep']],
-    rain: [[6, 'home_raju', 'sleep'], [8, 'lane', 'cycle', 'worried'], [9, 'fields', 'stand', 'worried'], [17, 'lane', 'cycle', 'worried'], [18, 'stall', 'sit'], [20, 'home_raju', 'sleep']],
+    rain: [[6, 'home_raju', 'sleep'], [8, 'lane', 'cycle', 'worried'], [9, 'fields', 'stand', 'worried'], [17, 'lane', 'cycle', 'worried'], [18, 'home_raju', 'sit'], [20, 'home_raju', 'sleep']], // the stall is full in the rain
   },
   mallika: {
     normal: [[6, 'shed', 'stand'], [7, 'shed', 'stand', 'calm', 'shivnath'], [9, 'pond', 'graze'], [17, 'shed', 'stand']],
