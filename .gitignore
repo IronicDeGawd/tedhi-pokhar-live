@@ -4,6 +4,9 @@ dist_review
 shots
 refs
 .env*
+*.pem
+*.key
+credentials*
 context
 .buildbox-extra
 __pycache__
