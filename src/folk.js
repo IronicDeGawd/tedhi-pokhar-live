@@ -1,0 +1,115 @@
+// The villagers' day: where everyone goes at each hour, and how they walk there without bumping into walls, chairs, you or each other.
+// It takes the same orders as village.step().who in the plan ({ shivnath: { place, doing, mood } }). Until that exists, DAY below gives them.
+import * as T from 'three';
+
+const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), clamp = T.MathUtils.clamp;
+export const HOUR = 20; // seconds in one village hour
+
+// Standing spots: [x, z, look at x, look at z]. Several people at one place take one spot each.
+export const PLACES = {
+  panchayat: [[-5.4, -2.3, -6.5, -5], [-6.6, -2.2, -5.4, -2.3], [-4.6, -1.5, -5.4, -2.3]],
+  stall: [[7.3, -2.3, 5.6, -1.2], [4.0, -1.9, 5.5, -1.2], [5.5, -0.8, 5.5, -2.6], [6.9, -0.9, 5.5, -1.6]],
+  tent_house: [[3.8, 3.2, 6, 5], [3.2, 4.7, 6, 5]], pump: [[-3.2, -1.6, -3.1, -2.7], [-2.1, -2.3, -3.1, -2.7]], peepal: [[2.0, -7.0, 0.9, -9.9], [0.3, -6.8, 0.9, -9.9]],
+  mandir: [[2.5, -7.2, 0.9, -9.9]], // the village has no temple yet: people pray at the peepal
+  shed: [[-10.2, 0.6, -8.6, 0.6], [-8.6, -0.6, -8.6, 0.6]], pond: [[-9.0, -1.3, -14, -6]], lane: [[0.4, 13.4, 0.4, 0], [0.6, -5, 0.6, 9]], fields: [[17, 9, 30, 12]],
+  home_shivnath: [[-6.0, 2.4, -8, 6]], home_savitri: [[-6.0, 2.4, -8, 6]], home_girdhari: [[11.8, -5.5, 14, -7]], home_gupta: [[4.6, 9.8, 7, 7]], home_raju: [[-9.6, 12.4, -13, 12]], home_mallika: [[-8.6, 0.6, -6, 0.6]],
+};
+// From this hour on: [hour, place, doing, mood]
+export const DAY = {
+  shivnath: [[6, 'shed', 'wash_buffalo', 'calm'], [9, 'panchayat', 'stand', 'annoyed'], [13, 'peepal', 'stand', 'calm'], [16, 'stall', 'talk', 'warm'], [20, 'home_shivnath', 'sleep']],
+  savitri: [[6, 'pump', 'pump_water', 'calm'], [9, 'panchayat', 'stand', 'calm'], [12, 'home_savitri', 'sleep'], [15, 'mandir', 'pray', 'calm'], [18, 'home_savitri', 'sleep']],
+  girdhari: [[6, 'stall', 'make_tea', 'warm'], [21, 'home_girdhari', 'sleep']],
+  gupta: [[6, 'home_gupta', 'sleep'], [8, 'tent_house', 'count_chairs', 'doubtful'], [17, 'stall', 'talk', 'warm'], [20, 'home_gupta', 'sleep']],
+  raju: [[6, 'home_raju', 'sleep'], [7, 'lane', 'stand', 'worried'], [9, 'stall', 'talk', 'warm'], [11, 'fields', 'stand', 'calm'], [15, 'lane', 'stand', 'worried'], [17, 'stall', 'talk', 'warm'], [19, 'home_raju', 'sleep']],
+  mallika: [[6, 'home_mallika', 'stand'], [9, 'pond', 'graze'], [16, 'home_mallika', 'graze']],
+};
+const PACE = { shivnath: 1.05, savitri: 1.1, girdhari: 1.0, gupta: 1.15, raju: 1.5, mallika: 0.8 }, WIDE = { mallika: 0.95 }, SLIM = 0.3;
+export const ordersAt = hour => Object.fromEntries(Object.entries(DAY).map(([id, list]) => { const [, place, doing, mood = 'calm'] = list.findLast(l => l[0] <= hour) || list[list.length - 1]; return [id, { place, doing, mood }]; }));
+
+export function createFolk({ nav, floor, blocks, you = [], quiet = () => [] }) { // you: people who are not villagers ({ pos }); quiet: spots the story needs empty ({ x, z, r })
+  const { n, s } = nav, X = i => nav.x0 + i * s, Z = j => -(nav.y0 + j * s), I = x => clamp(Math.round((x - nav.x0) / s), 0, n - 1), J = z => clamp(Math.round((-z - nav.y0) / s), 0, n - 1);
+  // How many cells each cell is from the nearest wall or steep step, up to 6
+  const room = new Uint8Array(n * n).fill(6), h = nav.h; let ring = [];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = j * n + i; if (h[c] <= -900 || (i + 1 < n && Math.abs(h[c + 1] - h[c]) > 30) || (j + 1 < n && Math.abs(h[c + n] - h[c]) > 30)) { room[c] = 0; ring.push(c); } }
+  for (let d = 1; d < 6; d++) { const next = []; for (const c of ring) { const i = c % n; for (const k of [i ? c - 1 : -1, i < n - 1 ? c + 1 : -1, c - n, c + n]) if (k >= 0 && k < n * n && room[k] > d) { room[k] = d; next.push(k); } } ring = next; }
+  let shut = new Uint8Array(n * n); // cells under chairs and in the story's quiet spots, worked out again for each walk
+  const close_ = wide => { shut = new Uint8Array(n * n); for (const b of [...blocks, ...quiet()]) { const r = b.r + wide; for (let j = J(b.z + r); j <= J(b.z - r); j++) for (let i = I(b.x - r); i <= I(b.x + r); i++) if (Math.hypot(X(i) - b.x, Z(j) - b.z) < r) shut[j * n + i] = 1; } };
+  const need = id => (WIDE[id] ? 4 : 2);
+
+  // Shortest walk from a to b that prefers the middle of open ground. If b cannot be reached it goes to the nearest place that can.
+  const cost = new Float32Array(n * n), from = new Int32Array(n * n);
+  function route(id, ax, az, bx, bz) {
+    close_(WIDE[id] || SLIM); cost.fill(Infinity); const min = need(id), A = J(az) * n + I(ax), B = J(bz) * n + I(bx), bi = B % n, bj = (B - bi) / n, heap = [], keys = [];
+    const push = (c, k) => { let i = heap.length; heap.push(c); keys.push(k); while (i) { const p = (i - 1) >> 1; if (keys[p] <= k) break; heap[i] = heap[p]; keys[i] = keys[p]; i = p; } heap[i] = c; keys[i] = k; };
+    const pop = () => { const top = heap[0], c = heap.pop(), k = keys.pop(); if (heap.length) { let i = 0; for (;;) { let m = 2 * i + 1; if (m >= heap.length) break; if (m + 1 < heap.length && keys[m + 1] < keys[m]) m++; if (keys[m] >= k) break; heap[i] = heap[m]; keys[i] = keys[m]; i = m; } heap[i] = c; keys[i] = k; } return top; };
+    const left = c => { const i = c % n; return Math.hypot(i - bi, (c - i) / n - bj); }; cost[A] = 0; from[A] = -1; push(A, left(A)); let best = A, near = left(A); const done = new Uint8Array(n * n);
+    while (heap.length) {
+      const c = pop(); if (done[c]) continue; done[c] = 1; const l = left(c); if (l < near) { near = l; best = c; } if (c === B) break; const i = c % n, j = (c - i) / n;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if ((!di && !dj) || i + di < 0 || j + dj < 0 || i + di >= n || j + dj >= n) continue; const k = c + dj * n + di; if (done[k]) continue;
+        const tight = room[k] < min || shut[k]; if (tight && !(room[k] >= 1 && (room[c] < min || shut[c]))) continue; // someone already standing in a tight spot may walk out of it
+        const w = cost[c] + Math.hypot(di, dj) * (room[k] >= 5 ? 1 : 1 + (5 - room[k]) * 0.25); if (w < cost[k]) { cost[k] = w; from[k] = c; push(k, w + left(k)); }
+      }
+    }
+    const cells = []; for (let c = best; c >= 0; c = from[c]) cells.push(c); cells.reverse();
+    const sees = (a, b) => { const ai = a % n, aj = (a - ai) / n, ci = b % n, cj = (b - ci) / n, m = Math.ceil(Math.hypot(ci - ai, cj - aj) * 2); for (let q = 1; q < m; q++) { const c = Math.round(aj + (cj - aj) * q / m) * n + Math.round(ai + (ci - ai) * q / m); if (room[c] < min || shut[c]) return false; } return true; };
+    const out = []; for (let i = 0; i < cells.length - 1;) { let k = Math.min(cells.length - 1, i + 40); while (k > i + 1 && !sees(cells[i], cells[k])) k--; const c = cells[k]; out.push([X(c % n), Z((c - (c % n)) / n)]); i = k; } // straight lines instead of a staircase
+    return { path: out, reached: near < 1.5 };
+  }
+
+  const all = new Map(), circles = b => (WIDE[b.id] ? [-0.65, 0.65].map(k => ({ x: b.pos.x + Math.sin(b.yaw) * k, z: b.pos.z + Math.cos(b.yaw) * k, r: 0.42 })) : [{ x: b.pos.x, z: b.pos.z, r: SLIM }]);
+  const bodies = () => [...all.values()].filter(b => b.out).flatMap(b => circles(b).map(c => ({ ...c, id: b.id })));
+  const free = (b, x, z) => { // a step never goes into a wall, a chair or a person, but moving away from one is always allowed
+    const y = floor(x, z); if (y === null || Math.abs(y - b.pos.y) > 0.36) return false; const mine = WIDE[b.id] ? 0.55 : SLIM, d0 = o => Math.hypot(b.pos.x - o.x, b.pos.z - o.z);
+    return [...blocks, ...you.map(p => ({ x: p.pos.x, z: p.pos.z, r: 0.35 })), ...(b.ghost > 0 ? [] : bodies().filter(o => o.id !== b.id))].every(o => { const d = Math.hypot(x - o.x, z - o.z); return d > o.r + mine || d > d0(o); });
+  };
+  const spot = b => { // the first free standing spot at the place, keeping the one already taken
+    const list = PLACES[b.place], taken = new Set([...all.values()].filter(o => o !== b && o.place === b.place).map(o => o.slot)); let k = 0; while (taken.has(k) && k < list.length - 1) k++; b.slot = k; return list[k];
+  };
+  function send(b, { place, doing = 'stand', mood = 'calm' }) {
+    b.doing = doing; b.mood = mood; if (b.place === place || !PLACES[place]) { if (b.arrived) b.out = doing !== 'sleep'; return; } b.place = place; b.slot = -1; const at = spot(b); b.face = [at[2], at[3]]; b.goal = [at[0], at[1]]; b.path = null; b.ask = 0; b.arrived = false; b.out = true;
+  }
+  function step(b, dt) {
+    if (b.goal && !b.path && (b.ask -= dt) <= 0) { const r = route(b.id, b.pos.x, b.pos.z, ...b.goal); b.path = r.path; b.reached = r.reached; b.tries = 0; b.lateBy = 0; }
+    b.ghost = Math.max(0, b.ghost - dt); let want = 0;
+    if (b.path?.length) {
+      const [x, z] = b.path[0], d = Math.hypot(x - b.pos.x, z - b.pos.z), last = b.path.length === 1; if (d < (last ? 0.12 : 0.35)) b.path.shift();
+      else {
+        const dir = Math.atan2(x - b.pos.x, z - b.pos.z), off = Math.abs(turn(b.yaw, dir)); want = b.pace * (last ? clamp(d * 1.6, 0.35, 1) : 1) * (WIDE[b.id] ? clamp(1.2 - off, 0.15, 1) : clamp(1.5 - off * 0.6, 0.4, 1));
+        b.speed += (want - b.speed) * Math.min(1, dt * 4); const m = b.speed * dt; let moved = false;
+        for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.9]) { const nx = b.pos.x + Math.sin(dir + a) * m, nz = b.pos.z + Math.cos(dir + a) * m; if (free(b, nx, nz)) { b.pos.x = nx; b.pos.z = nz; b.yaw += turn(b.yaw, dir + a) * Math.min(1, dt * (WIDE[b.id] ? 1.8 : 6)); moved = true; break; } }
+        if (!moved) b.speed = 0; b.lateBy = d < (b.best ?? 1e9) - 0.05 ? 0 : b.lateBy + dt; b.best = Math.min(b.best ?? 1e9, d); // no nearer for a while means something is in the way
+        if (b.lateBy > 3) { b.path = null; b.ask = 0.2; b.best = undefined; b.lateBy = 0; b.ghost = 2.5; } // look for another way, and squeeze past other villagers meanwhile
+      }
+      if (b.path && !b.path.length) { b.arrived = true; b.goal = null; b.best = undefined; if (b.doing === 'sleep') b.out = false; } else if (b.path && d < (last ? 0.12 : 0.35)) b.best = undefined;
+    } else { b.speed = 0; if (b.path && b.goal) { b.arrived = true; b.goal = null; if (b.doing === 'sleep') b.out = false; } }
+    b.pos.y += ((floor(b.pos.x, b.pos.z) ?? b.pos.y) - b.pos.y) * Math.min(1, dt * 12);
+  }
+  function show(b, t, dt, camera) {
+    const { person: p } = b; p.root.visible = b.out; if (!b.out) return; let speed = b.speed, look = 0;
+    const me = you[0]?.pos, dx = me ? me.x - b.pos.x : 0, dz = me ? me.z - b.pos.z : 0, near = me && Math.hypot(dx, dz) < 2.6;
+    if (b.arrived) { const f = b.face, d = turn(b.yaw, Math.atan2(f[0] - b.pos.x, f[1] - b.pos.z)); if (Math.abs(d) > 0.08) { b.yaw += Math.sign(d) * Math.min(Math.abs(d), dt * (WIDE[b.id] ? 0.7 : 2.4)); speed = 0.5; } }
+    if (near) look = clamp(turn(b.yaw, Math.atan2(dx, dz)), -0.9, 0.9);
+    if (p.actor) {
+      const busy = b.arrived && ['wash_buffalo', 'pump_water', 'make_tea', 'count_chairs'].includes(b.doing), partners = b.arrived && b.doing === 'talk' ? [...all.values()].filter(o => o.arrived && o.out && o.place === b.place && o.actor !== false) : [];
+      const turnOf = partners.length > 1 && partners[Math.floor(t / 4) % partners.length] === b && t % 4 < 3; // people standing together speak one at a time
+      p.actor.speed = speed; p.actor.gestureGoal = turnOf ? 0.8 : busy ? 0.35 + 0.35 * Math.sin(t * 1.7 + b.seed) : 0; p.actor.aimLook.set(look, b.arrived && b.doing === 'pray' ? 0.35 : 0); p.face.talking = turnOf; p.face.mood = b.mood;
+    } else { p.speed = speed; p.look += (clamp(look, -0.6, 0.6) - p.look) * Math.min(1, dt * 2); const low = b.arrived && b.doing === 'graze' && !near ? 0.5 + 0.5 * Math.sign(Math.sin(t * 0.25 + 1)) : 0; p.head += (low - p.head) * Math.min(1, dt * 1.2); p.rough += ((b.mood === 'annoyed' ? 1 : 0) - p.rough) * Math.min(1, dt * 2); }
+    p.root.position.copy(b.pos); p.root.rotation.y = b.yaw; p.update(t + b.seed, dt, camera);
+  }
+
+  const folk = {
+    all, route, hour: 6, day: 1, running: true, orders: null, // orders: set this to village.step().who and the built-in day is ignored
+    get blocks() { return bodies(); },
+    add(id, person) { // everyone starts at their own door
+      const [x, z] = PLACES[`home_${id}`][0], b = { id, person, pos: new T.Vector3(x, floor(x, z) ?? 0.05, z), yaw: 0, speed: 0, pace: PACE[id] || 1.1, out: false, arrived: true, place: `home_${id}`, slot: 0, face: PLACES[`home_${id}`][0].slice(2), doing: 'sleep', mood: 'calm', ghost: 0, ask: 0, lateBy: 0, seed: all.size * 1.37 };
+      const r = route(id, 0.75, 9.2, x, z).path.at(-1); if (r) b.pos.set(r[0], floor(...r) ?? 0.05, r[1]); all.set(id, b); return b;
+    },
+    update(t, dt, camera) {
+      if (folk.running) { folk.hour += dt / HOUR; if (folk.hour >= 22) { folk.hour = 6; folk.day++; } }
+      const who = folk.orders || ordersAt(folk.hour); let sent = 0;
+      for (const b of all.values()) { const o = who[b.id]; if (o && (o.place !== b.place || o.doing !== b.doing || o.mood !== b.mood) && (o.place === b.place || !sent++)) send(b, o); step(b, dt); if (b.person) show(b, t, dt, camera); } // one new walk a frame, so nothing stutters
+    },
+  };
+  return folk;
+}

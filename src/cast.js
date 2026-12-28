@@ -77,6 +77,14 @@ export const CAST = {
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new T.TextureLoader();
 
+// A picture unpacked in the background, because villagers arrive while the game is already running.
+async function picture(url) {
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error(`${url} ${r.status}`);
+    const t = new T.Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; t.needsUpdate = true; return t;
+  } catch { return tl.loadAsync(url); } // older browsers
+}
+
 // The channel's handheld mic, held in the right hand.
 export function makeMic() {
   const g = new T.Group(), dark = new T.MeshStandardMaterial({ color: '#1c1d20', roughness: 0.42 }), foam = new T.MeshStandardMaterial({ color: '#b3261e', roughness: 1 });
@@ -89,7 +97,7 @@ export function makeMic() {
 
 export async function loadCharacter(id, onBytes) {
   const L = CAST[id], file = L.model || id;
-  const [gltf, meta, tex] = await Promise.all([loader.loadAsync(`models/${file}.glb`, onBytes), fetch(`models/${file}_card.json`).then(r => r.json()), tl.loadAsync(`models/${file}_face.webp`)]);
+  const [gltf, meta, tex] = await Promise.all([loader.loadAsync(`models/${file}.glb`, onBytes), fetch(`models/${file}_card.json`).then(r => r.json()), picture(`models/${file}_face.webp`)]);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 16;
   const root = new T.Group(); root.add(gltf.scene); root.updateMatrixWorld(true);
   let mesh, head; root.traverse(o => { if (o.isSkinnedMesh) mesh = o; if (o.isBone && o.name === 'Head') head = o; });
