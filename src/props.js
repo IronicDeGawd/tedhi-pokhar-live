@@ -57,6 +57,7 @@ export function createSpray(scene, count = 90) {
   const r = k => (Math.random() - 0.5) * 2 * k;
   return {
     water: (x, y, z, n = 3) => { for (let i = 0; i < n; i++) Object.assign(live[next = (next + 1) % count], { age: 0, life: 0.5, size: 0.007 + Math.random() * 0.009, grow: 0, g: 9, a: 0.6, c: [0.72, 0.76, 0.76] }).p.set(x + r(0.06), y + r(0.04), z + r(0.06)), live[next].v.set(r(0.9), 0.6 + Math.random() * 1.1, r(0.9)); },
+    mud: (x, y, z, n = 3) => { for (let i = 0; i < n; i++) Object.assign(live[next = (next + 1) % count], { age: 0, life: 0.6, size: 0.02 + Math.random() * 0.03, grow: 0, g: 9, a: 0.9, c: [0.16, 0.11, 0.07] }).p.set(x + r(0.1), y, z + r(0.1)), live[next].v.set(r(0.8), 1.2 + Math.random() * 1.4, 0.6 + Math.random() * 1.2); },
     dust: (x, y, z, n = 1) => { for (let i = 0; i < n; i++) Object.assign(live[next = (next + 1) % count], { age: 0, life: 1.1 + Math.random() * 0.7, size: 0.16, grow: 0.55, g: -0.12, a: 0.34, c: [0.66, 0.53, 0.37] }).p.set(x + r(0.18), y + 0.08, z + r(0.18)), live[next].v.set(r(0.5), 0.25 + Math.random() * 0.4, r(0.5)); },
     update(dt) { let any = false; live.forEach((d, i) => { d.age += dt; if (d.age >= d.life) { P[i * 3 + 1] = -99; C[i * 4 + 3] = 0; return; } any = true; d.v.y -= d.g * dt; d.p.addScaledVector(d.v, dt); const k = d.age / d.life; P.set([d.p.x, d.p.y, d.p.z], i * 3); C.set([...d.c, d.a * (1 - k) * Math.min(1, k * 8 + 0.2)], i * 4); S[i] = d.size + d.grow * k; }); pts.visible = any; for (const k of ['position', 'tone', 'size']) geo.attributes[k].needsUpdate = true; },
   };

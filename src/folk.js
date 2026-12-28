@@ -14,6 +14,8 @@ export const PLACES = {
   tent_house: [[3.8, 3.2, 6, 5], [3.2, 4.7, 6, 5]], pump: [[-3.15, -3.8, -3.63, -3.67], [-2.1, -2.3, -3.1, -2.7]], pump_line: [[-1.75, -1.5, -1.6, -0.4], [-1.6, -0.4, -1.75, -1.5], [-2.5, 0.35, -3.1, -2.7]], /* the first spot at the pump is at its handle */ peepal: [[2.0, -7.0, 0.9, -9.9], [0.3, -6.8, 0.9, -9.9]],
   mandir: [[9.05, -1.0, 11, -1.0]], repair: [[-2.18, 10.9, -1.5, 10.9]], stall_girdhari: [[6.9, -3.35, 6.0, -1.0]], // he makes tea beside the stove, facing whoever comes
   stall_dry: [[5.4, -2.6, 6.9, -3.0], [7.3, -2.65, 6.2, -2.8], [6.1, -3.1, 5.8, -1]], stall_dry_girdhari: [[6.9, -3.35, 6.0, -1.0]], // under the stall's roof, the far end first so nobody blocks the way in. Girdhari stays by his stove
+  wed_dance: [[-4.9, 0.85, -3, 0.85], [-5.8, 0.6, -4.4, 0.7]], wed_clap: [[-4.0, 0.05, -4.9, 0.85], [-3.9, 1.6, -4.9, 0.85], [-4.9, -0.2, -4.9, 0.85]], wed_row: [[-4.7, 0.45, -3.6, 0.45], [-3.6, 0.45, -4.7, 0.45]], wed_side: [[-4.2, 1.45, -4.2, 0.45], [-5.5, 0.0, -4.2, 0.45], [-5.9, 1.1, -4.2, 0.45]], // under the wedding canopy: see wedding.js
+  wed_left: [[-5.75, 0.55, -5.65, -0.1], [-4.85, 0.55, -4.95, -0.1]], wed_right: [[-5.75, 1.35, -5.65, 2.0], [-4.85, 1.35, -4.95, 2.0]], wed_between: [[-3.9, 0.95, -5.3, 0.95]], push: [[0.4, 8.72, 0.4, 6], [1.1, 8.72, 1.1, 6]], push_call: [[2.7, 6.6, 1.2, 7.2], [-0.3, 7.6, 1.2, 7.2]], // two sides that eat back to back; and the groom's car
   camp_a: [[3.0, -0.5, 2.3, 0.1], [2.3, 0.1, 3.0, -0.5]], camp_b: [[7.2, -1.0, 7.7, -1.7], [7.7, -1.7, 7.2, -1.0]], stall_front: [[6.8, -0.8, 5.6, -0.7], [5.6, -0.7, 6.8, -0.8]], feast: [[5.6, 0.95, 5.6, 0.2], [4.85, 0.2, 5.6, 0.2], [5.6, -0.55, 5.6, 0.2]], feast_raju: [[6.35, 0.2, 5.6, 0.2]], /* room for his cycle behind him */ // two camps, two people talking, and a plate or a lantern in the middle: see events.js
   shed_dry: [[-10.35, -0.75, -8, 0.4]], // under Mallika's roof
   shed: [[-8.5, -0.47, -8.5, 0.42], [-7.0, 1.6, -8.4, 0.42]], pond: [[-9.0, -1.3, -14, -6]], lane: [[0.4, 13.4, 0.4, 0], [0.6, -5, 0.6, 9]], fields: [[17, 9, 30, 12]],
@@ -31,8 +33,10 @@ export const DAY = {
 const PACE = { shivnath: 1.05, savitri: 1.1, girdhari: 1.0, gupta: 1.15, raju: 1.5, mallika: 0.8 }, WIDE = { mallika: 0.95 }, SLIM = 0.3, RIDER = 'raju', RIDE = 2.3; // Raju goes everywhere by cycle, at this many metres a second
 const UPSET = { shivnath: 'annoyed', mallika: 'annoyed' }; // the moods of the bath when Shivnath has been insulted
 const RAIN = { shivnath: ['shed_dry', 'stand', 'doubtful'], savitri: ['home_savitri', 'sleep'], girdhari: ['stall_dry', 'make_tea', 'warm'], gupta: ['stall_dry', 'talk', 'annoyed'], raju: ['stall_dry', 'talk', 'worried'], mallika: ['shed', 'stand', 'calm'] }; // everyone runs for a roof, except Mallika, who likes it
-export const TIGHT = new Set(['stall_dry', 'pump', 'repair', 'stall_girdhari', 'stall_dry_girdhari']); // places people squeeze into
-const snug = b => TIGHT.has(b.place) || TIGHT.has(`${b.place}_${b.id}`), WORK = { make_tea: 'brew', count_chairs: 'count', pray: 'pray', mend: 'mend', show_bill: 'page', sign: 'page', whisper: 'whisper', feast: 'feast', huddle: 'huddle' }, SEEDED = new Set(['argue', 'whisper', 'feast']); // what the body does for each kind of work: see acts.js
+const KEEPS = new Set(['push_car', 'dance', 'clap']); // what they go on doing even while they speak
+const RACKS = { wed_: { x: -1.7, z: 2.45, yaw: 0.3, near: 4.2 }, push: { x: -1.3, z: 8.9, yaw: 0.2, near: 2.4 } }; // Raju does not cycle into a wedding: he leaves it here, or wherever he is `near` metres before his place, and walks the last bit
+export const TIGHT = new Set(['push', 'wed_left', 'wed_right', 'stall_dry','pump', 'repair', 'stall_girdhari', 'stall_dry_girdhari']); // places people squeeze into
+const snug = b => TIGHT.has(b.place) || TIGHT.has(`${b.place}_${b.id}`), WORK = { make_tea: 'brew', count_chairs: 'count', pray: 'pray', mend: 'mend', show_bill: 'page', sign: 'page', whisper: 'whisper', feast: 'feast', huddle: 'huddle', dance: 'dance', clap: 'clap', push_car: 'push', dine: 'dine' }, SEEDED = new Set(['argue', 'whisper', 'feast', 'dance', 'clap', 'push', 'dine']); // what the body does for each kind of work: see acts.js
 function thirst(who, hour, water) { // what a bad pump does to the day: one more try before lunch while it coughs, and a line of empty pots once it is dry
   if (water === 'cough' && hour >= 11 && hour < 13) who.savitri = { place: 'pump', doing: 'pump_water', mood: 'worried' }; if (water !== 'dry') return;
   if (who.shivnath.doing === 'wash_buffalo') who.shivnath = { place: 'shed', doing: 'stand', mood: 'annoyed' }; if (hour < 7 || hour >= 10) return; const fight = hour >= 8.4;
@@ -79,6 +83,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   const park = b => { // beside him, or behind him when beside is a wall or someone's standing spot
     const c = Math.cos(b.yaw), s = Math.sin(b.yaw), put = (x, z, turned = 0) => ({ x: b.pos.x + c * x + s * z, z: b.pos.z - s * x + c * z, yaw: b.yaw + turned }), ends = p => [-0.75, 0, 0.75].map(k => [p.x + Math.sin(p.yaw) * k, p.z + Math.cos(p.yaw) * k]);
     const others = [...(PLACES[b.place] || []).filter((_, i) => i !== b.slot).map(([x, z]) => ({ x, z, r: 0.2 })), ...extra], list = [put(0.5, 0), put(-0.5, 0), put(0, -0.7, Math.PI / 2)];
+    const rack = RACKS[Object.keys(RACKS).find(k => b.place.startsWith(k))]; if (rack && Math.hypot(b.pos.x - rack.x, b.pos.z - rack.z) > 1) { parked = { ...rack }; return; }
     parked = list.find(p => ends(p).every(([x, z]) => floor(x, z) !== null && others.every(o => Math.hypot(x - o.x, z - o.z) > o.r + 0.3))) || list.find(p => floor(p.x, p.z) !== null) || list[0];
   };
   const free = (b, x, z) => { // a step never goes into a wall, a chair or a person, but moving away from one is always allowed
@@ -96,9 +101,12 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
     if (b.doing === 'cycle' && parked && b.place === 'lane') { b.laps++; b.slot = 1 - Math.min(1, b.slot); const at = PLACES.lane[b.slot]; b.goal = [at[0], at[1]]; b.path = null; b.ask = 0.8; b.best = undefined; return; }
     b.arrived = true; b.load = false; b.goal = null; b.best = undefined; if (b.riding) park(b); b.riding = false; if (b.doing === 'sleep') b.out = false;
   }
+  const there = b => { if (b.far) b.fetch = 99; else got(b); }; // the way to the cycle may end beside it, or short of it: either way he rides from here
   function step(b, dt) {
-    if (b.id === RIDER) b.riding = !!(parked && b.goal && !b.arrived); const pace = b.hurry || (b.riding ? RIDE : b.pace * (folk.rain && !WIDE[b.id] ? 1.6 : 1));
-    if (b.goal && !b.path && (b.ask -= dt) <= 0) { const r = route(b.id, b.pos.x, b.pos.z, ...b.goal, snug(b)); b.path = r.path; b.reached = r.reached; b.tries = 0; b.lateBy = 0; }
+    if (b.id === RIDER) { const rack = b.goal && RACKS[Object.keys(RACKS).find(k => b.place.startsWith(k))], walks = rack && (b.onFoot ||= Math.hypot(b.pos.x - rack.x, b.pos.z - rack.z) < 1.2 || Math.hypot(b.goal[0] - b.pos.x, b.goal[1] - b.pos.z) < rack.near); if (!rack) b.onFoot = false; if (walks && b.riding) parked = { x: b.pos.x, z: b.pos.z, yaw: b.yaw };
+      const far = !!(parked && b.goal && !walks && !b.riding && Math.hypot(b.pos.x - parked.x, b.pos.z - parked.z) > 1.2 && (b.fetch = (b.fetch || 0) + dt) < 15); if (far !== !!b.far) { b.far = far; b.path = null; b.ask = 0; } if (!far) b.fetch = 0; b.riding = !!(parked && b.goal && !b.arrived && !walks && !far); } // he left it outside, so he walks back to it first
+    const pace = b.hurry || (b.riding ? RIDE : b.pace * (folk.rain && !WIDE[b.id] ? 1.6 : 1));
+    if (b.goal && !b.path && (b.ask -= dt) <= 0) { const r = route(b.id, b.pos.x, b.pos.z, ...(b.far ? [parked.x, parked.z] : b.goal), snug(b)); b.path = r.path; b.reached = r.reached; b.tries = 0; b.lateBy = 0; }
     b.ghost = Math.max(0, b.ghost - dt); let want = 0;
     if (b.path?.length) {
       const [x, z] = b.path[0], d = Math.hypot(x - b.pos.x, z - b.pos.z), last = b.path.length === 1; if (d < (last ? 0.12 : 0.35)) b.path.shift();
@@ -109,8 +117,8 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
         if (!moved) b.speed = 0; b.lateBy = d < (b.best ?? 1e9) - 0.05 ? 0 : b.lateBy + dt; b.best = Math.min(b.best ?? 1e9, d); // no nearer for a while means something is in the way
         if (b.lateBy > 3) { b.path = null; b.ask = 0.2; b.best = undefined; b.lateBy = 0; b.ghost = 2.5; } // look for another way, and squeeze past other villagers meanwhile
       }
-      if (b.path && !b.path.length) got(b); else if (b.path && d < (last ? 0.12 : 0.35)) b.best = undefined;
-    } else { b.speed = 0; if (b.path && b.goal) got(b); }
+      if (b.path && !b.path.length) there(b); else if (b.path && d < (last ? 0.12 : 0.35)) b.best = undefined;
+    } else { b.speed = 0; if (b.path && b.goal) there(b); }
     b.pos.y += ((floor(b.pos.x, b.pos.z) ?? b.pos.y) - b.pos.y) * Math.min(1, dt * 12);
   }
   function show(b, t, dt, camera) {
@@ -120,7 +128,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
     if (near && !b.act) look = clamp(turn(b.yaw, Math.atan2(dx, dz)), -0.9, 0.9);
     if (p.actor) {
       // what the body does: something an event asks for, then the cycle, then what they are doing at this place
-      const scrubs = b.arrived && b.doing === 'wash_buffalo' && all.get('mallika')?.arrived && all.get('mallika').place === 'shed', argues = b.arrived && b.doing === 'argue', pumps = b.arrived && b.doing === 'pump_water' && b.slot === 0 && folk.lever, act = b.act || (b.ride > 0.02 ? 'ride' : scrubs ? 'scrub' : argues ? 'argue' : pumps ? 'pump' : b.load ? 'carry' : b.arrived && WORK[b.doing] && folk.speaker !== b.id ? WORK[b.doing] : !b.arrived && !b.script ? b.walkAct : null);
+      const scrubs = b.arrived && b.doing === 'wash_buffalo' && all.get('mallika')?.arrived && all.get('mallika').place === 'shed', argues = b.arrived && b.doing === 'argue', pumps = b.arrived && b.doing === 'pump_water' && b.slot === 0 && folk.lever, act = b.act || (b.ride > 0.02 ? 'ride' : scrubs ? 'scrub' : argues ? 'argue' : pumps ? 'pump' : b.load ? 'carry' : b.arrived && WORK[b.doing] && (folk.speaker !== b.id || KEEPS.has(b.doing)) ? WORK[b.doing] : !b.arrived && !b.script ? b.walkAct : null);
       b.force += ((b.mood === 'annoyed' ? 1 : 0) - b.force) * Math.min(1, dt * 1.5); if (act) p.actor.act = ACTS[act]; p.actor.on = b.act ? b.on : act === 'ride' ? b.ride : p.actor.on + ((act ? 1 : 0) - p.actor.on) * Math.min(1, dt * 5);
       if (pumps) { const ax = folk.lever.at.x - b.pos.x, az = folk.lever.at.z - b.pos.z, c = Math.cos(b.yaw), s = Math.sin(b.yaw); b.grip = { x: ax * c - az * s, y: folk.lever.at.y - b.pos.y, z: ax * s + az * c }; }
       if (act) p.actor.with = act === 'pump' ? b.grip : act === 'ride' ? { foot: folk.cycle.foot } : SEEDED.has(act) ? b.seed : act === 'scrub' ? b.force : undefined; if (b.act || b.ride > 0.5) speed = 0;
@@ -150,7 +158,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
     // Straight to this hour: everyone is already where they should be.
     jump(hour) {
       folk.hour = hour; const who = folk.orders || { ...ordersAt(hour, folk.upset, folk.rain, folk.water), ...folk.plus };
-      for (const b of all.values()) { const o = who[b.id]; if (!o) continue; b.place = '?'; send(b, o); if (b.goal && o.doing === 'cycle') { b.slot = 1; b.goal = PLACES.lane[1].slice(0, 2); } const r = b.goal && route(b.id, 0.75, 9.2, ...b.goal, snug(b)).path.at(-1); if (!r) continue; b.pos.set(r[0], floor(...r) ?? 0.05, r[1]); b.yaw = Math.atan2(b.face[0] - r[0], b.face[1] - r[1]); b.riding = false; b.speed = 0; if (b.id === RIDER) park(b); got(b); }
+      for (const b of all.values()) { const o = who[b.id]; if (!o) continue; b.place = '?'; send(b, o); if (b.goal && o.doing === 'cycle') { b.slot = 1; b.goal = PLACES.lane[1].slice(0, 2); } const things = extra.splice(0), r = b.goal && route(b.id, 0.75, 9.2, ...b.goal, snug(b)).path.at(-1); extra.push(...things); /* nobody really walks here, so a tent in between does not matter */ if (!r) continue; b.pos.set(r[0], floor(...r) ?? 0.05, r[1]); b.yaw = Math.atan2(b.face[0] - r[0], b.face[1] - r[1]); b.riding = false; b.speed = 0; if (b.id === RIDER) park(b); got(b); }
     },
     get blocks() { return bodies().concat(solid, extra); },
     add(id, person) { // everyone starts at their own door
