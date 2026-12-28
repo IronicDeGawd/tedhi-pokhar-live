@@ -34,6 +34,8 @@ Positions are the centre of each place, as `(x, z)`.
 | Vegetable cart | (2.6, 3.35) | Dressing |
 | Tiled house | (-7.3, 6.9) | Neighbour |
 | Mallika's shed | (-11.2, 0.05), open to the east | Her home. She is bathed in front of it, at (-8.4, 0.4) |
+| Temple | (11, -1), open to the west | Savitri Devi prays here in the afternoon and rings the bell |
+| Repair corner | (-2.55, 10.9), against the lane wall | Raju mends a wheel here from 11 |
 | Gupta Tent House | (7.9, 7.0) | Rival's shop, chairs |
 | Pond | (-17.5, -9.0) | Episodes 3 and 5 |
 | Fields | Edges of the map | Mustard, wheat, sugarcane |
@@ -58,6 +60,8 @@ Positions are the centre of each place, as `(x, z)`.
 The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). It is full daylight until half past 4, then sunset, then night with the tea stall lit (`src/sky.js`). It never rains on the first day, always on the second afternoon, and by chance after that; everyone but Mallika runs for a roof. Until Episode 1 is over it stays daytime.
 
 **The handpump** (`src/water.js`). Savitri Devi pumps every morning and walks home with a full pot on her head. The pump coughs on the second day and is dry from the third: pots stand in a line, and Girdhari and Gupta ji quarrel over whose was first. Rain on a dry day brings the water back. Mending it is a decision for the village brain, and is not built.
+
+**Work** (`src/acts.js`). Girdhari pours tea between a jug and a glass, Gupta ji counts chairs with a ledger, Raju crouches over a wheel, and Savitri Devi pumps, carries water and prays. They stop working while they speak.
 
 Villagers greet you, talk to each other and argue when something happens (`public/village/talk.json`). Pintu presents the problems.
 
