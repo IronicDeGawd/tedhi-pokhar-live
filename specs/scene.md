@@ -70,7 +70,20 @@ The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/
 | 4 | Pintu goes on strike. Then everyone shares pakoras | Savitri Devi says no in your name, and the poles go. Then pakoras |
 | 5 | The power goes, and Girdhari tells a ghost story by lantern | The same |
 
+**The wedding** (`src/wedding.js`). On the third evening Kiran, Shivnath's daughter, gets married in front of his house. The canopy stands all that day. Which wedding it is depends on how the village feels about you:
+
+| Wedding | When | What you see |
+|---|---|---|
+| Good | You let the chairs stay | Shivnath dances badly, the others clap. Stop beside him and you dance too, and so does Pintu |
+| No water | You held a village meeting | Shivnath and Gupta ji quarrel over empty pots |
+| Split | You sent the chairs back | Two tables, two sides, eating back to back |
+| Mud | Only when asked for: it needs a road broken by rain, which the village brain will track | The groom's car is stuck in the lane. Take the empty place behind it, and four seconds of your pushing get it out. Then everyone dances |
+
+Kiran and the groom are not seen: their two seats are waiting for them.
+
 Later days repeat the good ones. Rain and the crash put an event on hold. Pintu tells you when something starts, and people speak once you are near. From day 4 Shivnath has stopped sulking.
+
+**Small animals** (`src/strays.js`). Moti the dog sleeps at the tea stall, chases Raju's cycle, and follows you for a while if you stop beside him. Two goats and three hens wander near home, scatter when walked into, and run for a roof in the rain.
 
 **Work** (`src/acts.js`). Girdhari pours tea between a jug and a glass, Gupta ji counts chairs with a ledger, Raju crouches over a wheel, and Savitri Devi pumps, carries water and prays. They stop working while they speak.
 
