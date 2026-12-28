@@ -1,8 +1,9 @@
 // The village's own stories after the first one: money, saying yes too often, gossip, and good days.
 // The village brain will decide what happens when. Until that exists, eventAt() below is the calendar. `events.fixed` = a name (or '' for none) overrides it.
+import { GUESTS } from './folk.js';
 
 const p = (place, doing, mood) => ({ place, doing, mood });
-const PARTY = { shivnath: p('wed_dance', 'dance', 'warm'), raju: p('wed_dance', 'dance', 'warm'), gupta: p('wed_clap', 'clap', 'warm'), savitri: p('wed_clap', 'clap', 'warm'), girdhari: p('wed_clap', 'clap', 'warm') };
+const PARTY = { shivnath: p('wed_dance', 'dance', 'warm'), raju: p('wed_dance', 'dance', 'warm'), gupta: p('wed_clap', 'clap', 'warm'), savitri: p('wed_clap', 'clap', 'warm'), girdhari: p('wed_clap', 'clap', 'warm'), kiran: p('wed_kiran', 'dance', 'warm') };
 // hours: from and to. who: what these people do meanwhile (the same orders as in folk.js). call: Pintu tells you about it. scene: what they say once you are near.
 export const EVENTS = {
   // Money: Gupta ji's bill, and Pintu, who has not been paid
@@ -17,9 +18,9 @@ export const EVENTS = {
   defend: { hours: [15.2, 17.3], at: [5.5, -1.5], who: { girdhari: p('stall_front', 'talk', 'warm'), shivnath: p('stall_front', 'talk', 'annoyed') } },
   // The wedding of Kiran, Shivnath's daughter: exactly one of these. See wedding.js
   wed_good: { hours: [17.6, 21.6], at: [-5, 0.9], who: PARTY },
-  wed_dry: { hours: [17.6, 21.6], at: [-4.5, 0.9], who: { shivnath: p('wed_row', 'argue', 'annoyed'), gupta: p('wed_row', 'argue', 'doubtful'), savitri: p('wed_side', 'stand', 'annoyed'), girdhari: p('wed_side', 'stand', 'warm'), raju: p('wed_side', 'stand', 'worried') } },
-  wed_split: { hours: [17.6, 21.6], at: [-5, 0.9], who: { shivnath: p('wed_left', 'dine', 'annoyed'), gupta: p('wed_left', 'dine', 'annoyed'), girdhari: p('wed_right', 'dine', 'doubtful'), raju: p('wed_right', 'dine', 'worried'), savitri: p('wed_between', 'stand', 'annoyed') } },
-  wed_mud: { hours: [17.6, 19.8], at: [1.4, 8.2], who: { raju: p('push', 'push_car', 'worried'), gupta: p('push', 'push_car', 'annoyed'), shivnath: p('push_call', 'argue', 'annoyed'), girdhari: p('push_call', 'stand', 'doubtful'), savitri: p('wed_side', 'stand', 'worried') } },
+  wed_dry: { hours: [17.6, 21.6], at: [-4.5, 0.9], who: { shivnath: p('wed_row', 'argue', 'annoyed'), gupta: p('wed_row', 'argue', 'doubtful'), savitri: p('wed_side', 'stand', 'annoyed'), girdhari: p('wed_side', 'stand', 'warm'), raju: p('wed_side', 'stand', 'worried'), kiran: p('wed_kiran_dry', 'stand', 'annoyed') } },
+  wed_split: { hours: [17.6, 21.6], at: [-5, 0.9], who: { shivnath: p('wed_left', 'dine', 'annoyed'), gupta: p('wed_left', 'dine', 'annoyed'), girdhari: p('wed_right', 'dine', 'doubtful'), raju: p('wed_right', 'dine', 'worried'), savitri: p('wed_between', 'stand', 'annoyed'), kiran: p('wed_kiran_split', 'stand', 'doubtful') } },
+  wed_mud: { hours: [17.6, 19.8], at: [1.4, 8.2], who: { raju: p('push', 'push_car', 'worried'), gupta: p('push', 'push_car', 'annoyed'), shivnath: p('push_call', 'argue', 'annoyed'), girdhari: p('push_call', 'stand', 'doubtful'), savitri: p('wed_side', 'stand', 'worried'), kiran: p('wed_kiran_gate', 'stand', 'worried') } },
   wed_late: { hours: [19.8, 21.6], at: [-5, 0.9], who: PARTY }, // the car is out, and the dancing begins after all
   // The MLA's visit: exactly one of these. See mla.js
   mla_hide: { hours: [8.8, 12], at: [0, 2.5], who: { shivnath: p('mla_front', 'clap', 'warm'), gupta: p('mla_front', 'clap', 'warm'), savitri: p('mla_side', 'stand', 'annoyed'), raju: p('mla_side', 'stand', 'doubtful'), girdhari: p('mla_side', 'stand', 'doubtful') } },
@@ -64,8 +65,8 @@ export function createEvents({ scene, props, floor, folk, sky, you, wedding, vis
       if (free && folk.day >= FORGIVEN) folk.upset = false;
       const bamboo = free && (events.fixed !== null ? ['poles', 'pen'].includes(now) : polesAt(folk.day, folk.hour, layout)); poles.visible = bamboo; block(poleBlocks, bamboo);
       snack.visible = now === 'pakora'; lantern.visible = now === 'ghost'; block([crateBlock], snack.visible || lantern.visible); sky.cut(lantern.visible ? lantern.position : null);
-      if (!now) return; if (since > 1.5) once(`call_${now}`); const E = EVENTS[now]; if (!E.at || since < 9 || (now.startsWith('mla_') && !visit?.here)) return; // Pintu finishes first, and the car has to be there
-      if (Math.hypot(you.pos.x - E.at[0], you.pos.z - E.at[1]) < 7.5 && Object.keys(E.who).every(id => { const b = folk.all.get(id); return b?.arrived && b.out; })) once(now === 'bill' ? `bill_${layout === 'meeting' ? 'meeting' : 'returned'}` : now);
+      if (!now) return; if (since > 1.5) once(`call_${now}`); const E = EVENTS[now]; if (!E.at || since < 9 || (now.startsWith('mla_') && !visit?.ready(now))) return; // Pintu finishes first, and the car has to be there
+      if (Math.hypot(you.pos.x - E.at[0], you.pos.z - E.at[1]) < 7.5 && Object.keys(E.who).every(id => { const b = folk.all.get(id); return b ? b.arrived && b.out : GUESTS.includes(id); })) once(now === 'bill' ? `bill_${layout === 'meeting' ? 'meeting' : 'returned'}` : now);
     },
   };
   const once = name => { if (!told.has(name)) { told.add(name); events.tell(name); } };

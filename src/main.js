@@ -3,7 +3,7 @@ import { createStage } from './stage.js';
 import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
 import { loadAnimal } from './animal.js';
-import { createFolk, DAY } from './folk.js';
+import { createFolk, DAY, GUESTS } from './folk.js';
 import { createProps, createSpray, shedBlocks } from './props.js';
 import { createCrash } from './crash.js';
 import { createSky, rainAt } from './sky.js';
@@ -92,7 +92,7 @@ async function built_({ root }) { // pictures sent and shaders built before anyo
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(composer.inputBuffer); const ready = renderer.compileAsync(root, camera, scene); renderer.setRenderTarget(rt); await ready;
 }
 async function villagers() {
-  for (const id of Object.keys(DAY)) {
+  for (const id of [...Object.keys(DAY), ...GUESTS]) {
     const person = await (id === 'mallika' ? loadAnimal(id) : loadCharacter(id)).catch(e => console.warn('villager', id, e)); if (!person) continue; // the story goes on without them
     if (person.rig) renderer.initTexture(person.rig.uniforms.uCard.value); await built_(person); person.root.visible = false; scene.add(person.root); folk.add(id, person); shadows(); await new Promise(r => setTimeout(r, 60));
   }
