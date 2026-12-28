@@ -85,7 +85,7 @@ flowchart TD
   class N,A,R,T,X,W,F,Z hidden
 ```
 
-Blue is what the player can see. Grey happens whether or not anyone is watching. The whole chain is planned; today the chairs change the scene, the scores and the gossip.
+Blue is what the player can see. Grey happens whether or not anyone is watching. Today the chain runs from the chairs to the rough bath and the crash, always the same way. The anger, the weather and the chance in between are planned.
 
 ## Who decides what
 

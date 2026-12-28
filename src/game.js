@@ -22,7 +22,7 @@ const VIEW = { // the closing card: [name, low, in between, high]
 };
 const band = score => score <= 45 ? 1 : score < 55 ? 2 : 3; // everyone starts at 50
 
-export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLayout = () => {} }) {
+export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLayout = () => {}, onMorning = () => {} }) {
   const ep = await (await fetch('episodes/ep1.json')).json(); prepare(lines(ep)); // every written line is ready before anyone speaks
   const fresh = () => ({ at: 'ROAM', scores: { trust: 50, money: 50, peace: 50 }, file: [], choices: {}, layout: ep.startLayout, bulletin: null });
   let S = fresh(); try { const old = JSON.parse(localStorage.getItem(KEY)); if (old?.at === 'CHANGE' || old?.at === 'FREE') S = old; } catch { /* no save, or saving is blocked */ }
@@ -134,7 +134,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
       goal('पिंटू के साथ चाय की दुकान चलिए'); marker.set(...TEA); await until(() => near(TEA[0], TEA[1], marker.radius)); marker.hide();
       if (NEWS) { go('BULLETIN'); goal(''); await say('anchor', `${c.bulletin.headline}। ${c.bulletin.ticker}।`); }
       go('GOSSIP'); goal(''); sit(); for (const [i, l] of c.gossip.entries()) await say('pintu', l, i ? 'worried' : 'warm'); pal.mood = null; // first the good news, then the bad
-      go('SUMMARY'); await summary(c, id); go('CARD'); await closing(); stand(...TEA, HIS); go('FREE'); save();
+      go('SUMMARY'); await summary(c, id); go('CARD'); await closing(); stand(...TEA, HIS); go('FREE'); save(); onMorning(); // the village goes on: you are at the tea stall the next morning
     }
     goal('कड़ी 2 जल्द आ रही है');
   }

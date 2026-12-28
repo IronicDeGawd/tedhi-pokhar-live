@@ -92,10 +92,14 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/actor.js` | Standing, walking, sitting, gestures, holding the mic |
 | `src/cast.js` | Characters and their face measurements. `?me=savitri` lets you walk around as any of them |
 | `src/animal.js` | Mallika the buffalo: walking, charging, grazing |
+| `src/acts.js` | Bigger movements: scrubbing, cycling, falling, sitting dazed, arguing |
+| `src/props.js` | The shed, the bucket, Raju's milk cycle, the broken glasses, water and dust |
+| `src/crash.js` | The morning Mallika bolts and Raju ends up in the tea stall |
 | `world/village.py` | Builds the whole village as geometry in Blender |
 | `world/bake.py` | Bakes sky light and bounced sunlight into the village |
 | `world/nav.py` | Works out where people can walk |
 | `world/props.py` | Exports the chair and charpai the story moves around: `blender -b --python world/props.py -- public/models/props.glb` |
+| `world/shed.py` | Builds the shed and the cycle: `blender -b --python world/shed.py -- public/models/shed.glb`, then `npx gltf-transform meshopt` on the result |
 | `world/signs.mjs`, `world/textures.py` | Painted Hindi signs and surface textures |
 | `tools/prep_char.py` | Makes a generated character game-ready |
 | `tools/prep_animal.py` | Gives a generated four-legged animal its size and skeleton |

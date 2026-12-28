@@ -4,6 +4,8 @@ import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
 import { loadAnimal } from './animal.js';
 import { createFolk, DAY } from './folk.js';
+import { createProps, createSpray, shedBlocks } from './props.js';
+import { createCrash } from './crash.js';
 import { createGame } from './game.js';
 import { createChairs } from './chairs.js';
 import { createMarker } from './marker.js';
@@ -27,7 +29,8 @@ function floor(x, z) { // height in metres, or null where something is in the wa
   const g = (a, b) => nav.h[b * nav.n + a], c = g(Math.round(u), Math.round(v)); if (c <= -900) return null; const k = [g(i, j), g(i + 1, j), g(i, j + 1), g(i + 1, j + 1)].map(h => (h <= -900 ? c : h));
   return ((k[0] * (1 - fu) + k[1] * fu) * (1 - fv) + (k[2] * (1 - fu) + k[3] * fu) * fv) / 100;
 }
-const chairs = await createChairs(scene, floor), layout = name => { chairs.set(name); stage.still(); }; layout('blocked');
+const INSULT = ['returned', 'meeting']; // Shivnath had the chairs put in your room: moving them without asking him is the insult
+const [chairs, props] = await Promise.all([createChairs(scene, floor), createProps(scene, world.group, floor)]), spray = createSpray(scene), layout = name => { chairs.set(name); folk.upset = INSULT.includes(name); stage.still(); };
 const pos = new T.Vector3(num('x', 0.75), 0, num('z', 9.2)); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
 const keys = new Set(), stick = new T.Vector2();
 addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });
@@ -52,7 +55,16 @@ function walk(dt) {
 const inTheWay = { every: f => chairs.blocks.every(f) && folk.blocks.every(f) }; // chairs and villagers stop both of you
 const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: { x: -0.55, z: 4.7, yaw: 0.35 } });
 // ---- the villagers: they come out of their own doors once their models have arrived, after the game has started ----
-const folk = createFolk({ nav, floor, blocks: chairs.blocks, you: [{ pos }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
+const folk = createFolk({ nav, floor, blocks: chairs.blocks, solid: shedBlocks, you: [{ pos }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
+folk.cycle = props.cycle; folk.spray = spray; layout('blocked');
+const crash = createCrash({ folk, floor, you: [{ pos }, pal], cycle: props.cycle, spill: props.spill, spray });
+// The next morning, a little before eight. The village brain will decide what a day brings; until then an insulted Shivnath always means the crash.
+async function morning() {
+  const veil = document.getElementById('veil'), wait = ms => new Promise(ok => setTimeout(ok, ms)); veil.hidden = false; void veil.offsetWidth; veil.classList.add('on'); await wait(700);
+  pal.place(-2.45, 2.95, 1.8, -1); pos.set(-1.5, floor(-1.5, 3.3) ?? 0.05, 3.3); camYaw = -0.72; yaw = camYaw + Math.PI; camPitch = 0.13; vel = 0; // west of the lane, clear of the vegetable cart: the shed is on the left, the tea stall straight ahead
+  crash.clean(); folk.day++; folk.jump(7.55); if (folk.upset) crash.plan(); stage.still(); await wait(1100); veil.classList.remove('on'); setTimeout(() => { veil.hidden = true; }, 800);
+}
+let today = 1; const village = (t, dt) => { crash.update(dt); folk.update(t, dt, camera); spray.update(dt); if (folk.day !== today) { today = folk.day; if (crash.over) crash.clean(); } };
 async function villagers() {
   for (const id of Object.keys(DAY)) {
     const person = await (id === 'mallika' ? loadAnimal(id) : loadCharacter(id)).catch(e => console.warn('villager', id, e)); if (!person) continue; // the story goes on without them
@@ -61,6 +73,7 @@ async function villagers() {
     const rt = renderer.getRenderTarget(); renderer.setRenderTarget(composer.inputBuffer); const ready = renderer.compileAsync(person.root, camera, scene); renderer.setRenderTarget(rt); await ready; // built before anyone sees them
     person.root.visible = false; scene.add(person.root); folk.add(id, person); stage.people(me.root, pintu.root, ...[...folk.all.values()].map(b => b.person.root)); await new Promise(r => setTimeout(r, 60));
   }
+  if (game?.state === 'FREE' && folk.upset && folk.day === 1) crash.plan(); // someone coming back to a saved game finds the village on the morning after
 }
 function company(dt) { // Pintu, and Nikhil's glance at him while they stand and talk
   const joined = !!game?.joined && !game.shot, { close, toHim } = pal.update(dt, { yaw, vel, joined, game: !!game });
@@ -117,8 +130,8 @@ function guide(shot) {
   const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.84, 1e-3); if (behind || k < 1) { x *= k; y *= k; }
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
-const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout }), map = game && createMap();
-window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); folk.update(t, dt, camera); composer.render(); };
+const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout, onMorning: morning }), map = game && createMap();
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); village(t, dt); composer.render(); };
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
@@ -128,14 +141,15 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; company(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render();
 };
-const handle = { game, folk, villagers, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+const handle = { game, folk, villagers, village, crash, props, spray, morning, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 // ---- behind the loading screen: wait for every picture, build the shaders, draw the first frames, and choose how sharp to draw ----------------
-await loading.textures(); await loading.step(0.86, 'धूप और परछाईं उतर रही है'); stage.still();
+await loading.textures(); await loading.step(0.86, 'धूप और परछाईं उतर रही है'); stage.still(); props.spill.show(1); props.cycle.root.visible = true; // drawn once now, so the crash itself does not stutter
 renderer.setRenderTarget(composer.inputBuffer); const built = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await built; // built for the buffer the game really draws into
 await loading.step(0.94, 'बस, पहुँच ही गए');
+const tidy = () => { props.spill.show(0); props.cycle.root.visible = false; };
 window.__game = handle; // the test scripts wait for this
-if (still) { stage.setLevel(stage.top); stage.shade.every = 1; __render({ view: p.get('v') || 'crossing' }); document.title = 'done'; loading.done(); } else {
-  const hidden = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; hidden.push(o); } }); __step(0, 0); for (const o of hidden) o.frustumCulled = true; // draw everything once, so nothing is sent to the graphics card mid-walk
+if (still) { tidy(); stage.setLevel(stage.top); stage.shade.every = 1; __render({ view: p.get('v') || 'crossing' }); document.title = 'done'; loading.done(); } else {
+  const hidden = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; hidden.push(o); } }); __step(0, 0); for (const o of hidden) o.frustumCulled = true; tidy(); // draw everything once, so nothing is sent to the graphics card mid-walk
   await loading.step(0.98); if (!p.has('fixed')) speed.pick(() => __step(0, 0)); // ?fixed keeps the starting level, for tests
   const panel = p.has('dev') ? (await import('./panel.js')).createPanel({ stage, speed, world }) : null;
   loading.ready(); const over = await createTitle(game.saved); keys.clear(); game.begin(over); // nothing moves or draws until they press play

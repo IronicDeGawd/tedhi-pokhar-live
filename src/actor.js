@@ -18,6 +18,9 @@ export class Actor {
     this.look = new T.Vector2(); this.aimLook = new T.Vector2(); this.gait = 0; this.phase = 0; this.speed = 0; this.gesture = 0; this.gestureGoal = 0; this.hold = 0; this.holdGoal = 0; this.held = null; this.offer = 0; this.offerGoal = 0;
     this.pose(); this.rest = new Map(Object.values(this.b).filter(Boolean).map(o => [o, o.quaternion.clone()])); this.hipY = this.b.hips.position.clone();
     this.legLen = 0.80; this.hipUp = this.hipAxis(); this.hipH = root.worldToLocal(this.b.hips.getWorldPosition(new T.Vector3())).y;
+    this.act = null; this.on = 0; this.with = undefined; // one of ACTS in acts.js, how far it is faded in, and what it needs to know
+    { const p = this.b.hips.parent, m = p.matrixWorld.clone().invert(), o = new T.Vector3().applyMatrix4(m); this.hipFwd = new T.Vector3(0, 0, 1).applyMatrix4(m).sub(o); this.root.getWorldQuaternion(this.rq); this.rqi.copy(this.rq).invert(); }
+    this.level = new Map([this.b.lFt, this.b.rFt].map(f => [f, this.rqi.clone().multiply(f.getWorldQuaternion(new T.Quaternion()))])); this.ankle = root.worldToLocal(this.b.lFt.getWorldPosition(new T.Vector3())).y; this.top = root.worldToLocal(this.b.head.getWorldPosition(new T.Vector3())).y + 0.22;
     this.seat = null; this.lean = 0; // `seat`: height of the bench above the ground while sitting; `lean`: how far the chest turns to a neighbour
   }
   hipAxis() { // which way is "up" for the hip bone's parent, in its own units
@@ -38,6 +41,7 @@ export class Actor {
     const a0 = flat(cur()), b0 = flat(want), ang = Math.atan2(new T.Vector3().crossVectors(a0, b0).dot(ax), a0.dot(b0)) * k, roll = (bone, amt) => { const w = new T.Quaternion().setFromAxisAngle(ax, amt), p = bone.parent.getWorldQuaternion(new T.Quaternion()); bone.quaternion.premultiply(p.clone().invert().multiply(w).multiply(p)); bone.updateWorldMatrix(false, true); }; roll(F, ang * 0.6); roll(H, ang * 0.4);
     const c1 = cur(), q = new T.Quaternion().setFromUnitVectors(c1, want), full = 2 * Math.acos(Math.min(1, Math.abs(q.w))), lim = Math.min(1, 0.65 / Math.max(full, 1e-3)) * k; q.slerp(new T.Quaternion(), 1 - lim); const p = H.parent.getWorldQuaternion(new T.Quaternion()); H.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p)); H.updateWorldMatrix(false, true);
   }
+  flat(foot, k) { const p = foot.parent.getWorldQuaternion(new T.Quaternion()).invert(); foot.quaternion.slerp(p.multiply(this.rq).multiply(this.level.get(foot)), k); foot.updateWorldMatrix(false, true); } // sole level with the ground, whatever the leg does
   pose() { // from the modelling pose to standing at ease
     const B = this.b; this.root.updateWorldMatrix(true, true); this.root.getWorldQuaternion(this.rq); this.rqi.copy(this.rq).invert();
     this.aim(B.lA, B.lF, 0.20, -1, -0.04); this.aim(B.rA, B.rF, -0.17, -1, 0.02); this.aim(B.lF, B.lH, 0.10, -1, 0.20); this.aim(B.rF, B.rH, -0.05, -1, 0.26);
@@ -66,6 +70,7 @@ export class Actor {
     if (this.held && this.hold > 0.002) { const k = this.hold * this.hold * (3 - 2 * this.hold); this.offer += (this.offerGoal - this.offer) * Math.min(1, dt * 4); const o = this.offer; // offer: hold the mic out to somebody else
       this.reach(B.rA, B.rF, B.rH, new T.Vector3(-0.105 + 0.07 * o + 0.004 * sway, 1.275 + 0.055 * o + 0.006 * br, 0.215 + 0.25 * o), new T.Vector3(-0.55, -1, -0.25), k); this.orient(B.rF, B.rH, this.held.axis, new T.Vector3(0.42 - 0.34 * o, 1, -0.16 + 0.85 * o), k); }
     if (this.gesture > 0.01 && this.held) { const k = this.gesture; this.turn(B.lA, (-0.35 + 0.07 * Math.sin(t * 2.3)) * k, 0, 0.10 * k); this.turn(B.lF, (-1.0 + 0.20 * Math.sin(t * 3.1)) * k, -0.30 * k, 0); this.turn(B.lH, 0, 0, 0.14 * Math.sin(t * 2.7) * k); } else if (this.gesture > 0.01) { const k = this.gesture; this.turn(B.rA, -0.42 * k + 0.05 * Math.sin(t * 2.3) * k, 0, -0.06 * k); this.turn(B.rF, (-1.05 + 0.16 * Math.sin(t * 3.1)) * k, 0.25 * k, 0); this.turn(B.rH, 0, 0, 0.10 * Math.sin(t * 2.7) * k); }
+    if (this.act && this.on > 0.002) this.act(this, t, this.on * this.on * (3 - 2 * this.on), this.with);
     this.turn(B.neck, this.look.y * 0.12, this.look.x * 0.22 + 0.06 * sn * g, 0); this.turn(B.head, this.look.y * 0.20 + 0.010 * sway, this.look.x * 0.34 + 0.02 * drift * i + 0.05 * sn * g, -this.look.x * 0.05 + 0.008 * sway);
   }
 }
