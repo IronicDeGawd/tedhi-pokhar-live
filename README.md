@@ -27,7 +27,7 @@ Solid boxes are built, dashed boxes are planned. How an answer is understood and
     npm install
     npm run dev        # then open the address it prints
 
-The voices of all written lines are already in `public/voice/`, so playing needs no key. Voicing new or changed lines does: create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Then, with `npm run dev` running, run `node tools/voices.mjs`. It voices only the lines that have no file yet.
+The voices of all written lines are already in `public/voice/`, so playing needs no key. Voicing new or changed lines does: create a file named `.env` in this folder with one line, `SARVAM_API_KEY=your key` (keys are made in Sarvam's dashboard). It is ignored by git and stays on the server; the browser never sees it. Then run `node tools/voices.mjs`. It voices only the lines that have no file yet.
 
 Roam the village and step into the yellow marker to start the next part of the story. Pintu asks his question aloud, voiced by Sarvam's Bulbul text to speech, with his lips following the sound. Once you have met, he walks with you, and you sit down together at the tea stall. The round map in the corner turns with you: yellow is the next marker, green is Pintu.
 
@@ -79,6 +79,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/marker.js` | The yellow ring and beam at the next part of the story |
 | `src/hear.js` | The microphone, and sending the recording to the server |
 | `src/speak.js` | Plays a voiced line and reports loudness for the lips |
+| `src/chatter.js`, `public/village/talk.json` | What the villagers say as you pass, to each other, and during an event |
 | `src/voices.js` | Who has which voice, and which sound file belongs to a line |
 | `src/map.js` | The round map in the corner. `tools/mappic.mjs` retakes its picture after the village changes |
 | `public/episodes/ep1.json` | Episode 1 |

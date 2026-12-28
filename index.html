@@ -29,7 +29,8 @@ canvas{display:block;touch-action:none}
 @media (prefers-reduced-motion:reduce){#load,#loadfill{transition:none}}
 #hint{position:fixed;left:16px;bottom:14px;color:#fff8e6;text-shadow:0 1px 3px #000a}
 #sub{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);max-width:min(86vw,720px);padding:8px 16px;border-radius:8px;background:#1b140cd9;color:#fff8e6;font-size:22px;text-align:center}
-#sub small{display:block;font-size:13px;opacity:.75}
+#sub small,#hear small{display:block;font-size:13px;opacity:.75}
+#hear{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);width:max-content;max-width:min(80vw,620px);box-sizing:border-box;padding:6px 14px;border-radius:8px;background:#1b140ca6;color:#fff8e6;font-size:19px;text-align:center;pointer-events:none}
 [hidden]{display:none!important}
 #sub{cursor:pointer;bottom:150px;width:max-content;box-sizing:border-box}
 @media (max-width:600px){#sub{max-width:92vw}}
@@ -87,6 +88,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="map" hidden aria-hidden="true"><img src="map.webp" alt=""></div>
 <div id="arrow" hidden>➤</div>
 <div id="sub" lang="hi" title="Skip" hidden></div>
+<div id="hear" lang="hi" hidden></div>
 <div id="turn" lang="hi">
   <div id="note" hidden></div>
   <button id="talk" type="button" hidden><span class="idle">🎤 बोलने के लिए दबाए रखिए<span class="k"> (Space)</span></span><span class="live">सुन रहे हैं… छोड़ते ही जवाब जाएगा</span><small>आपकी आवाज़ समझने के लिए Sarvam को भेजी जाती है</small><i id="level"></i></button>
