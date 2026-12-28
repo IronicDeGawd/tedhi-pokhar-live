@@ -8,6 +8,11 @@ export function createSounds() {
     const bed = (type, hz, q) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(c.destination); s.start(0, Math.random() * 2); return g.gain; };
     rain = bed('highpass', 1900, 0.2); roof = bed('bandpass', 620, 0.6); tap = bed('bandpass', 1150, 0.9); bugs = c.createGain(); bugs.gain.value = 0; bugs.connect(c.destination);
   }
+  function cry(loud, type, line, wait, long, hz, q, shake = 0) { // an animal's voice: a tone that slides along `line` ([seconds, Hz]) through one resonance. shake: trembles this many times a second
+    if (!ctx || ctx.state !== 'running' || loud < 0.002) return; const t = ctx.currentTime + wait, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = type; line.forEach(([at, v], i) => (i ? o.frequency.linearRampToValueAtTime(v, t + at) : o.frequency.setValueAtTime(v, t + at)));
+    f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.015); g.gain.setValueAtTime(loud, t + long * 0.6); g.gain.linearRampToValueAtTime(0, t + long); o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + long + 0.02);
+    if (shake) { const w = ctx.createOscillator(), d = ctx.createGain(); w.frequency.value = shake; d.gain.value = loud * 0.45; w.connect(d).connect(g.gain); w.start(t); w.stop(t + long * 0.8); }
+  }
   return {
     update({ rain: k, night, covered }) { // covered: 1 under a roof, where the drops are duller and louder
       const c = audio(); if (!c || c.state !== 'running') return; if (c !== ctx) build(c); const t = c.currentTime;
@@ -17,6 +22,9 @@ export function createSounds() {
     bell(k) { // the temple bell: a few tones that are not quite in tune with each other, dying away at different speeds
       if (!ctx || ctx.state !== 'running' || k < 0.02) return; const t = ctx.currentTime; for (const [hz, loud, long] of [[620, 0.10, 3.2], [1246, 0.07, 2.2], [1710, 0.05, 1.5], [2590, 0.03, 0.8]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(loud * k, t); g.gain.exponentialRampToValueAtTime(0.0001, t + long); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + long); }
     },
+    bark(k, high = 1) { for (const at of [0, 0.17]) cry(k * 0.16, 'sawtooth', [[0, 330 * high], [0.03, 560 * high], [0.11, 210 * high]], at, 0.12, 900 * high, 1.2); },
+    bleat(k, small) { cry(k * 0.07, 'sawtooth', [[0, small ? 520 : 400], [0.6, small ? 470 : 340]], 0, 0.62, small ? 1500 : 1150, 2, 11); },
+    cluck(k, fright) { const n = fright ? 4 : 2; for (let i = 0; i < n; i++) cry(k * 0.06, 'square', [[0, 620 + (i === n - 1 ? 330 : 0)], [0.07, 430 + (i === n - 1 ? 400 : 0)]], i * (fright ? 0.11 : 0.19), i === n - 1 ? 0.13 : 0.07, 1400, 3); },
     pour(k) { if (ctx && ctx.state === 'running') tap.setTargetAtTime(0.13 * k, ctx.currentTime, 0.05); }, // water falling into the bucket
     creak(k, hollow) { // one stroke of the pump handle; hollow: nothing is coming up
       if (!ctx || ctx.state !== 'running' || k < 0.02) return; const t = ctx.currentTime, tone = (type, from, to, at, long, loud) => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(from, at); o.frequency.exponentialRampToValueAtTime(to, at + long); f.type = 'bandpass'; f.frequency.value = from * 2.2; f.Q.value = 3; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud * k, at + long * 0.25); g.gain.linearRampToValueAtTime(0, at + long); o.connect(f).connect(g).connect(ctx.destination); o.start(at); o.stop(at + long + 0.02); };

@@ -63,6 +63,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
     node tools/folktest.mjs      # the villagers through two days on the real map, no browser needed
+    node tools/straytest.mjs     # the dog, goats and hens on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
     npm run test:server          # the speech server, without calling Sarvam (after npm run build)
     node server/test/match.js    # 100 typed replies against the real Prism, uses a little credit
@@ -97,7 +98,8 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/face.js` | Talking, blinking, looking and moods for a one-piece character |
 | `src/actor.js` | Standing, walking, sitting, gestures, holding the mic |
 | `src/cast.js` | Characters and their face measurements. `?me=savitri` lets you walk around as any of them |
-| `src/animal.js` | Mallika the buffalo: walking, charging, grazing |
+| `src/animal.js` | How animals move: Mallika the buffalo, the dog, the goats and the hens |
+| `src/strays.js` | What the small animals do: Moti the dog sleeps at the tea stall, chases the cycle and follows whoever stops beside him; goats and hens wander, scatter and run from the rain |
 | `src/acts.js` | Bigger movements: scrubbing, cycling, falling, sitting dazed, arguing |
 | `src/props.js` | The shed, the bucket, Raju's milk cycle, the broken glasses, water and dust |
 | `src/crash.js` | The morning Mallika bolts and Raju ends up in the tea stall |
@@ -109,7 +111,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `world/shed.py` | Builds the shed and the cycle: `blender -b --python world/shed.py -- public/models/shed.glb`, then `npx gltf-transform meshopt` on the result |
 | `world/signs.mjs`, `world/textures.py` | Painted Hindi signs and surface textures |
 | `tools/prep_char.py` | Makes a generated character game-ready |
-| `tools/prep_animal.py` | Gives a generated four-legged animal its size and skeleton |
+| `tools/prep_animal.py` | Gives a generated animal, four-legged or a bird, its size and skeleton |
 
 ## Rebuild the village
 
