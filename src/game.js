@@ -4,7 +4,7 @@ import * as T from 'three';
 import '@fontsource/khand/500.css'; import '@fontsource/khand/700.css';
 import { speak, prepare } from './speak.js';
 import { VOICE, lines } from './voices.js';
-import { createMic, answer } from './hear.js';
+import { createTurns, answer } from './hear.js';
 
 const $ = id => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const wait = ms => new Promise(ok => setTimeout(ok, ms)), KEY = 'tedhi-pokhar-save';
@@ -29,7 +29,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* play on without saving */ } };
   const go = at => { S.at = at; }, near = (x, z, d) => Math.hypot(pos.x - x, pos.z - z) < d, waiting = [];
   const until = test => new Promise(ok => waiting.push({ test, ok }));
-  const sub = $('sub'), goalEl = $('goal'), noteEl = $('note'), talk = $('talk'), meter = $('level'), choices = $('choices'), sum = $('summary');
+  const sub = $('sub'), goalEl = $('goal'), noteEl = $('note'), choices = $('choices'), sum = $('summary');
   const goal = t => { $('goaltext').textContent = t; goalEl.hidden = !t; }, note = t => { noteEl.textContent = t; noteEl.hidden = !t; };
   pal.ask = null; pal.offer = false; pal.mood = null;
 
@@ -48,42 +48,20 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   }
 
   // ---- the player's turn: speaking is the only way to answer. The three options are plain text, there to be said aloud -------
-  const mic = createMic(), ids = Object.keys(ep.choices); let turn = null, recording = false;
+  const ids = Object.keys(ep.choices), devKey = ev => (import.meta.env.DEV && DEV_KEYS && S.at === 'ASK' && /^Digit[1-9]$/.test(ev.code) && ids[ev.code[5] - 1] ? { choice: ids[ev.code[5] - 1] } : null), turns = createTurns({ note, keys: devKey });
   $('list').append(...ids.map(id => el('li', ep.choices[id].label)));
-  talk.addEventListener('pointerdown', ev => { ev.preventDefault(); talk.setPointerCapture(ev.pointerId); turn?.hold(); });
-  for (const type of ['pointerup', 'pointercancel']) talk.addEventListener(type, () => turn?.release());
-  talk.addEventListener('contextmenu', ev => ev.preventDefault()); // a long press on a phone is a hold, not a menu
-  addEventListener('keydown', ev => { if (!turn) return; if (ev.code === 'Space') { ev.preventDefault(); if (!ev.repeat) turn.hold(); } else if (import.meta.env.DEV && DEV_KEYS && /^Digit[1-9]$/.test(ev.code) && ids[ev.code[5] - 1]) turn.end({ choice: ids[ev.code[5] - 1] }); });
-  addEventListener('keyup', ev => { if (ev.code === 'Space') turn?.release(); }); addEventListener('blur', () => turn?.release());
-
-  function ask() { // resolves with the recording
-    pal.offer = true; pal.mood = 'doubtful'; talk.hidden = false; go('ASK');
-    return new Promise(ok => {
-      let held = false, busy = false, from = 0, timer = 0;
-      const end = r => { clearTimeout(timer); turn = null; recording = false; talk.hidden = true; talk.classList.remove('on'); pal.offer = false; ok(r); };
-      const release = async () => {
-        held = false; if (!recording) return; recording = false; busy = true; clearTimeout(timer); talk.classList.remove('on');
-        const long = performance.now() - from >= 400, blob = await mic.stop(); busy = false; if (!turn) return;
-        if (long && blob.size) end({ blob }); else { go('ASK'); note('बटन दबाकर रखिए और बोलिए'); }
-      };
-      const hold = async () => {
-        if (held || busy) return; held = true;
-        try { await mic.open(); } catch { held = false; note('माइक नहीं मिला। ब्राउज़र में माइक की अनुमति दीजिए, फिर दबाकर बोलिए।'); return; }
-        if (recording || !turn) return; if (!held) return note('माइक तैयार है। दबाकर रखिए और बोलिए'); // they let go to press "Allow"
-        mic.start(); recording = true; from = performance.now(); note(''); talk.classList.add('on'); go('LISTEN'); timer = setTimeout(release, 12000);
-      };
-      turn = { hold, release, end };
-    });
-  }
-  // Whatever the server says, only an id from this episode's file is accepted.
+  async function ask() { pal.offer = true; pal.mood = 'doubtful'; const r = await turns.ask(go); pal.offer = false; return r; } // the recording
+  // Whatever the server says, only an id from this episode's file is accepted. When it is half sure, Pintu asks "is this what you mean?" and the next recording answers that.
   async function hear() {
     choices.hidden = false;
-    for (let tries = 0; ;) {
+    for (let tries = 0, sure = null; ;) {
       const r = await ask(); if (r.choice) return r.choice;
-      go('MATCH'); note('पिंटू सोच रहा है…'); let a; try { a = await answer(ep.id, r.blob); } catch { note('आवाज़ नहीं पहुँची। फिर से बोलिए।'); continue; }
+      go('MATCH'); note('पिंटू सोच रहा है…'); let a; try { a = await answer(ep.id, r.blob, sure); } catch { note('आवाज़ नहीं पहुँची। फिर से बोलिए।'); continue; }
       if (!a.text) { note('कुछ सुनाई नहीं दिया। फिर से बोलिए।'); continue; }
       note(`आपने कहा: ${a.text}`); if (Object.hasOwn(ep.choices, a.choice)) return a.choice;
-      go('CLARIFY'); await say('pintu', ep.clarify[tries++ % ep.clarify.length], 'doubtful');
+      go('CLARIFY'); const half = !sure && Object.hasOwn(ep.choices, a.maybe) && ep.choices[a.maybe].sure; sure = half ? a.maybe : null;
+      if (half) { await say('pintu', half, 'doubtful'); continue; }
+      await say('pintu', ep.clarify[tries++ % ep.clarify.length], 'doubtful');
     }
   }
 
@@ -123,7 +101,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
       goal(ep.objective); marker.set(...ep.marker); await until(() => near(ep.marker[0], ep.marker[1], marker.radius)); marker.hide();
       go('PROBLEM'); goal(''); stand(...ep.marker); for (const l of ep.problem) await say('pintu', l, 'warm');
       go('ASK'); await say('pintu', ep.ask, 'doubtful');
-      const id = await hear(), c = ep.choices[id]; mic.close(); choices.hidden = true;
+      const id = await hear(), c = ep.choices[id]; turns.close(); choices.hidden = true;
       go('REACT'); await say('pintu', c.react, 'surprised'); note(''); if (ep.after) await say('pintu', ep.after, 'warm'); pal.mood = null;
       for (const k of Object.keys(S.scores)) S.scores[k] = Math.min(100, Math.max(0, S.scores[k] + (c.scores[k] || 0)));
       S.file.push({ record: c.record, mark: c.file }); S.choices[ep.id] = id; S.layout = c.layout; S.bulletin = c.bulletin; go('CHANGE'); save();
@@ -146,6 +124,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
     get state() { return S.at; }, get save() { return S; },
     get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' ? 'tv' : ['GOSSIP', 'SUMMARY', 'CARD'].includes(S.at) ? 'tea' : null; }, // the fixed camera for this moment, if any
     get joined() { return S.at !== 'ROAM'; }, // once you have met, Pintu walks with you
-    update() { if (recording) meter.style.transform = `scaleX(${mic.level().toFixed(2)})`; for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].test()) waiting.splice(i, 1)[0].ok(); },
+    turns, note, episode: ep.id, // the same button and microphone serve free talk, see converse.js
+    update() { turns.update(); for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].test()) waiting.splice(i, 1)[0].ok(); },
   };
 }
