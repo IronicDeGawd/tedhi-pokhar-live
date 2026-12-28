@@ -9,6 +9,8 @@ const bend = (A, k) => { A.turn(A.b.hips, 0.35 * k, 0, 0); A.turn(A.b.s1, 0.35 *
 const plant = (A, k, wide = 0.13) => { for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(wide * s, A.ankle, -0.02 + 0.10 * s), V(0.12 * s, 0, 1), k); A.flat(F, k); } }; // both feet stay on the ground while the hips move
 const fold = (A, k, shiver) => { A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.03 + shiver, 1.12, 0.21), V(1, -0.9, -0.3), k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.03 + shiver, 1.17, 0.25), V(-1, -0.9, -0.3), k); };
 
+const BEAT = Math.PI / 0.7; // the drum strikes every 0.7 seconds: see band() in sounds.js
+
 export const ACTS = {
   // Scrubbing Mallika's flank. `force`: 0 gentle, 1 furious
   scrub(A, t, k, force = 0) {
@@ -42,10 +44,26 @@ export const ACTS = {
   whisper(A, t, k, seed = 0) {
     const mine = T.MathUtils.smoothstep(Math.sin(t * 0.9 + seed * 2.3), -0.2, 0.3) * k; A.turn(A.b.s1, 0.20 * mine, 0, 0); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.13, A.top - 0.17, 0.17), V(-1, -0.6, 0.1), mine); A.turn(A.b.head, 0.06 * mine, 0.5 * Math.sin(t * 0.7 + seed) * (k - mine), 0);
   },
-  // Sharing a plate: a hand goes down to it, then to the mouth, and now and then a laugh shakes the shoulders
-  feast(A, t, k, seed = 0) {
+  // Dancing the way uncles do at weddings: knees bouncing and both arms pumping, and every now and then the snake dance with a hood made of two hands
+  dance(A, t, k, seed = 0) {
+    const w = t * BEAT + seed, snake = T.MathUtils.smoothstep(Math.sin(t * 0.42 + seed * 1.7), 0.35, 0.6), bob = Math.abs(Math.sin(w)), sway = Math.sin(w * 0.5); drop(A, A.hipH - (0.05 + 0.055 * bob + 0.06 * snake) * k, 0); A.turn(A.b.hips, 0.06 * k, 0.16 * sway * k, 0.09 * sway * k); A.turn(A.b.s1, (0.05 + 0.10 * snake) * k, -0.24 * sway * k, -0.10 * sway * k);
+    legs(A).forEach(([U, L, F, s]) => { const up = Math.max(0, Math.sin(w * 0.5) * s) ** 2 * 0.09 * (1 - snake); A.reach(U, L, F, V(0.15 * s, A.ankle + up, 0.03 + up * 0.6), V(0.3 * s, 0, 1), k); A.flat(F, k); });
+    for (const [a, f, h, s] of sides(A)) { const pump = Math.sin(w * 1 + (s > 0 ? 0 : Math.PI)); A.reach(a, f, h, V((0.33 + 0.03 * pump) * s, A.top + 0.05 + 0.11 * pump, 0.10), V(s, -0.5, -0.1), k * (1 - snake)); A.reach(a, f, h, V(0.035 * s + 0.16 * Math.sin(w * 0.5), A.top + 0.10 + 0.05 * Math.sin(w), 0.24), V(s, -0.6, 0.1), k * snake); }
+    A.turn(A.b.head, -0.08 * k + 0.05 * bob * k, 0.12 * sway * k, 0.14 * Math.sin(w * 0.5 + 0.6) * k);
+  },
+  // Clapping along
+  clap(A, t, k, seed = 0) { const open = 0.5 + 0.5 * Math.cos(t * BEAT * 2 + seed * 0.3), side = Math.sin(t * BEAT * 0.5 + seed); A.turn(A.b.hips, 0, 0, 0.04 * side * k); A.turn(A.b.s1, 0, 0.08 * side * k, 0); for (const [a, f, h, s] of sides(A)) A.reach(a, f, h, V((0.03 + 0.10 * open) * s, A.top * 0.76, 0.27), V(0.9 * s, -0.8, -0.1), k); A.turn(A.b.head, 0, 0, 0.06 * side * k); },
+  // Pushing a car out of the mud: arms straight, back low, one foot far behind
+  push(A, t, k, seed = 0) {
+    const heave = Math.max(0, Math.sin(t * 1.9)) ** 3; drop(A, A.hipH - (0.17 + 0.03 * heave) * k, (0.02 + 0.05 * heave) * k); A.turn(A.b.hips, 0.62 * k, 0, 0); A.turn(A.b.s1, 0.14 * k, 0, 0); A.turn(A.b.head, (-0.30 + 0.35 * heave) * k, 0.06 * Math.sin(t * 7) * heave * k, 0);
+    for (const [U, L, F, s] of legs(A)) { const back = s * (seed % 2 ? 1 : -1) > 0; A.reach(U, L, F, V(0.13 * s, A.ankle + (back ? 0.05 : 0), back ? -0.46 : -0.02), V(0.1 * s, 0, 1), k); if (back) A.turn(F, 0.5 * k, 0, 0); else A.flat(F, k); } for (const [a, f, h, s] of sides(A)) A.reach(a, f, h, V(0.21 * s, 0.92, 0.50), V(s, -0.5, -0.3), k);
+  },
+  // Eating at a table: the same as sharing a plate, only higher
+  dine(A, t, k, seed = 0) { ACTS.feast(A, t, k, seed, 0.86); },
+  // Sharing a plate: a hand goes down to it, then to the mouth, and now and then a laugh shakes the shoulders. low: how high the plate is
+  feast(A, t, k, seed = 0, low = 0.62) {
     const c = (t * 0.21 + seed * 0.37) % 1, up = (a, b) => T.MathUtils.smoothstep(c, a, b), down = up(0, 0.10) * (1 - up(0.16, 0.28)), eat = up(0.16, 0.28) * (1 - up(0.40, 0.50)), laugh = up(0.52, 0.60) * (1 - up(0.88, 0.98)) * k, shake = Math.sin(t * 17) * laugh;
-    A.turn(A.b.hips, 0.42 * down * k, 0, 0); A.turn(A.b.s1, 0.30 * down * k - 0.13 * laugh + 0.02 * shake, 0, 0); if (down > 0.01) plant(A, down * k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.03, 0.62, 0.52), out(-1), down * k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.04, A.top - 0.24, 0.17), out(-1), eat * k);
+    const stoop = low > 0.7 ? 0.35 : 1; A.turn(A.b.hips, 0.42 * stoop * down * k, 0, 0); A.turn(A.b.s1, 0.30 * stoop * down * k - 0.13 * laugh + 0.02 * shake, 0, 0); if (down > 0.01) plant(A, down * k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.03, low, 0.52), out(-1), down * k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.04, A.top - 0.24, 0.17), out(-1), eat * k);
     A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.05, A.hipH + 0.17 + 0.008 * shake, 0.20), out(1), laugh); A.turn(A.b.head, -0.22 * laugh + 0.03 * shake, 0, 0.05 * shake);
   },
   // Arms wrapped round the body: frightened (shivering) or on strike (still, chin up)

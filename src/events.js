@@ -2,6 +2,7 @@
 // The village brain will decide what happens when. Until that exists, eventAt() below is the calendar. `events.fixed` = a name (or '' for none) overrides it.
 
 const p = (place, doing, mood) => ({ place, doing, mood });
+const PARTY = { shivnath: p('wed_dance', 'dance', 'warm'), raju: p('wed_dance', 'dance', 'warm'), gupta: p('wed_clap', 'clap', 'warm'), savitri: p('wed_clap', 'clap', 'warm'), girdhari: p('wed_clap', 'clap', 'warm') };
 // hours: from and to. who: what these people do meanwhile (the same orders as in folk.js). call: Pintu tells you about it. scene: what they say once you are near.
 export const EVENTS = {
   // Money: Gupta ji's bill, and Pintu, who has not been paid
@@ -13,29 +14,38 @@ export const EVENTS = {
   no: { hours: [11, 12.7], at: [-5.4, -2.0], who: { savitri: p('panchayat', 'argue', 'annoyed'), gupta: p('panchayat', 'stand', 'surprised') } },
   // Gossip: two camps at the tea stall, until a friend speaks up
   camps: { hours: [17, 19], at: [5, -0.8], who: { shivnath: p('camp_a', 'whisper', 'annoyed'), gupta: p('camp_a', 'whisper', 'doubtful'), girdhari: p('camp_b', 'whisper', 'doubtful'), raju: p('camp_b', 'whisper', 'worried') } },
-  defend: { hours: [17, 19], at: [5.5, -1.5], who: { girdhari: p('stall_front', 'talk', 'warm'), shivnath: p('stall_front', 'talk', 'annoyed') } },
+  defend: { hours: [15.2, 17.3], at: [5.5, -1.5], who: { girdhari: p('stall_front', 'talk', 'warm'), shivnath: p('stall_front', 'talk', 'annoyed') } },
+  // The wedding of Kiran, Shivnath's daughter: exactly one of these. See wedding.js
+  wed_good: { hours: [17.6, 21.6], at: [-5, 0.9], who: PARTY },
+  wed_dry: { hours: [17.6, 21.6], at: [-4.5, 0.9], who: { shivnath: p('wed_row', 'argue', 'annoyed'), gupta: p('wed_row', 'argue', 'doubtful'), savitri: p('wed_side', 'stand', 'annoyed'), girdhari: p('wed_side', 'stand', 'warm'), raju: p('wed_side', 'stand', 'worried') } },
+  wed_split: { hours: [17.6, 21.6], at: [-5, 0.9], who: { shivnath: p('wed_left', 'dine', 'annoyed'), gupta: p('wed_left', 'dine', 'annoyed'), girdhari: p('wed_right', 'dine', 'doubtful'), raju: p('wed_right', 'dine', 'worried'), savitri: p('wed_between', 'stand', 'annoyed') } },
+  wed_mud: { hours: [17.6, 19.8], at: [1.4, 8.2], who: { raju: p('push', 'push_car', 'worried'), gupta: p('push', 'push_car', 'annoyed'), shivnath: p('push_call', 'argue', 'annoyed'), girdhari: p('push_call', 'stand', 'doubtful'), savitri: p('wed_side', 'stand', 'worried') } },
+  wed_late: { hours: [19.8, 21.6], at: [-5, 0.9], who: PARTY }, // the car is out, and the dancing begins after all
   // Good days
   pakora: { hours: [17, 19], at: [5.6, 0.2], who: { shivnath: p('feast', 'feast', 'warm'), gupta: p('feast', 'feast', 'warm'), girdhari: p('feast', 'feast', 'warm'), raju: p('feast', 'feast', 'warm') } },
   ghost: { hours: [19.3, 20.8], at: [5.6, 0.2], who: { girdhari: p('feast', 'talk', 'doubtful'), raju: p('feast', 'huddle', 'worried'), gupta: p('feast', 'huddle', 'surprised') } },
 };
 const CALENDAR = { insulted: { 2: ['camps'], 3: ['bill', 'defend'], 4: ['strike', 'pakora'], 5: ['ghost'] }, kept: { 2: ['poles'], 3: ['pen'], 4: ['no', 'pakora'], 5: ['ghost'] } }, LATER = [['pakora'], ['ghost'], []];
+export const WEDDING = 3; // the day of it. Which one: keep the chairs and all goes well; hold the meeting and the pump is remembered; send the chairs back and the village sits on two sides
+const wed = (hour, layout) => { const n = { slept: 'wed_good', meeting: 'wed_dry' }[layout] || 'wed_split'; return hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1] ? n : null; }; // wed_mud needs a road broken by rain, which only the village brain keeps track of
 export const FORGIVEN = 4; // the day after Girdhari has spoken up, Shivnath stops sulking
 export function eventAt(day, hour, layout) { // the name of what is happening, or null
-  const list = CALENDAR[layout === 'slept' ? 'kept' : 'insulted'][day] || (day > 5 ? LATER[day % LATER.length] : []); return list.find(n => hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1]) || null;
+  const list = CALENDAR[layout === 'slept' ? 'kept' : 'insulted'][day] || (day > 5 ? LATER[day % LATER.length] : []); return list.find(n => hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1]) || (day === WEDDING ? wed(hour, layout) : null);
 }
 export const polesAt = (day, hour, layout) => layout === 'slept' && (day === 3 || (day === 2 && hour >= 9.8) || (day === 4 && hour < 11.8)); // while Gupta ji's poles lie at the panchayat
 
 export const FEAST = { x: 5.6, z: 0.2 }, POLES = { x: -8.4, z: -2.75 };
 const poleBlocks = [-0.9, -0.3, 0.3, 0.9].map(d => ({ x: POLES.x + d, z: POLES.z, r: 0.14 })), crateBlock = { ...FEAST, r: 0.28 };
 
-export function createEvents({ scene, props, floor, folk, sky, you }) {
+export function createEvents({ scene, props, floor, folk, sky, you, wedding }) {
   const put = (name, { x, z }) => { const g = props.make(name, props.light(x, z)); g.position.set(x, floor(x, z) ?? 0.05, z); g.visible = false; scene.add(g); return g; };
   const poles = put('poles', POLES), snack = put('snack', FEAST), lantern = put('lantern', FEAST), told = new Set(); let now = null, since = 0;
   const block = (list, on) => { for (const s of list) { const i = folk.extra.indexOf(s); if (on && i < 0) folk.extra.push(s); else if (!on && i >= 0) folk.extra.splice(i, 1); } };
   const events = {
     fixed: null, tell() {}, poles, snack, lantern, get now() { return now; }, get strike() { return now === 'strike'; },
-    update(dt, { free, busy, layout }) { // free: the first story is over. busy: the crash is happening
-      const want = !free || busy || folk.rain ? null : events.fixed !== null ? events.fixed || null : eventAt(folk.day, folk.hour, layout);
+    update(dt, { free, busy, layout, speaking }) { // free: the first story is over. busy: the crash is happening
+      let want = !free || busy || folk.rain ? null : events.fixed !== null ? events.fixed || null : eventAt(folk.day, folk.hour, layout);
+      if (wedding) { if (want === 'wed_late') wedding.free(); if (want === 'wed_mud') { if (folk.hour >= EVENTS.wed_late.hours[0] && events.fixed === null) wedding.free(); if (!wedding.stuck) want = 'wed_late'; } else if (!want && !wedding.stuck && folk.day !== WEDDING) wedding.reset(); wedding.update(dt, { event: want, ready: free && events.fixed === null && folk.day === WEDDING, speaking }); }
       if (want !== now) { if (now === 'strike' && !busy) once('strike_over'); now = want; since = 0; folk.plus = now ? EVENTS[now].who : null; } since += dt;
       if (free && folk.day >= FORGIVEN) folk.upset = false;
       const bamboo = free && (events.fixed !== null ? ['poles', 'pen'].includes(now) : polesAt(folk.day, folk.hour, layout)); poles.visible = bamboo; block(poleBlocks, bamboo);

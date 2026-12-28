@@ -1,8 +1,10 @@
 // Rain, thunder and evening crickets. All of it is made here from noise and tones, so there is nothing to download.
 import { audio } from './speak.js';
 
+const _ = null, STEP = 0.175, TUNE = [0, _, 1, _, 4, _, 5, 4, 7, _, _, _, 8, 7, 5, _, 4, _, 5, 7, 5, 4, 1, _, 0, _, _, _, _, _, 4, 5, 7, _, 7, 8, 10, _, 8, 7, 8, _, _, _, 7, 5, 4, _, 5, 4, 1, _, 4, 1, 0, _, 0, _, _, _, _, _, _, _].map((v, i) => (i && i % 8 === 0 && v === null ? 0 : v)); // half tones above the key note; empty: the note before goes on
+
 export function createSounds() {
-  let ctx = null, rain, roof, bugs, tap, noise, next = 0;
+  let band = null, beat = 0, step = 0, ctx = null, rain, roof, bugs, tap, noise, next = 0;
   function build(c) {
     ctx = c; noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const bed = (type, hz, q) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(c.destination); s.start(0, Math.random() * 2); return g.gain; };
@@ -21,6 +23,15 @@ export function createSounds() {
     },
     bell(k) { // the temple bell: a few tones that are not quite in tune with each other, dying away at different speeds
       if (!ctx || ctx.state !== 'running' || k < 0.02) return; const t = ctx.currentTime; for (const [hz, loud, long] of [[620, 0.10, 3.2], [1246, 0.07, 2.2], [1710, 0.05, 1.5], [2590, 0.03, 0.8]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(loud * k, t); g.gain.exponentialRampToValueAtTime(0.0001, t + long); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + long); }
+    },
+    band(k) { // a wedding band: a dhol, and a reedy shehnai that goes round and round the same tune. Called every frame; it writes the notes a little ahead
+      if (!ctx || ctx.state !== 'running') return; const t = ctx.currentTime; if (!band) { if (k < 0.01) return; band = ctx.createGain(); band.gain.value = 0; band.connect(ctx.destination); } band.gain.setTargetAtTime(0.5 * k, t, 0.25); if (k < 0.01) { beat = 0; return; } if (beat < t) { beat = t + 0.05; step = 0; }
+      for (; beat < t + 0.25; beat += STEP, step++) {
+        const n = step % 16, hit = (from, to, long, loud) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(from, beat); o.frequency.exponentialRampToValueAtTime(to, beat + long * 0.6); g.gain.setValueAtTime(loud, beat); g.gain.exponentialRampToValueAtTime(0.001, beat + long); o.connect(g).connect(band); o.start(beat); o.stop(beat + long); };
+        if ('x..x..x.x..x.x..'[n] === 'x') hit(150, 62, 0.26, n % 8 ? 0.42 : 0.6); if ('..x.x..x..x.x.xx'[n] === 'x') hit(720, 390, 0.07, 0.16); const tune = TUNE[step % TUNE.length]; if (tune === null) continue;
+        let long = 1; while (TUNE[(step + long) % TUNE.length] === null && long < 8) long++; const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), w = ctx.createOscillator(), d = ctx.createGain(), end = beat + long * STEP, hz = 466 * 2 ** (tune / 12); o.type = 'sawtooth'; o.frequency.setValueAtTime(hz * 0.965, beat); o.frequency.exponentialRampToValueAtTime(hz, beat + 0.05); w.frequency.value = 5.6; d.gain.value = hz * 0.011; w.connect(d).connect(o.frequency);
+        f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.4; g.gain.setValueAtTime(0, beat); g.gain.linearRampToValueAtTime(0.15, beat + 0.03); g.gain.setValueAtTime(0.13, end - 0.05); g.gain.linearRampToValueAtTime(0, end); o.connect(f).connect(g).connect(band); o.start(beat); w.start(beat); o.stop(end); w.stop(end);
+      }
     },
     bark(k, high = 1) { for (const at of [0, 0.17]) cry(k * 0.16, 'sawtooth', [[0, 330 * high], [0.03, 560 * high], [0.11, 210 * high]], at, 0.12, 900 * high, 1.2); },
     bleat(k, small) { cry(k * 0.07, 'sawtooth', [[0, small ? 520 : 400], [0.6, small ? 470 : 340]], 0, 0.62, small ? 1500 : 1150, 2, 11); },
