@@ -13,7 +13,9 @@ Roam the village and step into the yellow marker to start the next part of the s
 
 **You answer by speaking.** Hold Space, or the button on screen, say what you want done, and let go. The three options are there to read, not to press. A microphone is required, and browsers only allow one on `localhost` or an HTTPS address.
 
-The speech server (`/api/answer`) is not built yet. Until it is, open the game with `?dev` under `npm run dev` and press 1, 2 or 3 to answer. To test with a microphone, start it with `PRETEND_ANSWER=1 npm run dev`: a stand-in takes your recording, ignores what you said and gives the three choices in turn. Built games have neither.
+To play with real speech, put the key in `.env`, then run `npm run build` and `npm run serve`, and open http://localhost:8787. Each answer goes to Sarvam's Saaras, which writes down what you said, and then to Sarvam Prism, which works out which of the three choices you meant.
+
+While working on the game with `npm run dev` there is no speech server. Open it with `?dev` and press 1, 2 or 3 to answer, or start it with `PRETEND_ANSWER=1 npm run dev`: a stand-in takes your recording, ignores what you said and gives the three choices in turn. Built games have neither.
 
 WASD to walk, drag to look, scroll to zoom, Space skips a line. On a phone, left thumb walks and right thumb looks.
 The game measures the machine while it loads and draws as sharply as it can hold at 60 frames a second. Add `?dev` for a panel with the frame rate and a switch for everything that costs time. `?q=0`, `?q=1` or `?q=2` starts it light, balanced or full.
@@ -25,12 +27,12 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/`, `index.html` | The game in the browser | Game side |
 | `public/` | Models, textures and episode files, served as they are | Game side |
 | `public/episodes/` | One file per episode: lines, choices, scores, village gossip. The server reads these too | Game side owns them |
-| `server/` (to come) | The small server that holds the Sarvam key and answers `/api/*` | Sarvam side |
+| `server/` | The small server that holds the Sarvam key and answers `/api/*` | Sarvam side |
 | `specs/` | What the game, the scene and the Sarvam calls should do | Both |
 | `tools/` | Scripts that test the game and make review pictures and films | Game side |
 | `world/` | Blender scripts that build the village | Game side |
 
-Until `server/` exists, `/api/*` lives inside `vite.config.js` and works with `npm run dev` only. The game asks `/api/speak` only for a line that has no sound file.
+`npm run dev` has its own small versions of `/api/*` inside `vite.config.js`. The game asks `/api/speak` only for a line that has no sound file.
 
 ## Test it
 
@@ -41,6 +43,8 @@ Until `server/` exists, `/api/*` lives inside `vite.config.js` and works with `n
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
+    npm run test:server          # the speech server, without calling Sarvam (after npm run build)
+    node server/test/match.js    # 100 typed replies against the real Prism, uses a little credit
 
 ## What is where
 
