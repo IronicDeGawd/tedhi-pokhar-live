@@ -2,6 +2,26 @@
 
 A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on the foundation of the Panchayat series. You play Nikhil, the new panchayat secretary, and Pintu, your office assistant, brings you the village's problems. You speak your decisions aloud, and hear at the tea stall what the village makes of them.
 
+## What we are trying to achieve
+
+**A village that lives its own life and answers to your voice.** You talk to it in your own words, in Hindi, English or a mix, and there are no buttons for the answers.
+
+- **Routines.** People and animals follow their own day, have tempers, pass on news and remember.
+- **Consequences.** A decision changes how someone feels, and that changes what goes wrong later, often somewhere else. Put 200 wedding chairs outside, and a proud man, a badly washed buffalo and a late cyclist can end in a crash at the tea stall.
+- **Never the same twice.** A few big days are fixed. What happens between them depends on you, the weather and chance.
+- **Honest AI.** Plain code decides what happens. Sarvam's models understand the player, choose among events the code allows, and put them into words and voice.
+
+| | Today | Next |
+|---|---|---|
+| Story | Chapter 1, the chairs, from arrival to the village's opinion of you | Seven days with a wedding, an MLA's visit and a verdict |
+| Speaking | You answer aloud: Saaras hears, Prism understands | Pintu checks when he is half sure. You can talk to any villager |
+| Voices | Every written line, made with Bulbul | Live lines that respond to what you said, with Sarvam 105B |
+| Village | Two people, 200 chairs that move with your choice | Six villagers, a buffalo, a dog, goats and hens on daily routines, and rain |
+
+![How the parts fit together: the game in the browser, our server, and Sarvam's four products](specs/img/architecture-1.png)
+
+Solid boxes are built, dashed boxes are planned. How an answer is understood and how a decision spreads: [specs/architecture.md](specs/architecture.md).
+
 ## Run it
 
     npm install
