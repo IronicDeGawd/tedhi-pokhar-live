@@ -29,6 +29,14 @@ test('paths cannot leave dist/', async () => {
   assert.equal(await raw('/..%5cpackage.json'), 403);
 });
 
+test('an unchanged file is not sent twice', async t => {
+  const first = await fetch(base + '/episodes/ep1.json');
+  if (first.status === 404) return t.skip('needs npm run build');
+  const etag = first.headers.get('etag'), again = await fetch(base + '/episodes/ep1.json', { headers: { 'if-none-match': etag } });
+  assert.ok(etag); assert.equal(again.status, 304); assert.equal((await again.arrayBuffer()).byteLength, 0);
+  assert.equal((await fetch(base + '/episodes/ep1.json', { headers: { 'if-none-match': '"old"' } })).status, 200);
+});
+
 test('unknown api paths are 404', async () => assert.equal((await fetch(base + '/api/nope')).status, 404));
 
 test('POSTs from another site are refused', async () => {

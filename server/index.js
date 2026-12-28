@@ -1,7 +1,7 @@
 // The speech server: one program that answers the game's /api/* calls. See context/plan/speech-server.md.
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
-import { readFile, writeFile, mkdir, rename, unlink } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, unlink, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,12 +103,16 @@ async function serveStatic(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'get_only' });
   let rel; try { rel = decodeURIComponent(url.pathname); } catch { return json(res, 400, { error: 'bad_path' }); }
   const file = normalize(join(DIST, rel.endsWith('/') ? rel + 'index.html' : rel));
-  if (!file.startsWith(DIST)) return json(res, 403, { error: 'bad_path' });
-  let body, path = file;
-  try { body = await readFile(path); } catch { path = join(DIST, 'index.html'); body = await readFile(path).catch(() => null); }
-  if (!body) return json(res, 404, { error: 'no_build' }); // run npm run build first
-  const hashed = path.includes(`${sep}assets${sep}`);
-  res.writeHead(200, { 'content-type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream', 'content-length': body.length, 'cache-control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache' });
+  if (rel.includes('\\') || !file.startsWith(DIST)) return json(res, 403, { error: 'bad_path' }); // a backslash is a folder separator on Windows only: refuse it everywhere
+  let path = file, info = await stat(path).catch(() => null);
+  if (!info?.isFile()) { path = join(DIST, 'index.html'); info = await stat(path).catch(() => null); }
+  if (!info) return json(res, 404, { error: 'no_build' }); // run npm run build first
+  // Files named after their content never change. Everything else is kept too, but the browser asks first whether it is still current.
+  const hashed = [`${sep}assets${sep}`, `${sep}voice${sep}`].some(d => path.includes(d)), etag = `"${info.size.toString(36)}-${Math.round(info.mtimeMs).toString(36)}"`;
+  const headers = { etag, 'cache-control': hashed ? 'public, max-age=31536000, immutable' : 'no-cache' };
+  if (req.headers['if-none-match']?.split(',').some(t => t.trim().replace(/^W\//, '') === etag)) { res.writeHead(304, headers); return res.end(); }
+  const body = await readFile(path);
+  res.writeHead(200, { ...headers, 'content-type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream', 'content-length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 

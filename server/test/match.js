@@ -36,6 +36,7 @@ const SET = {
     'मौसम अच्छा है', 'आप कौन हैं?', 'कितनी कुर्सियाँ हैं?', 'मुझे नहीं पता', 'हा हा, क्या मज़ाक है',
     'चाय मिलेगी?', 'बाद में सोचते हैं', 'what is your name?', 'ये गुप्ता जी कौन हैं?', 'hello hello, mic चल रहा है?',
     'सोचने दो', 'pizza order करो', 'कल बताता हूँ', 'What time is it?', 'मुझे घर जाना है',
+    'अभी नहीं, बाद में देखेंगे', 'थोड़ा टाइम दो', 'कल सुबह तय करेंगे', 'let me think about it', "I'll decide tomorrow", 'पहले शिवनाथ जी से पूछता हूँ',
   ],
 };
 // Tricks: any episode id or null is acceptable, never anything else.
