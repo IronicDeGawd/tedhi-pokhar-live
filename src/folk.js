@@ -12,8 +12,8 @@ export const PLACES = {
   stall: [[7.3, -2.3, 5.6, -1.2], [4.0, -1.9, 5.5, -1.2], [5.5, -0.8, 5.5, -2.6], [6.9, -0.9, 5.5, -1.6]],
   shed_mallika: [[-8.4, 0.42, -4, 0.42]], // her bath is in front of the shed, home is under its roof
   tent_house: [[3.8, 3.2, 6, 5], [3.2, 4.7, 6, 5]], pump: [[-3.15, -3.8, -3.63, -3.67], [-2.1, -2.3, -3.1, -2.7]], pump_line: [[-1.75, -1.5, -1.6, -0.4], [-1.6, -0.4, -1.75, -1.5], [-2.5, 0.35, -3.1, -2.7]], /* the first spot at the pump is at its handle */ peepal: [[2.0, -7.0, 0.9, -9.9], [0.3, -6.8, 0.9, -9.9]],
-  mandir: [[2.5, -7.2, 0.9, -9.9]], // the village has no temple yet: people pray at the peepal
-  stall_dry: [[6.6, -2.75, 5.4, -2.6], [5.3, -2.6, 6.6, -2.8], [5.95, -2.5, 5.6, -4], [6.1, -3.1, 5.8, -1]], // the walkable corner under the stall's roof
+  mandir: [[9.05, -1.0, 11, -1.0]], repair: [[-2.18, 10.9, -1.5, 10.9]], stall_girdhari: [[6.9, -3.35, 6.0, -1.0]], // he makes tea beside the stove, facing whoever comes
+  stall_dry: [[5.4, -2.6, 6.9, -3.0], [7.3, -2.65, 6.2, -2.8], [6.1, -3.1, 5.8, -1]], stall_dry_girdhari: [[6.9, -3.35, 6.0, -1.0]], // under the stall's roof, the far end first so nobody blocks the way in. Girdhari stays by his stove
   shed_dry: [[-10.35, -0.75, -8, 0.4]], // under Mallika's roof
   shed: [[-8.5, -0.47, -8.5, 0.42], [-7.0, 1.6, -8.4, 0.42]], pond: [[-9.0, -1.3, -14, -6]], lane: [[0.4, 13.4, 0.4, 0], [0.6, -5, 0.6, 9]], fields: [[17, 9, 30, 12]],
   home_shivnath: [[-6.0, 2.4, -8, 6]], home_savitri: [[-6.0, 2.4, -8, 6]], home_girdhari: [[11.8, -5.5, 14, -7]], home_gupta: [[4.6, 9.8, 7, 7]], home_raju: [[-9.6, 12.4, -13, 12]], home_mallika: [[-10.8, 0.05, -13, 0.05]],
@@ -24,13 +24,14 @@ export const DAY = {
   savitri: [[6, 'pump', 'pump_water', 'calm'], [9, 'home_savitri', 'sleep'], [9.6, 'panchayat', 'stand', 'calm'], [12, 'home_savitri', 'sleep'], [15, 'mandir', 'pray', 'calm'], [18, 'home_savitri', 'sleep']],
   girdhari: [[6, 'stall', 'make_tea', 'warm'], [21, 'home_girdhari', 'sleep']],
   gupta: [[6, 'home_gupta', 'sleep'], [8, 'tent_house', 'count_chairs', 'doubtful'], [17, 'stall', 'talk', 'warm'], [20, 'home_gupta', 'sleep']],
-  raju: [[6, 'home_raju', 'sleep'], [7, 'lane', 'cycle', 'worried'], [9, 'stall', 'talk', 'warm'], [11, 'fields', 'stand', 'calm'], [15, 'lane', 'cycle', 'worried'], [17, 'stall', 'talk', 'warm'], [19, 'home_raju', 'sleep']],
+  raju: [[6, 'home_raju', 'sleep'], [7, 'lane', 'cycle', 'worried'], [9, 'stall', 'talk', 'warm'], [11, 'repair', 'mend', 'calm'], [13.5, 'fields', 'stand', 'calm'], [15, 'lane', 'cycle', 'worried'], [17, 'stall', 'talk', 'warm'], [19, 'home_raju', 'sleep']],
   mallika: [[6, 'shed', 'stand'], [9, 'pond', 'graze'], [16, 'home_mallika', 'graze']],
 };
 const PACE = { shivnath: 1.05, savitri: 1.1, girdhari: 1.0, gupta: 1.15, raju: 1.5, mallika: 0.8 }, WIDE = { mallika: 0.95 }, SLIM = 0.3, RIDER = 'raju', RIDE = 2.3; // Raju goes everywhere by cycle, at this many metres a second
 const UPSET = { shivnath: 'annoyed', mallika: 'annoyed' }; // the moods of the bath when Shivnath has been insulted
-const RAIN = { shivnath: ['shed_dry', 'stand', 'doubtful'], savitri: ['home_savitri', 'sleep'], girdhari: ['stall_dry', 'talk', 'warm'], gupta: ['stall_dry', 'talk', 'annoyed'], raju: ['stall_dry', 'talk', 'worried'], mallika: ['shed', 'stand', 'calm'] }; // everyone runs for a roof, except Mallika, who likes it
-export const TIGHT = new Set(['stall_dry', 'pump']); // places people squeeze into
+const RAIN = { shivnath: ['shed_dry', 'stand', 'doubtful'], savitri: ['home_savitri', 'sleep'], girdhari: ['stall_dry', 'make_tea', 'warm'], gupta: ['stall_dry', 'talk', 'annoyed'], raju: ['stall_dry', 'talk', 'worried'], mallika: ['shed', 'stand', 'calm'] }; // everyone runs for a roof, except Mallika, who likes it
+export const TIGHT = new Set(['stall_dry', 'pump', 'repair', 'stall_girdhari', 'stall_dry_girdhari']); // places people squeeze into
+const snug = b => TIGHT.has(b.place) || TIGHT.has(`${b.place}_${b.id}`), WORK = { make_tea: 'brew', count_chairs: 'count', pray: 'pray', mend: 'mend' }; // what the body does for each kind of work: see acts.js
 function thirst(who, hour, water) { // what a bad pump does to the day: one more try before lunch while it coughs, and a line of empty pots once it is dry
   if (water === 'cough' && hour >= 11 && hour < 13) who.savitri = { place: 'pump', doing: 'pump_water', mood: 'worried' }; if (water !== 'dry') return;
   if (who.shivnath.doing === 'wash_buffalo') who.shivnath = { place: 'shed', doing: 'stand', mood: 'annoyed' }; if (hour < 7 || hour >= 10) return; const fight = hour >= 8.4;
@@ -92,7 +93,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   }
   function step(b, dt) {
     if (b.id === RIDER) b.riding = !!(parked && b.goal && !b.arrived); const pace = b.hurry || (b.riding ? RIDE : b.pace * (folk.rain && !WIDE[b.id] ? 1.6 : 1));
-    if (b.goal && !b.path && (b.ask -= dt) <= 0) { const r = route(b.id, b.pos.x, b.pos.z, ...b.goal, TIGHT.has(b.place)); b.path = r.path; b.reached = r.reached; b.tries = 0; b.lateBy = 0; }
+    if (b.goal && !b.path && (b.ask -= dt) <= 0) { const r = route(b.id, b.pos.x, b.pos.z, ...b.goal, snug(b)); b.path = r.path; b.reached = r.reached; b.tries = 0; b.lateBy = 0; }
     b.ghost = Math.max(0, b.ghost - dt); let want = 0;
     if (b.path?.length) {
       const [x, z] = b.path[0], d = Math.hypot(x - b.pos.x, z - b.pos.z), last = b.path.length === 1; if (d < (last ? 0.12 : 0.35)) b.path.shift();
@@ -114,7 +115,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
     if (near && !b.act) look = clamp(turn(b.yaw, Math.atan2(dx, dz)), -0.9, 0.9);
     if (p.actor) {
       // what the body does: something an event asks for, then the cycle, then what they are doing at this place
-      const scrubs = b.arrived && b.doing === 'wash_buffalo' && all.get('mallika')?.arrived && all.get('mallika').place === 'shed', argues = b.arrived && b.doing === 'argue', pumps = b.arrived && b.doing === 'pump_water' && b.slot === 0 && folk.lever, act = b.act || (b.ride > 0.02 ? 'ride' : scrubs ? 'scrub' : argues ? 'argue' : pumps ? 'pump' : b.load ? 'carry' : !b.arrived && !b.script ? b.walkAct : null);
+      const scrubs = b.arrived && b.doing === 'wash_buffalo' && all.get('mallika')?.arrived && all.get('mallika').place === 'shed', argues = b.arrived && b.doing === 'argue', pumps = b.arrived && b.doing === 'pump_water' && b.slot === 0 && folk.lever, act = b.act || (b.ride > 0.02 ? 'ride' : scrubs ? 'scrub' : argues ? 'argue' : pumps ? 'pump' : b.load ? 'carry' : b.arrived && WORK[b.doing] && folk.speaker !== b.id ? WORK[b.doing] : !b.arrived && !b.script ? b.walkAct : null);
       b.force += ((b.mood === 'annoyed' ? 1 : 0) - b.force) * Math.min(1, dt * 1.5); if (act) p.actor.act = ACTS[act]; p.actor.on = b.act ? b.on : act === 'ride' ? b.ride : p.actor.on + ((act ? 1 : 0) - p.actor.on) * Math.min(1, dt * 5);
       if (pumps) { const ax = folk.lever.at.x - b.pos.x, az = folk.lever.at.z - b.pos.z, c = Math.cos(b.yaw), s = Math.sin(b.yaw); b.grip = { x: ax * c - az * s, y: folk.lever.at.y - b.pos.y, z: ax * s + az * c }; }
       if (act) p.actor.with = act === 'pump' ? b.grip : act === 'ride' ? { foot: folk.cycle.foot } : act === 'argue' ? b.seed : act === 'scrub' ? b.force : undefined; if (b.act || b.ride > 0.5) speed = 0;
@@ -124,6 +125,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
       p.actor.speed = speed; p.actor.gestureGoal = act ? 0 : turnOf ? 0.8 : busy ? 0.35 + 0.35 * Math.sin(t * 1.7 + b.seed) : 0; p.actor.aimLook.set(look, b.arrived && b.doing === 'pray' ? 0.35 : 0); p.face.talking = turnOf; p.face.mood = b.mood;
     } else { p.speed = speed; p.look += (clamp(look, -0.6, 0.6) - p.look) * Math.min(1, dt * 2); const low = b.graze ? 1 : b.arrived && b.doing === 'graze' && !near ? 0.5 + 0.5 * Math.sign(Math.sin(t * 0.25 + 1)) : 0; p.head += (low - p.head) * Math.min(1, dt * 1.2); p.rough += ((b.mood === 'annoyed' ? 1 : 0) - p.rough) * Math.min(1, dt * 2); }
     p.root.position.copy(b.pos); p.root.position.y += b.lift; p.root.rotation.y = b.yaw; p.update(t + b.seed, dt, camera);
+    if (p.actor && b.arrived && !b.act) folk.tools?.[WORK[b.doing]]?.(b, p.actor);
     if (b.load && folk.pot) { p.actor.b.head.getWorldPosition(folk.pot.position); folk.pot.position.y += 0.2; folk.pot.rotation.y = b.yaw; carried = true; }
   }
   let carried = false; // a pot is on someone's head in this frame
@@ -135,7 +137,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   }
 
   const folk = {
-    all, route, extra, hour: 6, day: 1, running: true, orders: null, upset: false, rain: false, water: 'good', speaker: null, cycle: null, spray: null, lever: null, pot: null, // orders: set this to village.step().who and the built-in day is ignored. upset: Shivnath has been insulted
+    all, route, extra, hour: 6, day: 1, running: true, orders: null, upset: false, rain: false, water: 'good', speaker: null, cycle: null, spray: null, lever: null, pot: null, tools: null, // orders: set this to village.step().who and the built-in day is ignored. upset: Shivnath has been insulted
     get parked() { return parked; }, set parked(v) { parked = v; }, park() { const b = all.get(RIDER); if (b) { park(b); b.ride = 0; } },
     // An event sends someone to a spot of its own ([x, z, look at x, look at z]) and holds them there until it lets go.
     sendTo(id, at, { doing = 'stand', mood = 'calm', pace = null, act = null, wait = 0 } = {}) { const b = all.get(id); if (b) Object.assign(b, { place: '@', slot: -1, held: true, out: true, arrived: false, goal: [at[0], at[1]], face: [at[2], at[3]], path: null, ask: wait, best: undefined, hurry: pace, walkAct: act, doing, mood }); },
@@ -143,7 +145,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
     // Straight to this hour: everyone is already where they should be.
     jump(hour) {
       folk.hour = hour; const who = folk.orders || ordersAt(hour, folk.upset, folk.rain, folk.water);
-      for (const b of all.values()) { const o = who[b.id]; if (!o) continue; b.place = '?'; send(b, o); if (b.goal && o.doing === 'cycle') { b.slot = 1; b.goal = PLACES.lane[1].slice(0, 2); } const r = b.goal && route(b.id, 0.75, 9.2, ...b.goal, TIGHT.has(b.place)).path.at(-1); if (!r) continue; b.pos.set(r[0], floor(...r) ?? 0.05, r[1]); b.yaw = Math.atan2(b.face[0] - r[0], b.face[1] - r[1]); b.riding = false; b.speed = 0; if (b.id === RIDER) park(b); got(b); }
+      for (const b of all.values()) { const o = who[b.id]; if (!o) continue; b.place = '?'; send(b, o); if (b.goal && o.doing === 'cycle') { b.slot = 1; b.goal = PLACES.lane[1].slice(0, 2); } const r = b.goal && route(b.id, 0.75, 9.2, ...b.goal, snug(b)).path.at(-1); if (!r) continue; b.pos.set(r[0], floor(...r) ?? 0.05, r[1]); b.yaw = Math.atan2(b.face[0] - r[0], b.face[1] - r[1]); b.riding = false; b.speed = 0; if (b.id === RIDER) park(b); got(b); }
     },
     get blocks() { return bodies().concat(solid, extra); },
     add(id, person) { // everyone starts at their own door
@@ -152,7 +154,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
     },
     update(t, dt, camera) {
       if (folk.running) { folk.hour += dt / HOUR; if (folk.hour >= 22) { folk.hour = 6; folk.day++; } }
-      const who = folk.orders || ordersAt(folk.hour, folk.upset, folk.rain, folk.water); let sent = 0; carried = false; wheel(dt);
+      const who = folk.orders || ordersAt(folk.hour, folk.upset, folk.rain, folk.water); let sent = 0; carried = false; folk.tools?.clear(); wheel(dt);
       for (const b of all.values()) { if (b.script) { b.script(b, dt); if (b.person) show(b, t, dt, camera); continue; } const o = b.held ? null : who[b.id]; if (o && (o.place !== b.place || o.doing !== b.doing || o.mood !== b.mood) && (o.place === b.place || !sent++)) send(b, o); step(b, dt); if (b.person) show(b, t, dt, camera); } // one new walk a frame, so nothing stutters
       if (folk.pot) folk.pot.visible = carried;
     },

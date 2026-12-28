@@ -18,6 +18,21 @@ export const ACTS = {
   pump(A, t, k, at) {
     const low = T.MathUtils.clamp(1.25 - at.y, 0, 0.6); drop(A, A.hipH - (0.03 + 0.10 * low) * k, 0.04 * k); bend(A, (0.18 + 0.75 * low) * k); plant(A, k, 0.15); for (const [a, f, h, s] of sides(A)) A.reach(a, f, h, V(at.x + 0.055 * s, at.y + 0.04, at.z - 0.03), out(s), k); A.turn(A.b.head, -0.10 * low * k, 0, 0);
   },
+  // Cooling tea: poured in a long stream from a jug held high into a glass held low, then brought together again
+  brew(A, t, k) {
+    const h = 0.5 - 0.5 * Math.cos(t * 1.5), high = h * h * (3 - 2 * h); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.05, 1.12 + 0.40 * high, 0.34), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.04, 1.02 - 0.10 * high, 0.34), out(1), k); A.turn(A.b.head, (0.16 - 0.10 * high) * k, 0, 0);
+  },
+  // Counting chairs: a finger goes along the row, one chair at a time, with the ledger in the other hand
+  count(A, t, k) {
+    const n = t * 1.6, i = Math.floor(n) % 7, f = Math.min(1, (n % 1) * 3), x = 0.16 - 0.10 * (i + f * (i < 6 ? 1 : -6)) + 0.12, dip = 0.05 * Math.abs(Math.sin(n * Math.PI)); A.reach(A.b.rA, A.b.rF, A.b.rH, V(x - 0.14, 1.24 - dip, 0.46), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.17, 1.05, 0.27), out(1), k); A.turn(A.b.head, 0.06 * k, x * 0.8 * k, 0);
+  },
+  // Praying: palms together in front of the chest, head bowed
+  pray(A, t, k) { for (const [a, f, h, s] of sides(A)) A.reach(a, f, h, V(0.022 * s, A.top * 0.77, 0.20), V(0.8 * s, -1, 0), k); A.turn(A.b.s2, 0.08 * k, 0, 0); A.turn(A.b.head, (0.20 + 0.03 * Math.sin(t * 0.8)) * k, 0, 0); },
+  // Crouched on the heels, both hands at a wheel on the ground
+  mend(A, t, k) {
+    drop(A, A.hipH + (0.33 - A.hipH) * k, -0.10 * k); A.turn(A.b.hips, 0.30 * k, 0, 0); A.turn(A.b.s1, 0.22 * k, 0, 0); for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(0.17 * s, A.ankle + 0.02, 0.02 + 0.05 * s), V(0.45 * s, 0.35, 1), k); A.flat(F, k); }
+    const w = t * 1.7; A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.10, 0.52 + 0.05 * Math.sin(w), 0.42 + 0.03 * Math.cos(w)), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.10, 0.44 + 0.05 * Math.cos(w * 0.7), 0.42), out(1), k);
+  },
   // Walking with a full pot on the head, one hand holding it
   carry(A, t, k) { A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.17, A.top + 0.12, 0.03), V(-1, 0.1, 0.25), k); A.turn(A.b.s1, -0.03 * k, 0, 0); },
   // On the cycle: seat, pedals and grips are measured in src/props.js. `lift`: how high the cycle stands above the feet

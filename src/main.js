@@ -9,6 +9,7 @@ import { createCrash } from './crash.js';
 import { createSky, rainAt } from './sky.js';
 import { createSounds } from './sounds.js';
 import { createWater } from './water.js';
+import { createPlaces, placeBlocks } from './places.js';
 import { createChatter } from './chatter.js';
 import { createGame } from './game.js';
 import { createChairs } from './chairs.js';
@@ -59,7 +60,7 @@ function walk(dt) {
 const inTheWay = { every: f => chairs.blocks.every(f) && folk.blocks.every(f) }; // chairs and villagers stop both of you
 const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: { x: -0.55, z: 4.7, yaw: 0.35 } });
 // ---- the villagers: they come out of their own doors once their models have arrived, after the game has started ----
-const folk = createFolk({ nav, floor, blocks: chairs.blocks, solid: shedBlocks, you: [{ pos }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
+const folk = createFolk({ nav, floor, blocks: chairs.blocks, solid: [...shedBlocks, ...placeBlocks], you: [{ pos }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
 folk.cycle = props.cycle; folk.spray = spray; layout('blocked');
 const crash = createCrash({ folk, floor, you: [{ pos }, pal], cycle: props.cycle, spill: props.spill, spray });
 // The next morning, a little before eight. The village brain will decide what a day brings; until then an insulted Shivnath always means the crash.
@@ -68,14 +69,14 @@ async function morning() {
   pal.place(-2.45, 2.95, 1.8, -1); pos.set(-1.5, floor(-1.5, 3.3) ?? 0.05, 3.3); camYaw = -0.72; yaw = camYaw + Math.PI; camPitch = 0.13; vel = 0; // west of the lane, clear of the vegetable cart: the shed is on the left, the tea stall straight ahead
   crash.clean(); folk.day++; folk.jump(7.55); if (folk.upset) crash.plan(); stage.still(); await wait(1100); veil.classList.remove('on'); setTimeout(() => { veil.hidden = true; if (!folk.upset) setTimeout(() => chatter.scene('quiet'), 2500); }, 800);
 }
-let today = 1; const sounds = createSounds(), sky = createSky({ stage, world: world.group, solid: scene.children.filter(o => o.name === 'shed'), lamps: [[4.4, 2.2, -2.7, 9, 11], [5.35, 2.4, -5.6, 7, 9]] }); sky.thunder = sounds.thunder; let shot = null;
+let today = 1; const sounds = createSounds(), places = createPlaces({ scene, props, floor, folk, sounds, you: { pos } }), sky = createSky({ stage, world: world.group, solid: scene.children.filter(o => ['shed', 'mandir', 'repair'].includes(o.name)), lamps: [[4.4, 2.2, -2.7, 9, 11], [5.35, 2.4, -5.6, 7, 9]] }); sky.thunder = sounds.thunder; let shot = null;
 const heavens = dt => { // until the first story is over it stays daytime: evening and rain belong to the days after
   if (!sky.fixed && game && game.state !== 'FREE') folk.hour = Math.min(folk.hour, 16.5); const hour = sky.fixed?.hour ?? folk.hour, rain = sky.fixed?.rain ?? (game?.state === 'FREE' ? rainAt(folk.day, hour) : 0); sky.update(dt, hour, rain); folk.rain = sky.state.rain > 0.35;
   if (game?.state === 'FREE' && !crash.on) { const now = rain ? 'rain' : hour > 19 ? 'night' : null; if (now !== shot) { shot = now; if (now) chatter.scene(now); } }
   sounds.update({ rain: sky.state.rain, night: sky.state.look.stars, covered: Math.max(0, 1 - Math.hypot(pos.x - 5, pos.z + 3.2) / 4) > 0.2 ? 1 : 0 });
 };
 const water = createWater({ scene, world: world.group, folk, floor, pot: props.pot, spray, sounds, you: { pos } });
-const village = (t, dt) => { heavens(dt); water.update(dt, { free: game?.state === 'FREE', busy: crash.on || crash.due }); crash.update(dt); folk.update(t, dt, camera); spray.update(dt); if (folk.day !== today) { today = folk.day; if (crash.over) crash.clean(); } };
+const village = (t, dt) => { heavens(dt); water.update(dt, { free: game?.state === 'FREE', busy: crash.on || crash.due }); places.update(dt); crash.update(dt); folk.update(t, dt, camera); spray.update(dt); if (folk.day !== today) { today = folk.day; if (crash.over) crash.clean(); } };
 async function villagers() {
   for (const id of Object.keys(DAY)) {
     const person = await (id === 'mallika' ? loadAnimal(id) : loadCharacter(id)).catch(e => console.warn('villager', id, e)); if (!person) continue; // the story goes on without them
@@ -155,7 +156,7 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; company(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render();
 };
-const handle = { game, sky, water, chatter, folk, villagers, village, crash, props, spray, morning, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+const handle = { game, sky, water, places, chatter, folk, villagers, village, crash, props, spray, morning, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 // ---- behind the loading screen: wait for every picture, build the shaders, draw the first frames, and choose how sharp to draw ----------------
 await loading.textures(); await loading.step(0.86, 'धूप और परछाईं उतर रही है'); stage.still(); props.spill.show(1); props.cycle.root.visible = true; // drawn once now, so the crash itself does not stutter
 renderer.setRenderTarget(composer.inputBuffer); const built = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await built; // built for the buffer the game really draws into
