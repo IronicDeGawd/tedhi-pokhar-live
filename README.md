@@ -84,6 +84,8 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/map.js` | The round map in the corner. `tools/mappic.mjs` retakes its picture after the village changes |
 | `public/episodes/ep1.json` | Episode 1 |
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
+| `src/sky.js` | Evening, night and rain, and when it rains |
+| `src/sounds.js` | Rain, thunder and crickets, made in code |
 | `src/stage.js` | Sun, shadows, contact shading, colour grade, picture levels |
 | `src/loading.js` | The loading screen's progress, and what it says if the download fails |
 | `src/title.js` | The title screen: play, continue or start again, and a warning when speaking cannot work |

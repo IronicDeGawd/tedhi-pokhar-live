@@ -3,7 +3,7 @@
 import { voiceFile } from './voices.js';
 let ctx; const after = ms => new Promise(ok => setTimeout(ok, ms)), kept = new Map();
 export const wake = () => { ctx ||= new AudioContext(); ctx.resume().catch(() => {}); }; // called from a press: phones allow sound only then
-
+export const audio = () => ctx; // for sounds that are not speech
 const unpack = data => new OfflineAudioContext(1, 1, 48000).decodeAudioData(data); // works before the player has pressed anything
 function fromFile(name) { // the sound, or null when there is no such file
   if (!kept.has(name)) kept.set(name, (async () => {
