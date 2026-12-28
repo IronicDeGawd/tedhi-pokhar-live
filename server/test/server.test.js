@@ -64,6 +64,13 @@ test('tell refuses anything but known ids before calling Sarvam', async () => {
   assert.equal((await post('/api/tell', 'x'.repeat(4001))).status, 413);
 });
 
+test('direct accepts only allowed ids, and one option needs no 105B', async () => {
+  assert.equal((await fetch(base + '/api/direct')).status, 405);
+  assert.equal((await post('/api/direct', JSON.stringify({ possible: ['fire'], day: 1, hour: 8 }))).status, 400);
+  const one = await post('/api/direct', JSON.stringify({ possible: ['crash'], day: 2, hour: 8 }));
+  assert.deepEqual(await one.json(), { event: 'crash' });
+});
+
 test('speak voices only game lines in the game voices', async () => {
   const line = JSON.parse(readFileSync('public/episodes/ep1.json', 'utf8')).ask;
   assert.equal((await post('/api/speak', JSON.stringify({ text: line, speaker: 'sunny', pace: 1.3 }))).status, 400, 'new pace');

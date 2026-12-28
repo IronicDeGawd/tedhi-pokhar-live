@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { loadEpisode, validEpisode, decisionRequest, confirmRequest, pickChoice, maybeChoice, pickConfirmed, allLines } from './episodes.js';
 import { hasKey, health, models, transcribe, decide, voice, chat, SarvamError } from './sarvam.js';
 import { badTell, lineRequest, badLine, clean, writtenLine, VOICES } from './tell.js';
+import { badDirect, directRequest, pickDirected } from './direct.js';
 import { fromGame, playerOf, limiter } from './guard.js';
 
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
@@ -20,6 +21,7 @@ const SPEAK_BUDGET_MS = 5500; // the game gives up at 6 s
 const allowAnswer = limiter(20, 10 * 60_000);
 const TELL_BUDGET_MS = 4000, LINE_BUDGET_MS = 1800; // 105B took 0.2-0.6 s and Bulbul 0.8-1.9 s when measured
 const allowTell = limiter(40, 10 * 60_000);
+const DIRECT_BUDGET_MS = 2000, allowDirect = limiter(60, 10 * 60_000); // a game hour is 20 s, so 30 asks in 10 minutes at most
 const AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4']);
 
 const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
@@ -129,6 +131,25 @@ async function tell(req, res) {
   json(res, 200, { text, audio, live });
 }
 
+// Which allowed event fits best. The game asks only when its own pick is not null, and uses that pick on {event:null}.
+async function direct(req, res) {
+  const t0 = Date.now();
+  const raw = await readBody(req, 4000);
+  if (!raw) return json(res, 413, { error: 'too_big' });
+  let b; try { b = JSON.parse(raw); } catch { return json(res, 400, { error: 'bad_json' }); }
+  const bad = badDirect(b);
+  if (bad) return json(res, 400, { error: bad });
+  if (!allowDirect(playerOf(req))) return json(res, 429, { error: 'too_many' });
+  if (b.possible.length === 1) return json(res, 200, { event: b.possible[0] });
+  let event = null;
+  if (hasKey() && models().line !== 'off') {
+    try { const reply = await chat(directRequest(b, models().line), t0 + DIRECT_BUDGET_MS); event = pickDirected(reply, b.possible); }
+    catch (e) { if (!(e instanceof SarvamError)) throw e; }
+  }
+  console.log(`[direct] ${b.possible.length} options -> ${event} ${Date.now() - t0}ms`);
+  json(res, 200, { event });
+}
+
 // The built game from dist/, on the same address as /api/*.
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
@@ -157,6 +178,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/api/health') return json(res, 200, health());
     if (req.method === 'POST' && url.pathname.startsWith('/api/') && !fromGame(req)) return json(res, 403, { error: 'not_from_game' });
     if (url.pathname === '/api/speak') return req.method === 'POST' ? await speak(req, res) : json(res, 405, { error: 'post_only' });
+    if (url.pathname === '/api/direct') return req.method === 'POST' ? await direct(req, res) : json(res, 405, { error: 'post_only' });
     if (url.pathname === '/api/tell') return req.method === 'POST' ? await tell(req, res) : json(res, 405, { error: 'post_only' });
     if (url.pathname === '/api/answer') return req.method === 'POST' ? await answer(req, res, url) : json(res, 405, { error: 'post_only' });
     if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'not_found' });

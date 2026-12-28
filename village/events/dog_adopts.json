@@ -1,0 +1,27 @@
+{
+  "id": "dog_adopts",
+  "context": "Nikhil was kind to the village dog. Now it follows him everywhere, and it chased Raju's cycle down the lane.",
+  "problem": [
+    "गाँव का कुत्ता अब आपके पीछे-पीछे चलता है।",
+    "आज वो राजू की साइकिल के पीछे भागा।"
+  ],
+  "needs": {
+    "facts": {
+      "fed_dog": true
+    }
+  },
+  "chance": {
+    "base": 0.5
+  },
+  "place": "lane",
+  "who": [
+    "dog",
+    "raju"
+  ],
+  "sets": {
+    "dog_follows": true,
+    "raju_anger": 0.3
+  },
+  "show": [],
+  "tell": "कुत्ता अब आपके पीछे चलता है, आज राजू की साइकिल के पीछे भागा।"
+}

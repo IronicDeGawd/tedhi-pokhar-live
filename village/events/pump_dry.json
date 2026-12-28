@@ -1,0 +1,28 @@
+{
+  "id": "pump_dry",
+  "context": "The handpump repair was put off and now it has run dry. Empty pots stand in a line at the pump.",
+  "problem": [
+    "हैंडपंप सूख गया है।",
+    "खाली बर्तन पंप के पास लाइन में पड़े हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "pump_put_off": true
+    }
+  },
+  "chance": {
+    "base": 0.4
+  },
+  "place": "pump",
+  "who": [
+    "savitri"
+  ],
+  "sets": {
+    "pump_dry": true,
+    "savitri_anger": 0.6
+  },
+  "show": [
+    "pots_queue"
+  ],
+  "tell": "हैंडपंप सूख गया, खाली बर्तन लाइन में पड़े हैं।"
+}

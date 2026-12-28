@@ -1,0 +1,27 @@
+{
+  "id": "shivnath_stops",
+  "context": "Shivnath is very angry. He sits in front of the shut panchayat door and no work can be done.",
+  "problem": [
+    "शिवनाथ बहुत नाराज़ हैं।",
+    "वो पंचायत के बंद दरवाज़े के आगे बैठ गए हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "shivnath_anger": 0.8
+    }
+  },
+  "chance": {
+    "base": 0.5
+  },
+  "place": "panchayat",
+  "who": [
+    "shivnath"
+  ],
+  "sets": {
+    "panchayat_stopped": true
+  },
+  "show": [
+    "door_shut"
+  ],
+  "tell": "शिवनाथ पंचायत के बंद दरवाज़े के आगे बैठ गए, आज कोई काम नहीं होगा।"
+}

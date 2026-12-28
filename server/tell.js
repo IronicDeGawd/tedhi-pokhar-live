@@ -26,6 +26,8 @@ const ASK = {
 };
 
 const id = v => typeof v === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(v);
+// A fact id, or an event id (why() chains go through events), to the sentence behind it.
+export const sentence = f => (Object.hasOwn(WORDS.facts, f) && WORDS.facts[f]) || (Object.hasOwn(WORDS.events, f) && WORDS.events[f]) || null;
 
 // Checks the browser's request. Returns an error code, or null when it is fine.
 export function badTell(b) {
@@ -35,7 +37,7 @@ export function badTell(b) {
   if (b.event != null && !(id(b.event) && Object.hasOwn(WORDS.events, b.event))) return 'bad_event';
   if (b.choice != null && !(id(b.choice) && Object.hasOwn(WORDS.choices, b.choice))) return 'bad_choice';
   if (b.heard != null && (typeof b.heard !== 'string' || b.heard.length > MAX_HEARD)) return 'bad_heard';
-  if (b.facts != null && (!Array.isArray(b.facts) || b.facts.length > MAX_FACTS || !b.facts.every(f => id(f) && Object.hasOwn(WORDS.facts, f)))) return 'bad_facts';
+  if (b.facts != null && (!Array.isArray(b.facts) || b.facts.length > MAX_FACTS || !b.facts.every(f => id(f) && sentence(f)))) return 'bad_facts';
   if (b.mood != null && !MOODS.includes(b.mood)) return 'bad_mood';
   return null;
 }
@@ -47,7 +49,7 @@ export const causes = facts => !facts?.length ? [] : facts.length <= 2 ? [...fac
 // A name the player said in English ("Raju") counts as said.
 function material(b) {
   const heard = (b.heard || '').toLowerCase(), said = Object.entries(WORDS.names).filter(([k]) => heard.includes(k)).map(([, n]) => n);
-  return [WORDS.names[b.who], WORDS.names.nikhil, b.event && WORDS.events[b.event], b.choice && WORDS.choices[b.choice], ...causes(b.facts).map(f => WORDS.facts[f]), b.heard || '', ...said].filter(Boolean).join(' ');
+  return [WORDS.names[b.who], WORDS.names.nikhil, b.event && WORDS.events[b.event], b.choice && WORDS.choices[b.choice], ...causes(b.facts).map(sentence), b.heard || '', ...said].filter(Boolean).join(' ');
 }
 
 export function lineRequest(b, model) {
@@ -64,7 +66,7 @@ export function lineRequest(b, model) {
     b.kind === 'chat' ? 'You may ask one question.' : 'Do not ask any question.',
     'Reply with the line only, no quotes and no explanation.',
   ].join('\n');
-  const known = causes(b.facts).map((f, i) => `${b.kind === 'why' ? `Cause ${i + 1}` : 'You know'}: ${WORDS.facts[f]}`);
+  const known = causes(b.facts).map((f, i) => `${b.kind === 'why' ? `Cause ${i + 1}` : 'You know'}: ${sentence(f)}`);
   const user = [
     b.choice && `Nikhil's decision: ${WORDS.choices[b.choice]}`,
     ...(b.kind === 'why' ? known : []),
@@ -99,6 +101,6 @@ export function writtenLine(b) {
     if (existsSync(file)) { const tell = JSON.parse(readFileSync(file, 'utf8')).tell; if (typeof tell === 'string' && tell) return tell; }
     return WORDS.events[b.event];
   }
-  if ((b.kind === 'why' || b.kind === 'news') && b.facts?.length) return causes(b.facts).map(f => WORDS.facts[f]).join(' ');
+  if ((b.kind === 'why' || b.kind === 'news') && b.facts?.length) return causes(b.facts).map(sentence).join(' ');
   return WORDS.fallback[b.kind];
 }
