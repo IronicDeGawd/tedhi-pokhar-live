@@ -44,18 +44,18 @@ Positions are the centre of each place, as `(x, z)`.
 |---|---|---|
 | Nikhil, 25 | Player, panchayat secretary | Built, rigged, face works |
 | Pintu, 22 | Office assistant. Brings the problems, walks with the player | Built, rigged, face works |
-| Shivnath, late 50s | Pradhan's husband | Lives his day in the village. No voice yet |
-| Gupta ji, 50 | Tent house owner, rival | Lives his day in the village. No voice yet |
-| Savitri Devi, 50s | Elected pradhan | Lives her day in the village. No voice yet |
-| Girdhari, 45 | Deputy pradhan, tea stall | Lives his day in the village. No voice yet |
-| Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Lives his day in the village, on his cycle. No voice yet |
+| Shivnath, late 50s | Pradhan's husband | Lives his day in the village. Speaks Hindi lines recorded with Bulbul |
+| Gupta ji, 50 | Tent house owner, rival | Lives his day in the village. Speaks Hindi lines recorded with Bulbul |
+| Savitri Devi, 50s | Elected pradhan | Lives her day in the village. Speaks Hindi lines recorded with Bulbul |
+| Girdhari, 45 | Deputy pradhan, tea stall | Lives his day in the village. Speaks Hindi lines recorded with Bulbul |
+| Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Lives his day in the village, on his cycle. Speaks Hindi lines recorded with Bulbul |
 | Suman, 28 | Handpump mechanic | Not built |
 | Kiran, 23 | Shivnath's daughter, bride | Not built |
 | Mallika | Buffalo | Built, rigged. Bath, pond and back home each day. Can also charge |
 
 **The morning after Episode 1.** When the closing card is put away it is the next morning, and you stand west of the crossing. If the chairs were sent back or used for a meeting, Shivnath has been insulted: he scrubs Mallika roughly, she bolts, Raju swerves into the tea stall, and he and Girdhari argue over the glasses. The mess stays until the next day. If the chairs stayed, it is an ordinary morning. This is fixed for now; the village brain will decide it with facts and chance.
 
-The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). The light does not change with the hour yet. Until the others have voices, Pintu presents the problem and speaks about them.
+The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). The light does not change with the hour yet. Villagers greet you, talk to each other and argue when something happens (`public/village/talk.json`). Pintu presents the problems.
 
 Switched off on 27 December 2026, not deleted: Lallan, the reporter, and the studio anchor. A news channel has no reason to come to a new secretary. His problems reach him through the man who works for him.
 
