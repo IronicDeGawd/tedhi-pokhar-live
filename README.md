@@ -86,6 +86,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
 | `src/sky.js` | Evening, night and rain, and when it rains |
 | `src/places.js` | The temple and its bell, Raju's repair corner, and what people hold while they work |
+| `src/events.js` | The village's own stories on the days after: the bill, the strike, the poles, two camps at the tea stall, pakoras, a power cut. `eventAt()` is a stand-in calendar for the village brain |
 | `src/water.js` | The handpump: its handle, the water, the pots, and the mornings it runs dry |
 | `src/sounds.js` | Rain, thunder, crickets and the handpump, made in code |
 | `src/stage.js` | Sun, shadows, contact shading, colour grade, picture levels |
