@@ -1,7 +1,8 @@
 // The ?dev panel: live speed numbers, and switches for everything that costs time.
 import { LEVELS } from './stage.js';
+import { EVENTS } from './events.js';
 
-export function createPanel({ stage, speed, world, sky, water: well }) {
+export function createPanel({ stage, speed, world, sky, water: well, events }) {
   const { renderer: R, composer, ao, sun, shade } = stage, info = R.info, water = world.group.userData.water, plants = []; world.group.traverse(o => { if (o.isInstancedMesh) plants.push(o); });
   info.autoReset = false; // count the whole frame, not just its last pass
   const gl = R.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), card = String((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || 'unknown').replace(/^ANGLE \(|\)$/g, '').slice(0, 60);
@@ -18,6 +19,7 @@ export function createPanel({ stage, speed, world, sky, water: well }) {
   row('Pond mirror', [['some', 'when needed'], ['1', 'every frame'], ['off', 'hide pond']], 'some', v => { water.visible = v !== 'off'; water.userData.every = v === '1' ? 1 : 0; });
   row('Edge smoothing', [['on', 'on'], ['off', 'off']], 'on', v => { const p = composer.passes, last = p[p.length - 1]; last.enabled = v === 'on'; p[p.length - 2].renderToScreen = v !== 'on'; });
   row('Handpump', [['', 'by the day'], ['good', 'works'], ['cough', 'coughs'], ['dry', 'dry']], '', v => { well.fixed = v || null; });
+  row('Event', [['', 'by the day'], ['-', 'none'], ...Object.entries(EVENTS).map(([n, e]) => [n, `${n} (${e.hours[0]} to ${e.hours[1]})`])], '', v => { events.fixed = v ? v.replace('-', '') : null; });
   row('Sky',[['', 'by the clock'], ['12,0', 'day'], ['15,1', 'rain'], ['18.2,0', 'sunset'], ['20.5,0', 'night'], ['20.5,1', 'night rain']], '', v => { const [hour, rain] = v.split(',').map(Number); sky.fixed = v ? { hour, rain } : null; });
   row('Plants',[['on', 'on'], ['off', 'off']], 'on', v => { for (const o of plants) o.visible = v === 'on'; shade.stale = true; });
   let gaps = [], work = 0, last = 0, since = 0;
