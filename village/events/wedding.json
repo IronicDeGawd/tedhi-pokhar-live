@@ -1,0 +1,23 @@
+{
+  "id": "wedding",
+  "big": true,
+  "day": 3,
+  "hour": 18,
+  "lasts": 2,
+  "context": "Kiran's wedding. The whole village gathers at Gupta ji's tent house.",
+  "problem": [
+    "आज किरण की शादी है।",
+    "पूरा गाँव गुप्ता जी के टेंट हाउस पर इकट्ठा है।"
+  ],
+  "needs": {},
+  "chance": {
+    "base": 1
+  },
+  "place": "tent_house",
+  "who": [],
+  "sets": {
+    "wedding_held": true
+  },
+  "show": [],
+  "tell": "आज किरण की शादी है, पूरा गाँव टेंट हाउस पर है।"
+}

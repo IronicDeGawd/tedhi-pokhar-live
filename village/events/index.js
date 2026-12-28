@@ -9,5 +9,10 @@ import gupta_bill from './gupta_bill.json' with { type: 'json' };
 import shivnath_stops from './shivnath_stops.json' with { type: 'json' };
 import goats_office from './goats_office.json' with { type: 'json' };
 import dog_adopts from './dog_adopts.json' with { type: 'json' };
+// The fixed big days (big: true): they happen on their day and hour whatever the chance.
+import wedding from './wedding.json' with { type: 'json' };
+import mla_visit from './mla_visit.json' with { type: 'json' };
+import verdict from './verdict.json' with { type: 'json' };
 
-export const EVENTS = Object.fromEntries([crash, rain_chairs, rain_no_seats, pump_dry, mallika_missing, powercut, gupta_bill, shivnath_stops, goats_office, dog_adopts].map(e => [e.id, e]));
+export const EVENTS = Object.fromEntries([crash, rain_chairs, rain_no_seats, pump_dry, mallika_missing, powercut, gupta_bill, shivnath_stops, goats_office, dog_adopts, wedding, mla_visit, verdict].map(e => [e.id, e]));
+export const BIG_DAYS = Object.values(EVENTS).filter(e => e.big);

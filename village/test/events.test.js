@@ -10,10 +10,13 @@ const PLACES = ['panchayat', 'stall', 'tent_house', 'shed', 'pump', 'pond', 'pee
 const SHOW = ['cycle_down', 'glasses_broken', 'puddles', 'chairs_wet', 'pots_queue', 'shed_open', 'bulbs_off', 'door_shut', 'crowd_stall', 'files_chewed'];
 const IDS = ['pintu', 'shivnath', 'girdhari', 'gupta', 'savitri', 'raju', 'mallika', 'dog', 'goats', 'hens'];
 
-test('the ten first events from the PDF, one file each, all listed', () => {
-  assert.deepEqual(Object.keys(EVENTS).sort(), [...FIRST].sort());
+const BIG = ['wedding', 'mla_visit', 'verdict'];
+
+test('the ten first events and the three big days, one file each, all listed', () => {
+  assert.deepEqual(Object.values(EVENTS).filter(e => !e.big).map(e => e.id).sort(), [...FIRST].sort());
+  assert.deepEqual(Object.values(EVENTS).filter(e => e.big).map(e => [e.id, e.day]), [['wedding', 3], ['mla_visit', 5], ['verdict', 7]]);
   const files = readdirSync(new URL('../events/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => f.replace('.json', ''));
-  assert.deepEqual(files.sort(), [...FIRST].sort());
+  assert.deepEqual(files.sort(), [...FIRST, ...BIG].sort());
 });
 
 test('every event has the agreed fields with known values', () => {

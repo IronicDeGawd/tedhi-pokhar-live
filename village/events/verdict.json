@@ -1,0 +1,22 @@
+{
+  "id": "verdict",
+  "big": true,
+  "day": 7,
+  "hour": 18,
+  "lasts": 3,
+  "context": "At the end of the week the village gives its verdict on Nikhil, and his transfer letter arrives.",
+  "problem": [
+    "आज गाँव अपना फ़ैसला सुनाएगा।",
+    "और आपका तबादले का पत्र भी आ गया है।"
+  ],
+  "needs": {},
+  "chance": {
+    "base": 1
+  },
+  "place": "panchayat",
+  "who": [],
+  "sets": {},
+  "show": [],
+  "tell": "आज गाँव अपना फ़ैसला सुनाएगा, आपका पत्र भी आ गया है।",
+  "verdict": true
+}

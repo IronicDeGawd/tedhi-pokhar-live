@@ -3,7 +3,7 @@
 // Code decides what is true here; 105B only words it (server/tell.js).
 import { ROUTINES, PEOPLE, versionOf, orderAt } from './routines.js';
 import { RULES, TEMPER, FADE, DECISIONS, WITNESS } from './rules.js';
-import { EVENTS } from './events/index.js';
+import { EVENTS, BIG_DAYS } from './events/index.js';
 
 const FIRST_HOUR = 6, LAST_HOUR = 21, LAST_DAY = 7;
 const IDS = Object.keys(ROUTINES);
@@ -93,10 +93,13 @@ export function createVillage({ seed = 1, saved } = {}) {
     }
   }
 
+  // On a big day everyone comes to its place for its hours.
+  const gathering = () => BIG_DAYS.find(e => e.day === s.day && s.hour >= e.hour && s.hour < e.hour + e.lasts);
+
   function orders() {
-    const who = {};
+    const who = {}, big = gathering();
     for (const id of IDS) {
-      const o = orderAt(id, versionOf(id, s.facts, s.weather), s.hour);
+      const o = big && PEOPLE.includes(id) ? { place: big.place, doing: s.hour === big.hour ? 'walk' : 'sit', mood: 'calm' } : orderAt(id, versionOf(id, s.facts, s.weather), s.hour);
       if (s.facts[`${id}_anger`] >= 0.5 && o.doing !== 'sleep') o.mood = 'annoyed';
       if (s.saw[id] === `${s.day}:${s.hour - 1}` && o.doing !== 'sleep') o.mood = 'surprised';
       who[id] = o;
@@ -145,6 +148,8 @@ export function createVillage({ seed = 1, saved } = {}) {
       if (s.happened.some(h => h.event === e.id) && !e.repeat) continue;
       if (!(e.who || []).every(id => who[id]?.place === e.place && who[id].doing !== 'sleep')) continue;
       if (e.hours && (s.hour < e.hours[0] || s.hour > e.hours[1])) continue;
+      if (e.big && (s.day !== e.day || s.hour !== e.hour)) continue;
+      if (!e.big && gathering()) continue; // nothing else happens while the village is gathered
       if (!holds(e.needs, ctx)) continue;
       const c = chanceOf(e, ctx);
       if (c.chance <= 0) continue;
@@ -155,10 +160,20 @@ export function createVillage({ seed = 1, saved } = {}) {
   }
 
   function roll(possible) {
+    const big = possible.find(id => EVENTS[id].big);
+    if (big) return big;
     const r = nextRandom(s), total = possible.reduce((t, id) => t + s.chances[id].chance, 0), scale = Math.max(1, total);
     let at = 0;
     for (const id of possible) if (r < (at += s.chances[id].chance / scale)) return id;
     return null;
+  }
+
+  // The verdict (skeleton, content to be agreed): each villager is for Nikhil unless still angry. The balance is for minus against.
+  function giveVerdict() {
+    const against = PEOPLE.filter(id => (s.facts[`${id}_anger`] || 0) >= 0.5), votes = PEOPLE.length - 2 * against.length;
+    setFact('verdict_balance', votes, ['verdict']);
+    setFact('verdict_against', against.join(' '), ['verdict']);
+    setFact('verdict_outcome', votes >= 4 ? 'good' : votes >= 0 ? 'mixed' : 'bad', ['verdict']);
   }
 
   function result(news = []) {
@@ -202,6 +217,7 @@ export function createVillage({ seed = 1, saved } = {}) {
       s.happened.push({ event, day: s.day, hour: s.hour });
       setFact(event, true, s.chances[event]?.because || []);
       apply(e.sets, [event]);
+      if (e.verdict) giveVerdict();
       for (const id of IDS) if (s.who[id]?.place === e.place || (e.who || []).includes(id)) {
         know(id, event); for (const f of Object.keys(e.sets || {})) if (typeof e.sets[f] === 'boolean') know(id, f);
         s.saw[id] = `${s.day}:${s.hour}`;

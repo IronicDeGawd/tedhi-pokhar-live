@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createVillage } from '../engine.js';
-import { EVENTS } from '../events/index.js';
+import { EVENTS, BIG_DAYS } from '../events/index.js';
 import { PEOPLE } from '../routines.js';
 import { sentence } from '../../server/tell.js';
 
@@ -46,8 +46,23 @@ test('no routine gets stuck: every villager goes to at least two places and does
   }
 });
 
+// Big-day gatherings bring everyone to one place; those places need more spots in src/folk.js (Aditya's side).
+const gathered = h => BIG_DAYS.some(e => e.day === h.day && h.hour >= e.hour && h.hour < e.hour + e.lasts);
+
+test('the big days come on their day in every game, and the week ends with a verdict', () => {
+  for (const g of games) {
+    for (const e of BIG_DAYS) assert.ok(g.v.save().happened.some(x => x.event === e.id && x.day === e.day && x.hour === e.hour), `${e.id} in game`);
+    const f = g.v.save().facts;
+    assert.ok(['good', 'mixed', 'bad'].includes(f.verdict_outcome) && Number.isInteger(f.verdict_balance));
+    const wed = g.hours.find(h => h.day === 3 && h.hour === 19);
+    for (const id of PEOPLE) assert.equal(wed.who[id].place, 'tent_house');
+  }
+  const outcomes = new Set(games.map(g => g.v.save().facts.verdict_outcome));
+  assert.ok(outcomes.size >= 2, `verdicts seen: ${[...outcomes]}`);
+});
+
 test('no two villagers stand in the same spot: never more people at a place than it has spots', () => {
-  for (const g of games) for (const h of g.hours) {
+  for (const g of games) for (const h of g.hours.filter(h => !gathered(h))) {
     const at = {};
     for (const id of PEOPLE) { const p = h.who[id].place; if (SPOTS[p]) at[p] = (at[p] || 0) + 1; }
     for (const [p, n] of Object.entries(at)) assert.ok(n <= SPOTS[p], `day ${h.day} ${h.hour}:00 ${n} people at ${p}`);
