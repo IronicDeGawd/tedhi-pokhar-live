@@ -14,16 +14,20 @@ export const PLACES = {
   tent_house: [[3.8, 3.2, 6, 5], [3.2, 4.7, 6, 5]], pump: [[-3.15, -3.8, -3.63, -3.67], [-2.1, -2.3, -3.1, -2.7]], pump_line: [[-1.75, -1.5, -1.6, -0.4], [-1.6, -0.4, -1.75, -1.5], [-2.5, 0.35, -3.1, -2.7]], /* the first spot at the pump is at its handle */ peepal: [[2.0, -7.0, 0.9, -9.9], [0.3, -6.8, 0.9, -9.9]],
   mandir: [[9.05, -1.0, 11, -1.0]], repair: [[-2.18, 10.9, -1.5, 10.9]], stall_girdhari: [[6.9, -3.35, 6.0, -1.0]], // he makes tea beside the stove, facing whoever comes
   stall_dry: [[5.4, -2.6, 6.9, -3.0], [7.3, -2.65, 6.2, -2.8], [6.1, -3.1, 5.8, -1]], stall_dry_girdhari: [[6.9, -3.35, 6.0, -1.0]], // under the stall's roof, the far end first so nobody blocks the way in. Girdhari stays by his stove
-  wed_dance: [[-4.9, 0.85, -3, 0.85], [-5.8, 0.6, -4.4, 0.7]], wed_clap: [[-4.0, 0.05, -4.9, 0.85], [-3.9, 1.6, -4.9, 0.85], [-4.9, -0.2, -4.9, 0.85]], wed_row: [[-4.7, 0.45, -3.6, 0.45], [-3.6, 0.45, -4.7, 0.45]], wed_side: [[-4.2, 1.45, -4.2, 0.45], [-5.5, 0.0, -4.2, 0.45], [-5.9, 1.1, -4.2, 0.45]], // under the wedding canopy: see wedding.js
-  wed_left: [[-5.75, 0.55, -5.65, -0.1], [-4.85, 0.55, -4.95, -0.1]], wed_right: [[-5.75, 1.35, -5.65, 2.0], [-4.85, 1.35, -4.95, 2.0]], wed_between: [[-3.9, 0.95, -5.3, 0.95]], push: [[0.4, 8.72, 0.4, 6], [1.1, 8.72, 1.1, 6]], push_call: [[2.7, 6.6, 1.2, 7.2], [-0.3, 7.6, 1.2, 7.2]], // two sides that eat back to back; and the groom's car
+  wed_dance: [[-4.9, 0.85, -3, 0.85], [-5.8, 0.6, -4.4, 0.7]], wed_clap: [[-4.0, 0.05, -4.9, 0.85], [-3.4, 1.7, -4.9, 0.85], [-4.9, -0.2, -4.9, 0.85]], wed_row: [[-4.7, 0.45, -3.6, 0.45], [-3.6, 0.45, -4.7, 0.45]], wed_side: [[-4.2, 1.45, -4.2, 0.45], [-5.5, 0.0, -4.2, 0.45], [-5.9, 1.1, -4.2, 0.45]], // under the wedding canopy: see wedding.js
+  wed_left: [[-5.75, 0.55, -5.65, -0.1], [-4.85, 0.55, -4.95, -0.1]], wed_right: [[-5.75, 1.35, -5.65, 2.0], [-4.85, 1.35, -4.95, 2.0]], wed_between: [[-3.8, 1.4, -5.3, 1.1]], push: [[0.4, 8.72, 0.4, 6], [1.1, 8.72, 1.1, 6]], push_call: [[2.7, 6.6, 1.2, 7.2], [-0.3, 7.6, 1.2, 7.2]], // two sides that eat back to back; and the groom's car
   mla_front: [[0.8, 0.2, 1.1, 2], [1.6, 0.1, 1.3, 2]], mla_side: [[-0.4, 1.7, 1.2, 2.6], [-0.7, 4.4, 1.2, 3.4], [-1.0, 3.0, 1.2, 3.0]], mla_window: [[0.05, 3.45, 1.2, 3.45]], // round the MLA's car: see mla.js
   rent: [[3.8, 3.2, 3.2, 4.7], [3.2, 4.7, 3.8, 3.2]], // in front of the tent house
   read_out: [[-5.4, -2.3, -5.3, -0.5]], read_to: [[-6.3, -0.8, -5.4, -2.3], [-5.5, -0.5, -5.4, -2.3], [-4.6, -0.7, -5.4, -2.3], [-3.9, -1.4, -5.4, -2.3]], // the letter is read from the panchayat's step
+  pump_fix: [[-3.65, -2.25, -3.1, -2.7]], // Suman kneels at the foot of the pump
+  wed_kiran: [[-4.45, 1.55, -3.5, 0.4]], wed_kiran_dry: [[-4.15, -0.22, -4.15, 1.0]], wed_kiran_split: [[-3.9, 0.5, -4.9, 1.3]], wed_kiran_gate: [[-3.2, 0.95, 1.2, 6.5]], // the bride, always where you can see her: dancing beside her father, between the two who quarrel, in front of the two tables, and looking out for the car
   camp_a: [[3.0, -0.5, 2.3, 0.1], [2.3, 0.1, 3.0, -0.5]], camp_b: [[7.2, -1.0, 7.7, -1.7], [7.7, -1.7, 7.2, -1.0]], stall_front: [[6.8, -0.8, 5.6, -0.7], [5.6, -0.7, 6.8, -0.8]], feast: [[5.6, 0.95, 5.6, 0.2], [4.85, 0.2, 5.6, 0.2], [5.6, -0.55, 5.6, 0.2]], feast_raju: [[6.35, 0.2, 5.6, 0.2]], /* room for his cycle behind him */ // two camps, two people talking, and a plate or a lantern in the middle: see events.js
   shed_dry: [[-10.35, -0.75, -8, 0.4]], // under Mallika's roof
   shed: [[-8.5, -0.47, -8.5, 0.42], [-7.0, 1.6, -8.4, 0.42]], pond: [[-9.0, -1.3, -14, -6]], lane: [[0.4, 13.4, 0.4, 0], [0.6, -5, 0.6, 9]], fields: [[17, 9, 30, 12]],
   home_shivnath: [[-6.0, 2.4, -8, 6]], home_savitri: [[-6.0, 2.4, -8, 6]], home_girdhari: [[11.8, -5.5, 14, -7]], home_gupta: [[4.6, 9.8, 7, 7]], home_raju: [[-9.6, 12.4, -13, 12]], home_mallika: [[-10.8, 0.05, -13, 0.05]],
+  home_suman: [[-9.6, 12.4, -13, 12]], home_kiran: [[-6.0, 2.4, -8, 6]], home_mla: [[-0.05, 4.0, -0.9, 3.0]], // the MLA lives in his car: see mla.js
 };
+export const GUESTS = ['suman', 'kiran', 'mla']; // people without a day of their own. They stay out of sight until something needs them: a bad pump, the wedding, the visit
 // From this hour on: [hour, place, doing, mood]
 export const DAY = {
   shivnath: [[6, 'shed', 'wash_buffalo', 'calm'], [9, 'panchayat', 'stand', 'annoyed'], [13, 'peepal', 'stand', 'calm'], [16, 'stall', 'talk', 'warm'], [20, 'home_shivnath', 'sleep']],
@@ -35,18 +39,19 @@ export const DAY = {
 };
 const PACE = { shivnath: 1.05, savitri: 1.1, girdhari: 1.0, gupta: 1.15, raju: 1.5, mallika: 0.8 }, WIDE = { mallika: 0.95 }, SLIM = 0.3, RIDER = 'raju', RIDE = 2.3; // Raju goes everywhere by cycle, at this many metres a second
 const UPSET = { shivnath: 'annoyed', mallika: 'annoyed' }; // the moods of the bath when Shivnath has been insulted
-const RAIN = { shivnath: ['shed_dry', 'stand', 'doubtful'], savitri: ['home_savitri', 'sleep'], girdhari: ['stall_dry', 'make_tea', 'warm'], gupta: ['stall_dry', 'talk', 'annoyed'], raju: ['stall_dry', 'talk', 'worried'], mallika: ['shed', 'stand', 'calm'] }; // everyone runs for a roof, except Mallika, who likes it
+const RAIN = { shivnath: ['shed_dry', 'stand', 'doubtful'], savitri: ['home_savitri', 'sleep'], girdhari: ['stall_dry', 'make_tea', 'warm'], gupta: ['stall_dry', 'talk', 'annoyed'], raju: ['stall_dry', 'talk', 'worried'], suman: ['home_suman', 'sleep'], mallika: ['shed', 'stand', 'calm'] }; // everyone runs for a roof, except Mallika, who likes it
 const KEEPS = new Set(['push_car', 'dance', 'clap', 'read']); // what they go on doing even while they speak
 const RACKS = { wed_: { x: -1.7, z: 2.45, yaw: 0.3, near: 4.2 }, push: { x: -1.3, z: 8.9, yaw: 0.2, near: 2.4 }, mla_: { x: -2.0, z: 5.2, yaw: 0.2, near: 2.6 }, read_: { x: -2.8, z: 0.4, yaw: -0.8, near: 2.8 } }; // Raju does not cycle into a wedding: he leaves it here, or wherever he is `near` metres before his place, and walks the last bit
 export const TIGHT = new Set(['push', 'wed_left', 'wed_right', 'stall_dry','pump', 'repair', 'stall_girdhari', 'stall_dry_girdhari']); // places people squeeze into
-const snug = b => TIGHT.has(b.place) || TIGHT.has(`${b.place}_${b.id}`), WORK = { make_tea: 'brew', count_chairs: 'count', pray: 'pray', mend: 'mend', show_bill: 'page', sign: 'page', whisper: 'whisper', feast: 'feast', huddle: 'huddle', dance: 'dance', clap: 'clap', push_car: 'push', dine: 'dine', read: 'read' }, SEEDED = new Set(['argue', 'whisper', 'feast', 'dance', 'clap', 'push', 'dine']); // what the body does for each kind of work: see acts.js
+const snug = b => TIGHT.has(b.place) || TIGHT.has(`${b.place}_${b.id}`), WORK = { wave: 'wave',make_tea: 'brew', count_chairs: 'count', pray: 'pray', mend: 'mend', show_bill: 'page', sign: 'page', whisper: 'whisper', feast: 'feast', huddle: 'huddle', dance: 'dance', clap: 'clap', push_car: 'push', dine: 'dine', read: 'read' }, SEEDED = new Set(['argue', 'whisper', 'feast', 'dance', 'clap', 'push', 'dine']); // what the body does for each kind of work: see acts.js
 function thirst(who, hour, water) { // what a bad pump does to the day: one more try before lunch while it coughs, and a line of empty pots once it is dry
-  if (water === 'cough' && hour >= 11 && hour < 13) who.savitri = { place: 'pump', doing: 'pump_water', mood: 'worried' }; if (water !== 'dry') return;
+  if (water === 'cough' && hour >= 11 && hour < 13) who.savitri = { place: 'pump', doing: 'pump_water', mood: 'worried' };
+  if ((water === 'cough' && hour >= 11 && hour < 13) || (water === 'dry' && hour >= 13 && hour < 15.5)) who.suman = { place: 'pump_fix', doing: 'mend', mood: 'doubtful' }; if (water !== 'dry') return;
   if (who.shivnath.doing === 'wash_buffalo') who.shivnath = { place: 'shed', doing: 'stand', mood: 'annoyed' }; if (hour < 7 || hour >= 10) return; const fight = hour >= 8.4;
   who.savitri = { place: 'pump', doing: 'pump_water', mood: 'worried' }; who.girdhari = { place: 'pump_line', doing: fight ? 'argue' : 'stand', mood: fight ? 'annoyed' : 'worried' }; if (who.gupta.doing !== 'sleep') who.gupta = { place: 'pump_line', doing: fight ? 'argue' : 'stand', mood: 'annoyed' };
 }
 export const ordersAt = (hour, upset = false, rain = false, water = 'good') => { const who = calm(hour); thirst(who, hour, water); if (rain) for (const [id, [place, doing, mood = 'calm']] of Object.entries(RAIN)) if (who[id].doing !== 'sleep') who[id] = { place, doing, mood }; if (upset) for (const [id, mood] of Object.entries(UPSET)) if (who[id].place === 'shed') who[id].mood = mood; return who; };
-const calm = hour => Object.fromEntries(Object.entries(DAY).map(([id, list]) => { const [, place, doing, mood = 'calm'] = list.findLast(l => l[0] <= hour) || list[list.length - 1]; return [id, { place, doing, mood }]; }));
+const calm = hour => Object.fromEntries([...GUESTS.map(id => [id, [[0, `home_${id}`, 'sleep']]]), ...Object.entries(DAY)].map(([id, list]) => { const [, place, doing, mood = 'calm'] = list.findLast(l => l[0] <= hour) || list[list.length - 1]; return [id, { place, doing, mood }]; }));
 
 export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], quiet = () => [] }) { // solid: things that never move ({ x, z, r }); you: people who are not villagers ({ pos }); quiet: spots the story needs empty ({ x, z, r })
   const { n, s } = nav, X = i => nav.x0 + i * s, Z = j => -(nav.y0 + j * s), I = x => clamp(Math.round((x - nav.x0) / s), 0, n - 1), J = z => clamp(Math.round((-z - nav.y0) / s), 0, n - 1);
@@ -140,7 +145,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
       const turnOf = folk.speaker ? folk.speaker === b.id : partners.length > 1 && !(me && Math.hypot(dx, dz) < 9) && partners[Math.floor(t / 4) % partners.length] === b && t % 4 < 3; // whoever is really speaking. Far away, people standing together only look as if they were
       p.actor.speed = speed; p.actor.gestureGoal = act ? 0 : turnOf ? 0.8 : busy ? 0.35 + 0.35 * Math.sin(t * 1.7 + b.seed) : 0; p.actor.aimLook.set(look, b.arrived && b.doing === 'pray' ? 0.35 : 0); p.face.talking = turnOf; p.face.mood = b.mood;
     } else { p.speed = speed; p.look += (clamp(look, -0.6, 0.6) - p.look) * Math.min(1, dt * 2); const low = b.graze ? 1 : b.arrived && b.doing === 'graze' && !near ? 0.5 + 0.5 * Math.sign(Math.sin(t * 0.25 + 1)) : 0; p.head += (low - p.head) * Math.min(1, dt * 1.2); p.rough += ((b.mood === 'annoyed' ? 1 : 0) - p.rough) * Math.min(1, dt * 2); }
-    p.root.position.copy(b.pos); p.root.position.y += b.lift; p.root.rotation.y = b.yaw; p.update(t + b.seed, dt, camera);
+    p.root.position.copy(b.pos); p.root.position.add(b.shift); p.root.position.y += b.lift; p.root.rotation.y = b.yaw; p.update(t + b.seed, dt, camera);
     if (p.actor && b.arrived && !b.act) folk.tools?.[WORK[b.doing]]?.(b, p.actor);
     if (b.load && folk.pot) { p.actor.b.head.getWorldPosition(folk.pot.position); folk.pot.position.y += 0.2; folk.pot.rotation.y = b.yaw; carried = true; }
   }
@@ -165,7 +170,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
     },
     get blocks() { return bodies().concat(solid, extra); },
     add(id, person) { // everyone starts at their own door
-      const [x, z] = PLACES[`home_${id}`][0], b = { id, person, pos: new T.Vector3(x, floor(x, z) ?? 0.05, z), yaw: 0, speed: 0, pace: PACE[id] || 1.1, out: false, arrived: true, place: `home_${id}`, slot: 0, face: PLACES[`home_${id}`][0].slice(2), doing: 'sleep', mood: 'calm', ghost: 0, ask: 0, lateBy: 0, seed: all.size * 1.37, act: null, on: 0, lift: 0, ride: 0, tilt: 0, force: 0, drip: 0, laps: 0, script: null, held: false, hurry: null, walkAct: null, graze: false, riding: false, load: false, grip: null };
+      const [x, z] = PLACES[`home_${id}`][0], b = { id, person, pos: new T.Vector3(x, floor(x, z) ?? 0.05, z), yaw: 0, speed: 0, pace: PACE[id] || 1.1, out: false, arrived: true, place: `home_${id}`, slot: 0, face: PLACES[`home_${id}`][0].slice(2), doing: 'sleep', mood: 'calm', ghost: 0, ask: 0, lateBy: 0, seed: all.size * 1.37, act: null, on: 0, lift: 0, shift: new T.Vector3(), /* where he is drawn, away from where he stands */ ride: 0, tilt: 0, force: 0, drip: 0, laps: 0, script: null, held: false, hurry: null, walkAct: null, graze: false, riding: false, load: false, grip: null };
       const r = route(id, 0.75, 9.2, x, z).path.at(-1); if (r) b.pos.set(r[0], floor(...r) ?? 0.05, r[1]); all.set(id, b); if (id === RIDER) park(b); return b;
     },
     update(t, dt, camera) {

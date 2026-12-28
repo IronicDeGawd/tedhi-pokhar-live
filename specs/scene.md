@@ -51,15 +51,16 @@ Positions are the centre of each place, as `(x, z)`.
 | Savitri Devi, 50s | Elected pradhan | Lives her day in the village. Speaks Hindi lines recorded with Bulbul |
 | Girdhari, 45 | Deputy pradhan, tea stall | Lives his day in the village. Speaks Hindi lines recorded with Bulbul |
 | Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Lives his day in the village, on his cycle. Speaks Hindi lines recorded with Bulbul |
-| Suman, 28 | Handpump mechanic | Not built |
-| Kiran, 23 | Shivnath's daughter, bride | Not built |
+| Suman, 28 | Handpump mechanic | Comes to the pump after lunch when it coughs or runs dry. Speaks Hindi lines recorded with Bulbul |
+| Kiran, 23 | Shivnath's daughter, bride | Seen at her wedding. Speaks Hindi lines recorded with Bulbul |
+| The MLA, 50s | Visits before the elections | Seen on the fifth morning. Speaks Hindi lines recorded with Bulbul |
 | Mallika | Buffalo | Built, rigged. Bath, pond and back home each day. Can also charge |
 
 **The morning after Episode 1.** When the closing card is put away it is the next morning, and you stand west of the crossing. If the chairs were sent back or used for a meeting, Shivnath has been insulted: he scrubs Mallika roughly, she bolts, Raju swerves into the tea stall, and he and Girdhari argue over the glasses. The mess stays until the next day. If the chairs stayed, it is an ordinary morning. This is fixed for now; the village brain will decide it with facts and chance.
 
 The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). It is full daylight until half past 4, then sunset, then night with the tea stall lit (`src/sky.js`). It never rains on the first day, always on the second afternoon, and by chance after that; everyone but Mallika runs for a roof. Until Episode 1 is over it stays daytime.
 
-**The handpump** (`src/water.js`). Savitri Devi pumps every morning and walks home with a full pot on her head. The pump coughs on the second day and is dry from the third: pots stand in a line, and Girdhari and Gupta ji quarrel over whose was first. Rain on a dry day brings the water back. Mending it is a decision for the village brain, and is not built.
+**The handpump** (`src/water.js`). Savitri Devi pumps every morning and walks home with a full pot on her head. The pump coughs on the second day and is dry from the third: pots stand in a line, and Girdhari and Gupta ji quarrel over whose was first. Suman, the mechanic, crouches at its foot after lunch on those days and says what is wrong with it, but she has no parts. Rain on a dry day brings the water back. Paying for the repair is a decision for the village brain, and is not built.
 
 **The days after** (`src/events.js`). What you did with the chairs decides what comes next. Until the village brain exists, the calendar is fixed:
 
@@ -79,9 +80,9 @@ The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/
 | Split | You sent the chairs back | Two tables, two sides, eating back to back |
 | Mud | Only when asked for: it needs a road broken by rain, which the village brain will track | The groom's car is stuck in the lane. Take the empty place behind it, and four seconds of your pushing get it out. Then everyone dances |
 
-Kiran and the groom are not seen: their two seats are waiting for them.
+Kiran is there at all of them: dancing beside her father, standing between the two who quarrel, or looking down the lane for the car. The groom is not seen.
 
-**The MLA's visit** (`src/mla.js`), on the fifth morning. He never gets out of his car: dark windows, and a voice from the loudspeaker on the roof. If you kept the chairs, everyone claps and says all is well. If you sent them back, Raju shows him the road. If you held a meeting, Savitri Devi knocks on the glass and speaks as the pradhan. The car waits and honks when someone stands in its way.
+**The MLA's visit** (`src/mla.js`), on the fifth morning. If you kept the chairs, he climbs out and waves, and everyone claps and says all is well. If you sent them back, he climbs out and Raju shows him the road. If you held a meeting, he stays behind his dark windows and talks through the loudspeaker on the roof, until Savitri Devi knocks on the glass and speaks as the pradhan. The car waits and honks when someone stands in its way.
 
 **What comes back.** If you sent the chairs away, Shivnath has to rent the same two hundred for the wedding on the third morning, and Gupta ji enjoys it. If the MLA was told that all is well, the village finds out the next evening, and nobody at the tea stall is pleased.
 

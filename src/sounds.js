@@ -38,6 +38,7 @@ export function createSounds() {
       motor.g.gain.setTargetAtTime(0.05 * k, t, 0.15); motor.a.frequency.setTargetAtTime(52 * fast, t, 0.2); motor.b.frequency.setTargetAtTime(26.5 * fast, t, 0.2);
     },
     horn(k) { for (const at of [0, 0.32]) for (const hz of [392, 494]) cry(k * 0.10, 'sawtooth', [[0, hz], [0.22, hz]], at, at ? 0.42 : 0.2, 900, 0.8); },
+    thud(k) { cry(k * 0.45, 'triangle', [[0, 150], [0.12, 58]], 0, 0.15, 130, 0.7); cry(k * 0.05, 'square', [[0, 900], [0.02, 500]], 0, 0.03, 1100, 1); }, // a car door
     bark(k, high = 1) { for (const at of [0, 0.17]) cry(k * 0.16, 'sawtooth', [[0, 330 * high], [0.03, 560 * high], [0.11, 210 * high]], at, 0.12, 900 * high, 1.2); },
     bleat(k, small) { cry(k * 0.07, 'sawtooth', [[0, small ? 520 : 400], [0.6, small ? 470 : 340]], 0, 0.62, small ? 1500 : 1150, 2, 11); },
     cluck(k, fright) { const n = fright ? 4 : 2; for (let i = 0; i < n; i++) cry(k * 0.06, 'square', [[0, 620 + (i === n - 1 ? 330 : 0)], [0.07, 430 + (i === n - 1 ? 400 : 0)]], i * (fright ? 0.11 : 0.19), i === n - 1 ? 0.13 : 0.07, 1400, 3); },

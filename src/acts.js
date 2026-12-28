@@ -29,6 +29,8 @@ export const ACTS = {
   count(A, t, k) {
     const n = t * 1.6, i = Math.floor(n) % 7, f = Math.min(1, (n % 1) * 3), x = 0.16 - 0.10 * (i + f * (i < 6 ? 1 : -6)) + 0.12, dip = 0.05 * Math.abs(Math.sin(n * Math.PI)); A.reach(A.b.rA, A.b.rF, A.b.rH, V(x - 0.14, 1.24 - dip, 0.46), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.17, 1.05, 0.27), out(1), k); A.turn(A.b.head, 0.06 * k, x * 0.8 * k, 0);
   },
+  // Waving to a crowd, the way one does before elections: one hand high and slow, turning to every side
+  wave(A, t, k) { const w = Math.sin(t * 3.4), side = Math.sin(t * 0.7); A.turn(A.b.s1, 0, 0.16 * side * k, 0); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.42 + 0.07 * w, A.top + 0.06, 0.16), V(-1, -0.7, 0), k); A.turn(A.b.rH, 0, 0, 0.22 * w * k); A.turn(A.b.head, -0.05 * k, 0.30 * side * k, 0); },
   // Praying: palms together in front of the chest, head bowed
   pray(A, t, k) { for (const [a, f, h, s] of sides(A)) A.reach(a, f, h, V(0.022 * s, A.top * 0.77, 0.20), V(0.8 * s, -1, 0), k); A.turn(A.b.s2, 0.08 * k, 0, 0); A.turn(A.b.head, (0.20 + 0.03 * Math.sin(t * 0.8)) * k, 0, 0); },
   // Crouched on the heels, both hands at a wheel on the ground

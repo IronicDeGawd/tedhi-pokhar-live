@@ -166,7 +166,14 @@ def visitor():  # the MLA's car: the same old model, clean, with two loudspeaker
 def bog():  # the wet hole under the back wheels
     for x, y, r, z in ((0, 0, 1.15, .010), (-.72, .35, .50, .014), (.72, .30, .52, .013), (.2, .95, .55, .012)): lathe(F((x, y, z), (0, 0, x)), [(0, .004), (r * .7, .003), (r, -.012)], 'mud', (.17, .115, .07), n=30)
     for x in (-.70, .70): lathe(F((x, .15, .018)), [(0, 0), (.26, 0), (0, .001)], 'water2', n=22); [lathe(F((x + .34 * math.cos(a) * 1.1, .15 + .42 * math.sin(a), .02)), [(.10, -.02), (.06, .03), (0, .05)], 'mud', (.19, .13, .08), n=9) for a in (.3, 1.4, 2.6, 3.7, 4.9, 5.8)]
+def cardoor():  # the back door of the MLA's car on its left side. The origin is at the hinge; it reaches back along +y
+    WHITE = (.74, .72, .66); L = .74
+    box(F((.004, L / 2, .635)), (.030, L, .43), 'metal', WHITE, bevel=.012); tube(F(), [(.022, .02, .715), (.022, L - .02, .712)], .010, 'steel', STEEL, n=6); box(F((.026, L - .13, .80)), (.02, .12, .022), 'steel', STEEL, bevel=.006)
+    box(F((-.042, L / 2, .848)), (.115, L, .030), 'metal', WHITE, bevel=.012)  # the shoulder between the panel and the window
+    lean = lambda y, z, dy, dz, x=0: (F((-.088 - (z - .86) * .205 + x, y, z), (0, -.205, 0)), (.026, dy, dz))
+    for y, z, dy, dz in ((L / 2, .885, L, .09), (L / 2, 1.385, L - .14, .06), (.045, 1.13, .06, .50), (L - .075, 1.13, .06, .50)): f, s = lean(y, z, dy, dz); box(f, s, 'metal', WHITE, bevel=.010)
+    f, s = lean(L / 2 - .01, 1.13, L - .16, .47); box(f, (.012, s[1], s[2]), 'metal', (.045, .06, .075), bevel=.003, seg=1)
 
 for n, b in (('mandir', mandir),('bell', bell), ('repair', repair), ('jug', jug), ('glass', glass), ('ledger', ledger), ('poles', poles), ('snack', snack), ('lantern', lantern),
-             ('shamiana', shamiana), ('buffet', buffet), ('car', car), ('bog', bog), ('visitor', visitor)): thing(n, b)  # new things go last: the random numbers before them stay the same
+             ('shamiana', shamiana), ('buffet', buffet), ('car', car), ('bog', bog), ('visitor', visitor), ('cardoor', cardoor)): thing(n, b)  # new things go last: the random numbers before them stay the same
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(sys.argv[sys.argv.index('--') + 1]), export_format='GLB', export_animations=False, export_yup=True, export_materials='NONE', export_vertex_color='ACTIVE')

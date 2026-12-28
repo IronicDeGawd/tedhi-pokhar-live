@@ -46,8 +46,9 @@ export function createWater({ scene, world, folk, floor, pot, spray, sounds, you
       const push = Math.max(0, Math.sin(phase)) * work, want = now === 'good' ? 0.35 * work + 0.65 * push : now === 'cough' && lucky ? push * (Math.sin(phase * 5) > -0.2 ? 0.8 : 0) : 0; flow += (want - flow) * Math.min(1, dt * 9);
       stream.visible = flow > 0.04; stream.scale.set(0.4 + 0.8 * flow, 0.50, 0.4 + 0.8 * flow); if (flow > 0.15 && Math.random() < dt * 40 * flow) spray.water(spout.x, spout.y - 0.47, spout.z, 1); sounds.pour(near * flow);
       hers.visible = !!b && b.id === 'savitri' && !queue; for (const p of line) p.visible = queue; for (const s of solid) { const i = folk.extra.indexOf(s); if (queue && i < 0) folk.extra.push(s); else if (!queue && i >= 0) folk.extra.splice(i, 1); }
-      if (!free || busy) return; if (folk.day !== day) { day = folk.day; if (now !== 'dry') for (const k of ['dry', 'quarrel', 'dryer']) told.delete(k); } // every dry spell is told once, not every dry morning
+      if (!free || busy) return; if (folk.day !== day) { day = folk.day; if (now !== 'dry') for (const k of ['dry', 'quarrel', 'dryer', 'suman_dry']) told.delete(k); } // every dry spell is told once, not every dry morning
       const at = id => { const o = folk.all.get(id); return o?.arrived && o.place === 'pump_line'; };
+      const suman = folk.all.get('suman'); if (suman?.arrived && suman.place === 'pump_fix' && suman.doing === 'mend' && Math.hypot(you.pos.x - AT[0], you.pos.z - AT[2]) < 6) { if (now === 'cough' && told.has('cough') && h > 12) once('suman_cough'); if (now === 'dry') once('suman_dry'); } // she says what is wrong with it to whoever stands near
       if (now === 'cough' && h > 11.3 && h < 13 && b) once('cough'); if (queue && h > 7.2) once('dry'); if (queue && h > 8.4 && at('girdhari') && at('gupta')) once('quarrel'); if (now === 'dry' && h > 10.4 && h < 16) once('dryer');
       if (was === 'dry' && now === 'good') water.tell('back'); was = now;
     },
