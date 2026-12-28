@@ -70,6 +70,30 @@ export const CAST = {
     ],
     mouth: { x: 0, y: 145.28, corner: 144.5, half: 3.7 }, chin: 140.2, brow: { y: 155.3, inner: 0.7, outer: 6.4 },
   },
+  kiran: {
+    name: 'Kiran', height: 1.60, palm: [0.26, 0.18], irisColor: '#3f2a20', hair: '#15110f', faceZ: 11.2,
+    eyes: [
+      { a: [-6.60, 142.10], b: [-2.20, 141.20], up: 143.75, lo: 140.40, iris: [-3.86, 142.14, 1.22] },
+      { a: [2.20, 141.20], b: [6.60, 142.10], up: 143.75, lo: 140.40, iris: [3.86, 142.14, 1.22] },
+    ],
+    mouth: { x: 0, y: 134.2, corner: 135.6, half: 3.8 }, chin: 131, brow: { y: 145.8, inner: 1.5, outer: 7.3 },
+  },
+  suman: {
+    name: 'Suman', height: 1.63, palm: [0.26, 0.18], irisColor: '#46261f', hair: '#15110f', faceZ: 13,
+    eyes: [
+      { a: [-6.79, 146.05], b: [-2.33, 145.40], up: 147.05, lo: 144.30, iris: [-4.00, 145.86, 1.12] },
+      { a: [2.25, 145.40], b: [6.70, 146.05], up: 147.05, lo: 144.30, iris: [3.90, 145.86, 1.12] },
+    ],
+    mouth: { x: 0, y: 137.4, corner: 138.3, half: 3.7 }, chin: 133.2, brow: { y: 149, inner: 1.3, outer: 7.2 },
+  },
+  mla: {
+    name: 'Vidhayak ji', height: 1.70, palm: [0.30, 0.22], irisColor: '#33211b', hair: '#15110f', faceZ: 12.4,
+    eyes: [
+      { a: [-5.05, 155.48], b: [-1.72, 155.62], up: 156.38, lo: 154.74, iris: [-2.71, 155.61, 0.86] },
+      { a: [1.68, 155.62], b: [5.00, 155.48], up: 156.38, lo: 154.74, iris: [2.71, 155.61, 0.86] },
+    ],
+    mouth: { x: 0, y: 147.75, corner: 149.1, half: 4.6 }, chin: 143.6, brow: { y: 159.2, inner: 1.1, outer: 6.1 },
+  },
 };
 // DISABLED (2026-12-27): Lallan himself, with the news channel. The owner wants problems to come from someone who works for the secretary.
 // DISABLED (2026-12-28): Pintu as Lallan's model in other clothes. He has his own body now.
