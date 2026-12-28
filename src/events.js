@@ -25,6 +25,9 @@ export const EVENTS = {
   mla_hide: { hours: [8.8, 12], at: [0, 2.5], who: { shivnath: p('mla_front', 'clap', 'warm'), gupta: p('mla_front', 'clap', 'warm'), savitri: p('mla_side', 'stand', 'annoyed'), raju: p('mla_side', 'stand', 'doubtful'), girdhari: p('mla_side', 'stand', 'doubtful') } },
   mla_show: { hours: [8.8, 12], at: [0, 2.5], who: { raju: p('mla_front', 'argue', 'worried'), savitri: p('mla_side', 'talk', 'calm'), shivnath: p('mla_side', 'stand', 'annoyed'), girdhari: p('mla_side', 'stand', 'warm') } },
   mla_savitri: { hours: [8.8, 12], at: [0, 2.5], who: { savitri: p('mla_window', 'argue', 'annoyed'), girdhari: p('mla_side', 'stand', 'surprised'), raju: p('mla_side', 'stand', 'surprised'), shivnath: p('mla_front', 'stand', 'surprised') } },
+  // What was done earlier comes back: the chairs you sent away are rented a second time, and the village hears what the MLA was told
+  chairs_twice: { hours: [9, 10.8], at: [3.5, 3.6], who: { gupta: p('rent', 'show_bill', 'warm'), shivnath: p('rent', 'argue', 'annoyed') } },
+  truth_out: { hours: [17, 19], at: [5, -0.8], who: { gupta: p('camp_a', 'whisper', 'surprised'), shivnath: p('camp_a', 'stand', 'worried'), girdhari: p('camp_b', 'whisper', 'annoyed'), raju: p('camp_b', 'whisper', 'annoyed') } },
   // The letter from the district, on the seventh morning: do you stay? Again one of these
   end_stay: { hours: [8.6, 11.3], at: [-5.2, -1], who: { savitri: p('read_out', 'read', 'warm'), shivnath: p('read_to', 'stand', 'calm'), girdhari: p('read_to', 'clap', 'warm'), gupta: p('read_to', 'stand', 'surprised'), raju: p('read_to', 'clap', 'warm') } },
   end_split: { hours: [8.6, 11.3], at: [-5.2, -1], who: { savitri: p('read_out', 'read', 'doubtful'), shivnath: p('read_to', 'stand', 'annoyed'), girdhari: p('read_to', 'stand', 'warm'), gupta: p('read_to', 'stand', 'doubtful'), raju: p('read_to', 'stand', 'worried') } },
@@ -41,7 +44,7 @@ export const VISIT = 5, LETTER = 7; // both in the morning: it rains on these tw
 const VISITS = { slept: 'mla_hide', meeting: 'mla_savitri' }; // who says yes to everybody also tells the MLA that all is well; after an open meeting Savitri Devi speaks for herself; otherwise he is shown the road
 export const ending = trust => (trust >= 60 ? 'end_stay' : trust < 45 ? 'end_transfer' : 'end_split'); // the village's trust, 0 to 100, decides what the letter says
 export function eventAt(day, hour, layout, trust = 50) { // the name of what is happening, or null
-  const list = CALENDAR[layout === 'slept' ? 'kept' : 'insulted'][day] || (day > 5 ? LATER[day % LATER.length] : []), more = day === VISIT ? [VISITS[layout] || 'mla_show'] : day === LETTER ? [ending(trust)] : []; return [...list, ...more].find(n => hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1]) || (day === WEDDING ? wed(hour, layout) : null);
+  const list = CALENDAR[layout === 'slept' ? 'kept' : 'insulted'][day] || (day > 5 ? LATER[day % LATER.length] : []), more = day === VISIT ? [VISITS[layout] || 'mla_show'] : day === LETTER ? [ending(trust)] : day === WEDDING && layout === 'returned' ? ['chairs_twice'] : day === VISIT + 1 && layout === 'slept' ? ['truth_out'] : []; return [...more, ...list].find(n => hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1]) || (day === WEDDING ? wed(hour, layout) : null);
 }
 export const polesAt = (day, hour, layout) => layout === 'slept' && (day === 3 || (day === 2 && hour >= 9.8) || (day === 4 && hour < 11.8)); // while Gupta ji's poles lie at the panchayat
 
