@@ -109,7 +109,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
       if (act) p.actor.with = act === 'ride' ? { foot: folk.cycle.foot } : act === 'argue' ? b.seed : act === 'scrub' ? b.force : undefined; if (b.act || b.ride > 0.5) speed = 0;
       if (scrubs && folk.spray && (b.drip -= dt * (1 + 2.5 * b.force)) < 0) { b.drip = 0.4; const x = b.pos.x + Math.sin(b.yaw) * 0.62, z = b.pos.z + Math.cos(b.yaw) * 0.62; folk.spray.water(x, b.pos.y + 1.02, z, b.force > 0.5 ? 9 : 4); }
       const busy = b.arrived && ['pump_water', 'make_tea', 'count_chairs'].includes(b.doing), partners = b.arrived && ['talk', 'argue'].includes(b.doing) ? [...all.values()].filter(o => o.arrived && o.out && o.doing === b.doing && o.place === b.place && o.actor !== false) : [];
-      const turnOf = partners.length > 1 && partners[Math.floor(t / 4) % partners.length] === b && t % 4 < 3; // people standing together speak one at a time
+      const turnOf = folk.speaker ? folk.speaker === b.id : partners.length > 1 && !(me && Math.hypot(dx, dz) < 9) && partners[Math.floor(t / 4) % partners.length] === b && t % 4 < 3; // whoever is really speaking. Far away, people standing together only look as if they were
       p.actor.speed = speed; p.actor.gestureGoal = act ? 0 : turnOf ? 0.8 : busy ? 0.35 + 0.35 * Math.sin(t * 1.7 + b.seed) : 0; p.actor.aimLook.set(look, b.arrived && b.doing === 'pray' ? 0.35 : 0); p.face.talking = turnOf; p.face.mood = b.mood;
     } else { p.speed = speed; p.look += (clamp(look, -0.6, 0.6) - p.look) * Math.min(1, dt * 2); const low = b.graze ? 1 : b.arrived && b.doing === 'graze' && !near ? 0.5 + 0.5 * Math.sign(Math.sin(t * 0.25 + 1)) : 0; p.head += (low - p.head) * Math.min(1, dt * 1.2); p.rough += ((b.mood === 'annoyed' ? 1 : 0) - p.rough) * Math.min(1, dt * 2); }
     p.root.position.copy(b.pos); p.root.position.y += b.lift; p.root.rotation.y = b.yaw; p.update(t + b.seed, dt, camera);
@@ -122,7 +122,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   }
 
   const folk = {
-    all, route, extra, hour: 6, day: 1, running: true, orders: null, upset: false, cycle: null, spray: null, // orders: set this to village.step().who and the built-in day is ignored. upset: Shivnath has been insulted
+    all, route, extra, hour: 6, day: 1, running: true, orders: null, upset: false, speaker: null, cycle: null, spray: null, // orders: set this to village.step().who and the built-in day is ignored. upset: Shivnath has been insulted
     get parked() { return parked; }, set parked(v) { parked = v; }, park() { const b = all.get(RIDER); if (b) { park(b); b.ride = 0; } },
     // An event sends someone to a spot of its own ([x, z, look at x, look at z]) and holds them there until it lets go.
     sendTo(id, at, { doing = 'stand', mood = 'calm', pace = null, act = null, wait = 0 } = {}) { const b = all.get(id); if (b) Object.assign(b, { place: '@', slot: -1, held: true, out: true, arrived: false, goal: [at[0], at[1]], face: [at[2], at[3]], path: null, ask: wait, best: undefined, hurry: pace, walkAct: act, doing, mood }); },

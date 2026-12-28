@@ -42,20 +42,23 @@ export function createCrash({ folk, floor, you, cycle, spill, spray }) {
     spill.show(clamp((t - hit) * 1.2, 0.02, 1));
   }
 
+  let told = new Set(); const tell = name => { if (!told.has(name)) { told.add(name); crash.tell(name); } };
   const crash = {
+    tell() {}, // set by main.js: speaks the lines of this moment
     get on() { return on; }, get over() { return over; }, get hit() { return hit; }, get due() { return due; },
-    plan(after = 7) { due = true; soon = after; }, // some seconds to look about first; then it waits for Raju to come up the lane, so nobody is moved about
+    plan(after = 11) { due = true; soon = after; told = new Set(); }, // some seconds to look about first; then it waits for Raju to come up the lane, so nobody is moved about
     ready: () => { const m = get('mallika'), r = get(RIDER), g = get('girdhari'), s = get('shivnath'); return !!(m && r && g && s) && m.place === 'shed' && m.arrived && s.place === 'shed' && s.arrived && r.riding && Math.abs(r.pos.x - 0.45) < 1.8 && r.pos.z > 7.6 && r.pos.z < 10.8 && Math.cos(r.yaw) < -0.5; },
     start() { on = true; due = over = false; t = hit = 0; legs = {}; lie = null; for (const [id, f] of [['mallika', mallika], [RIDER, raju], ['shivnath', shivnath]]) { const b = get(id); b.script = f; b.path = null; b.goal = null; b.arrived = false; } spray.water(BUCKET.x, 0.35, BUCKET.z, 24); },
     // Everything put right again: by the next morning, or at once for a new game.
     clean() { for (const b of folk.all.values()) { b.script = null; b.act = null; b.on = 0; b.lift = 0; b.graze = false; folk.release(b.id); } on = over = due = false; hit = 0; cycle.whole(); spill.show(0); folk.extra.length = 0; folk.park(); },
     update(dt) {
       if (due && !on && folk.hour > 8.5 && folk.hour < 9) folk.hour = 8.5; // the bath lasts until it has happened
-      if (due && !on && (soon -= dt) < 0 && crash.ready()) crash.start(); if (!on) return; t += dt; if (!hit) return; cycleFalls(dt);
+      if (due && !on && (soon -= dt) < 0 && crash.ready()) crash.start(); if (due && !on && get('shivnath')?.arrived) tell('bath'); if (!on) return; t += dt; if (t > 0.8) tell('bolt'); if (t > 2.4) tell('swerve'); if (!hit) return; cycleFalls(dt);
+      if (t > hit + 1) tell('horror'); if (t > hit + 7 && get('girdhari').arrived && get(RIDER).arrived) tell('argue');
       if (!folk.extra.length) { folk.extra.push({ x: DOWN.x, z: DOWN.z, r: 0.38 }, { x: DOWN.x + 0.5, z: DOWN.z - 0.15, r: 0.3 }); const g = get('girdhari'); folk.sendTo('girdhari', HER, { doing: 'argue', mood: 'worried', pace: 1.5, act: 'horror', wait: 0.9 }); g.mood = 'surprised'; }
       if (t > hit + 9 && get('girdhari').arrived) get('girdhari').mood = 'annoyed';
       if (t > hit + 13 && get('mallika').script) { const m = get('mallika'); m.script = null; m.graze = false; folk.release('mallika'); } if (t > hit + 17) folk.release('shivnath');
-      if (t > hit + 34) { for (const id of [RIDER, 'girdhari']) folk.release(id); on = false; over = true; } // the mess stays until the next morning
+      if (t > hit + 25) { for (const id of [RIDER, 'girdhari']) folk.release(id); on = false; over = true; tell('why'); } // the mess stays until the next morning
     },
   };
   return crash;
