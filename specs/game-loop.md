@@ -6,7 +6,7 @@ You are Nikhil, a city graduate and the new secretary of a village panchayat. Pi
 
 ## Principles
 
-- The plot is fixed. Speech recognition and models never invent story facts, choices, scores or consequences.
+- Code decides what happens. The episode is written in advance, and the days after it follow rules: the player's choices and the village's trust decide which events come. Models understand the player and give people their voices; they never invent story facts, choices, scores or consequences.
 - Every answer leads to one of three written choices.
 - Every choice changes something the player can see in the village.
 - No choice pleases everyone. Pintu always has good news and bad news.
@@ -28,6 +28,7 @@ You are Nikhil, a city graduate and the new secretary of a village panchayat. Pi
 | `GOSSIP` | Camera cuts to the tea stall. Pintu tells what people are saying: first the good, then the bad | The lines end, or the player skips them |
 | `SUMMARY` | One screen: what you chose, what changed, what went in your service file | Player continues |
 | `CARD` | What the village thinks of you so far: trust, money and peace, each as a bar and a sentence | Player walks on, or starts again |
+| `FREE` | The village lives on without a marker. A day passes in a little over five minutes, and each day brings its own events: see "The days after" in `scene.md` | It goes on for as long as the player likes |
 
 `CARD` closes the last finished episode. After it (or after `SUMMARY`, once there is a next episode), the next episode begins at `ROAM`. Episode 6 ends the game.
 
