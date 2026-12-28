@@ -13,7 +13,7 @@ export function createVisit({ scene, props, floor, folk, sounds, settle, you, pa
   const inWay = (dir, left = 9) => [you.pos, pal.pos, ...[...folk.all.values()].filter(b => b.out).map(b => b.pos)].some(p => { const ahead = (p.z - z) * dir - LONG; return Math.abs(p.x - LANE.x) < 1.15 && ahead > -0.6 && ahead < Math.min(1.5, left + 0.35); }); // left: how far it still has to go; whoever waits beyond that is not in the way
   const visit = {
     car, get here() { return car.visible && z === LANE.to; }, get gone() { return !car.visible; },
-    reset() { block(false); car.visible = false; v = 0; z = LANE.from; },
+    reset() { block(false); car.visible = false; sounds.engine(0); v = 0; z = LANE.from; },
     update(dt, { event, day }) { // event: what is on now, or null
       t += dt; on = !!event?.startsWith('mla_'); if (on && !car.visible) { if (inWay(1) || inWay(-1)) return; car.visible = true; move(LANE.from); } if (!car.visible) return;
       if (!on && day !== undefined && day !== visit.day && visit.day) { visit.reset(); settle(); return; } if (on) visit.day = day; // a night has passed: he is long gone
