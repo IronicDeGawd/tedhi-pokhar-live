@@ -40,6 +40,10 @@ export const ACTS = {
   page(A, t, k) {
     const w = t * 5; A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.13, 1.08, 0.28), out(1), k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(0.02 + 0.05 * Math.sin(t * 0.9), 1.19 + 0.012 * Math.sin(w), 0.34 + 0.012 * Math.cos(w * 1.3)), out(-1), k); A.turn(A.b.head, 0.24 * k, -0.06 * k, 0);
   },
+  // Reading a letter aloud: the sheet in both hands, eyes on it, and every few seconds a look round at the listeners
+  read(A, t, k) {
+    const up = T.MathUtils.smoothstep(Math.sin(t * 0.8), 0.55, 0.9), y = A.top - 0.55 + 0.006 * Math.sin(t * 1.7); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.10, y, 0.30), out(1), k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.10, y, 0.30), out(-1), k); A.turn(A.b.head, (0.26 - 0.30 * up) * k, 0.4 * up * Math.sin(t * 0.37) * k, 0);
+  },
   // Gossip: leaning in with a hand beside the mouth, then drawing back to look who is near
   whisper(A, t, k, seed = 0) {
     const mine = T.MathUtils.smoothstep(Math.sin(t * 0.9 + seed * 2.3), -0.2, 0.3) * k; A.turn(A.b.s1, 0.20 * mine, 0, 0); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.13, A.top - 0.17, 0.17), V(-1, -0.6, 0.1), mine); A.turn(A.b.head, 0.06 * mine, 0.5 * Math.sin(t * 0.7 + seed) * (k - mine), 0);

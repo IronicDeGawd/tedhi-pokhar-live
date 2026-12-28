@@ -132,8 +132,8 @@ def buffet():  # a cloth-covered table with two brass pots, puris and leaf plate
     lathe(F((.36, .06, .715)), [(0, 0), (.11, 0), (.16, .09), (.15, .09), (.10, .012), (0, .012)], 'bamboo', BAMBOO, n=20)
     for i in range(12): a = i * 2.4; r = .028 * math.sqrt(i); lathe(F((.36 + r * math.cos(a), .06 + r * math.sin(a), .775 + .012 * (12 - i) / 2), (R.uniform(-.25, .25), R.uniform(-.25, .25), 0)), [(0, -.010), (.050, -.004), (.054, 0), (.045, .010), (0, .016)], 'clay', (.74, .47, .13), n=12)
     for i in range(7): lathe(F((.38, -.17, .717 + i * .006)), [(0, 0), (.070, .002), (.082, .012), (.080, .013), (0, .004)], 'cloth', (.17, .27, .07), n=12)
-def car():  # the groom's old white car, front at -y, covered in flowers and in mud
-    WHITE = (.74, .72, .66); GLASS = (.045, .06, .075); MUD = (.20, .135, .08)
+def car(groom=True):  # an old white car, front at -y. The groom's is covered in flowers and in mud
+    WHITE = (.74, .72, .66); GLASS = (.045, .06, .075); MUD = (.20, .135, .08) if groom else (.30, .29, .27)
     box(F((0, 0, .60)), (1.58, 3.86, .50), 'metal', WHITE, bevel=.17, seg=5); box(F((0, -1.20, .80)), (1.18, 1.30, .28), 'metal', WHITE, bevel=.13, seg=5); box(F((0, 1.40, .78)), (1.22, .92, .26), 'metal', WHITE, bevel=.12, seg=5)
     def cabin(z0, z1, w0, w1, a0, b0, a1, b1, mat, tint, e=0):
         bm = bmesh.new(); v = [bm.verts.new(p) for p in ((-w0, a0, z0), (w0, a0, z0), (w0, b0, z0), (-w0, b0, z0), (-w1, a1, z1), (w1, a1, z1), (w1, b1, z1), (-w1, b1, z1))]
@@ -152,13 +152,21 @@ def car():  # the groom's old white car, front at -y, covered in flowers and in 
     for i in range(9): box(F((-.30 + i * .075, -1.925, .60)), (.018, .03, .20), 'steel', STEEL, bevel=.004, seg=1)
     for y, z in ((-2.0, .40), (2.0, .42)): tube(F(), [(-.80, y * .87, z), (-.74, y * .95, z), (-.58, y * .985, z), (.58, y * .985, z), (.74, y * .95, z), (.80, y * .87, z)], .046, 'steel', STEEL, n=8)
     box(F((0, 1.97, .55)), (.44, .02, .11), 'metal', (.80, .62, .06), bevel=.006); box(F((0, 1.90, .44)), (1.40, .06, .20), 'mud', MUD, bevel=.02)
+    if not groom: return
     for a, b in (((-.62, -.60, .98), (0, -1.86, .90)), ((.62, -.60, .98), (0, -1.86, .90))): garland(a, b, -.05, 30)
     garland((-.60, -.38, 1.48), (.60, -.38, 1.48), -.04, 25); garland((-.60, .74, 1.48), (.60, .74, 1.48), -.04, 25); garland((-.60, -.38, 1.48), (-.60, .74, 1.48), -.01, 23); garland((.60, -.38, 1.48), (.60, .74, 1.48), -.01, 23)
     for i in range(16): a = i * 2.4; r = .035 * math.sqrt(i); lathe(F((r * math.cos(a), -1.25 + r * math.sin(a), .97 - r * .15)), [(0, -.03), (.03, 0), (.022, .03), (0, .035)], 'cloth', (.62, .02, .05) if i % 3 else PINK, n=8)
+def visitor():  # the MLA's car: the same old model, clean, with two loudspeakers on the roof and a flag of no party at all
+    car(False); PURPLE = (.23, .07, .30)
+    for s in (-1, 1): tube(F(), [(s * .46, -.12, 1.44), (s * .46, -.12, 1.53)], .014, 'steel', STEEL, n=6); tube(F(), [(s * .46, .42, 1.44), (s * .46, .42, 1.53)], .014, 'steel', STEEL, n=6)
+    for y in (-.12, .42): tube(F(), [(-.56, y, 1.53), (.56, y, 1.53)], .016, 'steel', STEEL, n=6)
+    for s in (-1, 1): lathe(F((s * .30, -.02, 1.67), (pi / 2, 0, s * .16)), [(0, -.26), (.055, -.26), (.06, -.10), (.035, -.09), (.045, .04), (.085, .16), (.165, .27), (.172, .275), (.15, .265), (.07, .15), (0, .10)], 'metal', (.42, .44, .43), n=24)
+    tube(F(), [(-.62, -1.72, .84), (-.62, -1.72, 1.30)], .009, 'steel', STEEL, n=6); box(F((-.62, -1.60, 1.22)), (.008, .24, .15), 'cloth', PURPLE, bevel=.003, seg=1); box(F((-.62, -1.60, 1.22)), (.010, .24, .045), 'cloth', CREAM, bevel=.003, seg=1)
+    box(F((0, -2.02, .55)), (.44, .02, .11), 'metal', (.80, .62, .06), bevel=.006)
 def bog():  # the wet hole under the back wheels
     for x, y, r, z in ((0, 0, 1.15, .010), (-.72, .35, .50, .014), (.72, .30, .52, .013), (.2, .95, .55, .012)): lathe(F((x, y, z), (0, 0, x)), [(0, .004), (r * .7, .003), (r, -.012)], 'mud', (.17, .115, .07), n=30)
     for x in (-.70, .70): lathe(F((x, .15, .018)), [(0, 0), (.26, 0), (0, .001)], 'water2', n=22); [lathe(F((x + .34 * math.cos(a) * 1.1, .15 + .42 * math.sin(a), .02)), [(.10, -.02), (.06, .03), (0, .05)], 'mud', (.19, .13, .08), n=9) for a in (.3, 1.4, 2.6, 3.7, 4.9, 5.8)]
 
 for n, b in (('mandir', mandir),('bell', bell), ('repair', repair), ('jug', jug), ('glass', glass), ('ledger', ledger), ('poles', poles), ('snack', snack), ('lantern', lantern),
-             ('shamiana', shamiana), ('buffet', buffet), ('car', car), ('bog', bog)): thing(n, b)  # new things go last: the random numbers before them stay the same
+             ('shamiana', shamiana), ('buffet', buffet), ('car', car), ('bog', bog), ('visitor', visitor)): thing(n, b)  # new things go last: the random numbers before them stay the same
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(sys.argv[sys.argv.index('--') + 1]), export_format='GLB', export_animations=False, export_yup=True, export_materials='NONE', export_vertex_color='ACTIVE')

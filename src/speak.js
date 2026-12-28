@@ -27,5 +27,5 @@ export async function speak(text, speaker, pace, stored = false) { // stored: on
   src.buffer = sound; const vol = ctx.createGain(), side = ctx.createStereoPanner(); src.connect(an).connect(vol).connect(side).connect(ctx.destination); const from = Math.max(0, wave.findIndex(v => Math.abs(v) > 0.012) / sound.sampleRate - 0.04); // skip the silence recordings begin with
   const level = () => { an.getByteTimeDomainData(d); let s = 0; for (const v of d) s += (v - 128) ** 2; return Math.min(1, Math.sqrt(s / d.length) / 28); };
   const done = Promise.race([new Promise(ok => { src.onended = ok; }), after((sound.duration - from) * 1000 + 1500)]); src.start(0, from);
-  return { level, done, place(loud, pan) { vol.gain.value = loud; side.pan.value = pan; }, stop: () => { try { src.stop(); } catch { /* already over */ } } };
+  return { level, done, place(loud, pan) { vol.gain.value = loud; side.pan.value = pan; }, horn() { const hi = ctx.createBiquadFilter(), lo = ctx.createBiquadFilter(), up = ctx.createGain(); hi.type = 'highpass'; hi.frequency.value = 620; lo.type = 'lowpass'; lo.frequency.value = 2700; lo.Q.value = 2.2; up.gain.value = 1.35; vol.disconnect(); vol.connect(hi).connect(lo).connect(up).connect(side); }, /* through a loudspeaker on a car's roof */ stop: () => { try { src.stop(); } catch { /* already over */ } } };
 }

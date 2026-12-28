@@ -100,6 +100,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/cast.js` | Characters and their face measurements. `?me=savitri` lets you walk around as any of them |
 | `src/animal.js` | How animals move: Mallika the buffalo, the dog, the goats and the hens |
 | `src/wedding.js` | Kiran's wedding on the third evening: the canopy, the dancing you are pulled into, and the groom's car that you can help push out of the mud |
+| `src/mla.js` | The MLA's car on the fifth morning: it comes up the lane, waits for whoever stands in the way, speaks through its loudspeaker and reverses out again |
 | `src/strays.js` | What the small animals do: Moti the dog sleeps at the tea stall, chases the cycle and follows whoever stops beside him; goats and hens wander, scatter and run from the rain |
 | `src/acts.js` | Bigger movements: scrubbing, cycling, falling, sitting dazed, arguing |
 | `src/props.js` | The shed, the bucket, Raju's milk cycle, the broken glasses, water and dust |

@@ -16,11 +16,13 @@ export function createPlaces({ scene, props, floor, folk, sounds, you }) {
   wheel.position.set(WHEEL.x, (floor(WHEEL.x, WHEEL.z) ?? 0.05) + 0.34, WHEEL.z); wheel.rotation.order = 'YXZ'; wheel.rotation.y = EAST; scene.add(wheel);
   const [jug, glass, ledger] = ['jug', 'glass', 'ledger'].map(n => { const o = props.make(n); o.visible = false; scene.add(o); return o; }), tea = new T.Mesh(new T.CylinderGeometry(0.006, 0.004, 1, 7, 1, true).translate(0, -0.5, 0), new T.MeshStandardMaterial({ color: '#8a5528', roughness: 0.25 })); tea.visible = false; scene.add(tea);
   const file = props.make('ledger'); file.visible = false; scene.add(file); // a second book: Gupta ji may be counting while someone else signs
+  const letter = new T.Mesh(new T.BoxGeometry(0.21, 0.27, 0.004), new T.MeshStandardMaterial({ color: '#e9e1cb', roughness: 0.95 })); letter.name = 'letter'; letter.castShadow = true; letter.visible = false; scene.add(letter);
   const hand = new T.Vector3(), other = new T.Vector3(); let swing = 0, t = 0, praying = false;
   const held = (o, bone, b, out, up) => { bone.getWorldPosition(o.position); o.position.x += Math.sin(b.yaw) * out; o.position.z += Math.cos(b.yaw) * out; o.position.y += up; o.rotation.set(0, b.yaw, 0); o.visible = true; };
   folk.tools = {
     page(b, A) { if (A.on < 0.6) return; held(file, A.b.lH, b, 0.08, 0.05); file.rotation.set(0.45, b.yaw, 0, 'YXZ'); },
-    clear() { file.visible = jug.visible = glass.visible = ledger.visible = tea.visible = false; },
+    read(b, A) { if (A.on < 0.6) return; A.b.rH.getWorldPosition(hand); held(letter, A.b.lH, b, 0, 0); letter.position.lerp(hand, 0.5); letter.position.x += Math.sin(b.yaw) * 0.12; letter.position.z += Math.cos(b.yaw) * 0.12; letter.position.y += 0.05; letter.rotation.set(-0.65, b.yaw, 0, 'YXZ'); },
+    clear() { letter.visible = file.visible = jug.visible = glass.visible = ledger.visible = tea.visible = false; },
     brew(b, A) { if (A.on < 0.6) return; held(jug, A.b.rH, b, 0.06, 0.03); held(glass, A.b.lH, b, 0.07, 0.03); hand.copy(jug.position); other.copy(glass.position); const long = hand.y - other.y; if (long > 0.16) { jug.rotation.z = 1.15; tea.visible = true; tea.position.copy(hand); tea.position.y -= 0.03; const d = other.clone().sub(tea.position); tea.quaternion.setFromUnitVectors(DOWN, d.clone().normalize()); tea.scale.set(1, d.length(), 1); } },
     count(b, A) { if (A.on < 0.6) return; held(ledger, A.b.lH, b, 0.10, 0.07); ledger.rotation.set(0.9, b.yaw, 0, 'YXZ'); },
   };

@@ -8,18 +8,18 @@ const wait = ms => new Promise(ok => setTimeout(ok, ms));
 export const loud = d => Math.min(1, Math.max(0, (HEAR - d) / (HEAR - NEAR))) ** 1.5;
 export const fits = (o, layout, day, rain = false, dry = false) => (o.rain || false) === rain && (o.dry || false) === (dry && !rain) && (!o.when || o.when.includes(layout)) && day >= (o.day || 1) && day <= (o.until || 1e9);
 
-// folk: the villagers. you: { pos }. pal: Pintu's place in the world. face: Pintu's face. free(): false while the story itself is talking. event(): true while something is happening, so nobody makes small talk. now(): { layout, day }. cam(): which way the camera looks
-export async function createChatter({ folk, you, pal, face: his, free, event, now, cam }) {
+// folk: the villagers. you: { pos }. pal: Pintu's place in the world. visit: the MLA's car, which has a voice too. face: Pintu's face. free(): false while the story itself is talking. event(): true while something is happening, so nobody makes small talk. now(): { layout, day }. cam(): which way the camera looks
+export async function createChatter({ folk, you, pal, visit, face: his, free, event, now, cam }) {
   const talk = await (await fetch('village/talk.json')).json().catch(() => null) || { scenes: {}, greet: [], chats: [] }, box = document.getElementById('hear');
   let turn = 0, live = null, who = null, rest = 6, busy = false, ready = false; const said = new Map(), used = new Map();
-  const at = id => (id === 'pintu' ? pal.pos : folk.all.get(id)?.pos), far = id => { const p = at(id); return p ? Math.hypot(p.x - you.pos.x, p.z - you.pos.z) : 1e9; };
+  const at = id => (id === 'pintu' ? pal.pos : id === 'mla' ? visit.car.position : folk.all.get(id)?.pos), far = id => { const p = at(id); return p ? Math.hypot(p.x - you.pos.x, p.z - you.pos.z) : 1e9; };
   const ears = () => { const p = at(who), dx = p.x - you.pos.x, dz = p.z - you.pos.z, d = Math.hypot(dx, dz) || 1, a = cam(); live?.place(loud(d), Math.max(-0.7, Math.min(0.7, (dx * Math.cos(a) - dz * Math.sin(a)) / d)) * Math.min(1, d / 2)); box.hidden = loud(d) < 0.06; };
   const quiet = () => { turn++; live?.stop(); live = null; if (who) { const f = who === 'pintu' ? his : folk.all.get(who)?.person?.face; if (f) f.voice = null; if (who === 'pintu') pal.ask = null; } who = folk.speaker = null; box.hidden = true; };
 
   async function say(id, text) { // resolves when it has been said, or at once if someone else has taken over
     quiet(); const mine = turn, face = id === 'pintu' ? his : folk.all.get(id)?.person?.face; if (!at(id)) return; const [voice, pace, name] = VOICE[id]; who = folk.speaker = id;
     const small = document.createElement('small'); small.textContent = name; box.replaceChildren(text, small); ears(); if (id === 'pintu') pal.ask = 'say';
-    try { const v = await speak(text, voice, pace, true); if (mine !== turn) return v.stop(); live = v; ears(); if (face) face.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; await v.done; } catch { if (mine === turn) await wait(900 + text.length * 70); }
+    try { const v = await speak(text, voice, pace, true); if (mine !== turn) return v.stop(); live = v; if (id === 'mla') v.horn(); ears(); if (face) face.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; await v.done; } catch { if (mine === turn) await wait(900 + text.length * 70); }
     if (mine === turn) quiet();
   }
   async function run(lines, gap = 250) { busy = true; const own = {}; run.own = own; for (let i = 0; i < 40 && !free() && run.own === own; i++) await wait(100); for (const [id, text] of lines) { if (run.own !== own || !free()) break; await say(id, text); await wait(gap); } if (run.own === own) { busy = false; rest = 7; } }

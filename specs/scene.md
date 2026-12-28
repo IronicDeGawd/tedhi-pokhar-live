@@ -81,6 +81,10 @@ The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/
 
 Kiran and the groom are not seen: their two seats are waiting for them.
 
+**The MLA's visit** (`src/mla.js`), on the fifth morning. He never gets out of his car: dark windows, and a voice from the loudspeaker on the roof. If you kept the chairs, everyone claps and says all is well. If you sent them back, Raju shows him the road. If you held a meeting, Savitri Devi knocks on the glass and speaks as the pradhan. The car waits and honks when someone stands in its way.
+
+**The letter**, on the seventh morning. Savitri Devi reads out what the district has decided about you. The village's trust decides which letter it is: 60 or more and you stay, under 45 and you are transferred, in between the decision is put off. The transfer needs her signature, and her pen cannot be found, so the game goes on after all three.
+
 Later days repeat the good ones. Rain and the crash put an event on hold. Pintu tells you when something starts, and people speak once you are near. From day 4 Shivnath has stopped sulking.
 
 **Small animals** (`src/strays.js`). Moti the dog sleeps at the tea stall, chases Raju's cycle, and follows you for a while if you stop beside him. Two goats and three hens wander near home, scatter when walked into, and run for a roof in the rain.
