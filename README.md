@@ -16,7 +16,7 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
 | Story | Chapter 1, the chairs, from arrival to the village's opinion of you | Seven days with a wedding, an MLA's visit and a verdict |
 | Speaking | You answer aloud: Saaras hears, Prism understands | Pintu checks when he is half sure. You can talk to any villager |
 | Voices | Every written line, made with Bulbul | Live lines that respond to what you said, with Sarvam 105B |
-| Village | Two people, 200 chairs that move with your choice | Six villagers, a buffalo, a dog, goats and hens on daily routines, and rain |
+| Village | Two people, 200 chairs that move with your choice | Five villagers, a buffalo, a dog, goats and hens on daily routines, three more people who come when the story needs them, and rain |
 
 ![How the parts fit together: the game in the browser, our server, and Sarvam's four products](specs/img/architecture-1.png)
 
@@ -100,7 +100,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/cast.js` | Characters and their face measurements. `?me=savitri` lets you walk around as any of them |
 | `src/animal.js` | How animals move: Mallika the buffalo, the dog, the goats and the hens |
 | `src/wedding.js` | Kiran's wedding on the third evening: the canopy, the dancing you are pulled into, and the groom's car that you can help push out of the mud |
-| `src/mla.js` | The MLA's car on the fifth morning: it comes up the lane, waits for whoever stands in the way, speaks through its loudspeaker and reverses out again |
+| `src/mla.js` | The MLA's car on the fifth morning: it comes up the lane, waits for whoever stands in the way, and reverses out again. The MLA climbs out and waves, or stays inside and talks through the loudspeaker |
 | `src/strays.js` | What the small animals do: Moti the dog sleeps at the tea stall, chases the cycle and follows whoever stops beside him; goats and hens wander, scatter and run from the rain |
 | `src/acts.js` | Bigger movements: scrubbing, cycling, falling, sitting dazed, arguing |
 | `src/props.js` | The shed, the bucket, Raju's milk cycle, the broken glasses, water and dust |

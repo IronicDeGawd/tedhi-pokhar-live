@@ -131,6 +131,7 @@ The response holds base64 audio in `audios`.
 | Gupta ji | `vijay` | 1.0 |
 | Girdhari | `anand` | 0.95 |
 | Suman | `shreya` | 1.05 |
+| Kiran | `ishita` | 1.05 |
 
 These are picked by name only. Listen to each before choosing. Nikhil has no voice, because the player is his voice.
 
