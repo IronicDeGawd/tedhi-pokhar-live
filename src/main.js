@@ -2,6 +2,8 @@ import * as T from 'three';
 import { createStage } from './stage.js';
 import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
+import { loadAnimal } from './animal.js';
+import { createFolk, DAY } from './folk.js';
 import { createGame } from './game.js';
 import { createChairs } from './chairs.js';
 import { createMarker } from './marker.js';
@@ -44,10 +46,22 @@ function walk(dt) {
   if (go > 0.05) { inp.applyAxisAngle(Y, camYaw).normalize(); yaw += angTo(yaw, Math.atan2(inp.x, inp.z)) * Math.min(1, dt * 9); }
   // Walls, Pintu and chairs stop you. Neither he nor a chair ever traps you: you can always move away from what you are already touching.
   const gap = game?.joined ? 0.45 : 0.95, apart = (x, z) => Math.hypot(x - pal.pos.x, z - pal.pos.z); // walking together, he makes way
-  if (vel > 0.03) { const s = vel * dt, dx = Math.sin(yaw) * s, dz = Math.cos(yaw) * s, ok = (x, z) => { const h = floor(x, z); return h !== null && Math.abs(h - pos.y) < 0.36 && (apart(x, z) > gap || apart(x, z) > apart(pos.x, pos.z)) && chairs.blocks.every(b => { const d = Math.hypot(x - b.x, z - b.z); return d > b.r + 0.22 || d > Math.hypot(pos.x - b.x, pos.z - b.z); }); }; let moved = false; for (const [x, z] of [[dx, dz], [dx, 0], [0, dz]]) if ((x || z) && ok(pos.x + x * 1.0, pos.z + z * 1.0)) { pos.x += x; pos.z += z; moved = true; break; } if (!moved) vel *= 0.6; }
+  if (vel > 0.03) { const s = vel * dt, dx = Math.sin(yaw) * s, dz = Math.cos(yaw) * s, ok = (x, z) => { const h = floor(x, z); return h !== null && Math.abs(h - pos.y) < 0.36 && (apart(x, z) > gap || apart(x, z) > apart(pos.x, pos.z)) && inTheWay.every(b => { const d = Math.hypot(x - b.x, z - b.z); return d > b.r + 0.22 || d > Math.hypot(pos.x - b.x, pos.z - b.z); }); }; let moved = false; for (const [x, z] of [[dx, dz], [dx, 0], [0, dz]]) if ((x || z) && ok(pos.x + x * 1.0, pos.z + z * 1.0)) { pos.x += x; pos.z += z; moved = true; break; } if (!moved) vel *= 0.6; }
   pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel; me.root.position.copy(pos); me.root.rotation.y = yaw;
 }
-const pal = createPal({ person: pintu, pos, floor, blocks: chairs.blocks, home: { x: -0.55, z: 4.7, yaw: 0.35 } });
+const inTheWay = { every: f => chairs.blocks.every(f) && folk.blocks.every(f) }; // chairs and villagers stop both of you
+const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: { x: -0.55, z: 4.7, yaw: 0.35 } });
+// ---- the villagers: they come out of their own doors once their models have arrived, after the game has started ----
+const folk = createFolk({ nav, floor, blocks: chairs.blocks, you: [{ pos }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
+async function villagers() {
+  for (const id of Object.keys(DAY)) {
+    const person = await (id === 'mallika' ? loadAnimal(id) : loadCharacter(id)).catch(e => console.warn('villager', id, e)); if (!person) continue; // the story goes on without them
+    person.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) renderer.initTexture(o.material[k]); });
+    if (person.rig) renderer.initTexture(person.rig.uniforms.uCard.value);
+    const rt = renderer.getRenderTarget(); renderer.setRenderTarget(composer.inputBuffer); const ready = renderer.compileAsync(person.root, camera, scene); renderer.setRenderTarget(rt); await ready; // built before anyone sees them
+    person.root.visible = false; scene.add(person.root); folk.add(id, person); stage.people(me.root, pintu.root, ...[...folk.all.values()].map(b => b.person.root)); await new Promise(r => setTimeout(r, 60));
+  }
+}
 function company(dt) { // Pintu, and Nikhil's glance at him while they stand and talk
   const joined = !!game?.joined && !game.shot, { close, toHim } = pal.update(dt, { yaw, vel, joined, game: !!game });
   if (close && vel < 0.2 && !joined) me.actor.aimLook.set(T.MathUtils.clamp(angTo(yaw, toHim), -0.9, 0.9), 0);
@@ -104,7 +118,7 @@ function guide(shot) {
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
 const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout }), map = game && createMap();
-window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render(); };
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); folk.update(t, dt, camera); composer.render(); };
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
@@ -114,7 +128,7 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; company(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render();
 };
-const handle = { game, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+const handle = { game, folk, villagers, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 // ---- behind the loading screen: wait for every picture, build the shaders, draw the first frames, and choose how sharp to draw ----------------
 await loading.textures(); await loading.step(0.86, 'धूप और परछाईं उतर रही है'); stage.still();
 renderer.setRenderTarget(composer.inputBuffer); const built = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await built; // built for the buffer the game really draws into
@@ -126,5 +140,5 @@ if (still) { stage.setLevel(stage.top); stage.shade.every = 1; __render({ view: 
   const panel = p.has('dev') ? (await import('./panel.js')).createPanel({ stage, speed, world }) : null;
   loading.ready(); const over = await createTitle(game.saved); keys.clear(); game.begin(over); // nothing moves or draws until they press play
   const timer = new T.Timer(); renderer.setAnimationLoop(ts => { timer.update(ts); const t = performance.now(); __step(timer.getElapsed(), Math.min(0.05, timer.getDelta())); if (!p.has('fixed')) speed.frame(ts); panel?.frame(ts, performance.now() - t); });
-  loading.done();
+  loading.done(); villagers();
 }

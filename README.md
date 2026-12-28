@@ -62,6 +62,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
     node tools/speedtest.mjs     # how the picture level is picked, no browser needed
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
+    node tools/folktest.mjs      # the villagers through two days on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
     npm run test:server          # the speech server, without calling Sarvam (after npm run build)
     node server/test/match.js    # 100 typed replies against the real Prism, uses a little credit
@@ -73,6 +74,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/main.js` | Walking, cameras, review pictures and the scripted film |
 | `src/game.js` | The episode from arrival to summary, saving. The TV news is here too, switched off by `NEWS` |
 | `src/pal.js` | Pintu: waiting for you, turning to you, walking beside you |
+| `src/folk.js` | The villagers' day: who is where at each hour, and how they walk there. Set `folk.orders` to `village.step().who` and it replaces the built-in timetable |
 | `src/chairs.js` | The 200 chairs and the four places they can stand |
 | `src/marker.js` | The yellow ring and beam at the next part of the story |
 | `src/hear.js` | The microphone, and sending the recording to the server |
