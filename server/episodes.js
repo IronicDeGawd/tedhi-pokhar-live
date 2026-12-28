@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const DIR = new URL('../public/episodes/', import.meta.url);
 const INSTRUCTIONS = 'Which decision did Nikhil make? The reply may be in Hindi, English or a mix. Choose unclear if he did not decide.';
-const UNCLEAR = 'He asked a question, joked, refused, or said something else.';
+const UNCLEAR = 'He put the decision off until later, asked for time to think, asked a question, joked, refused, or said something else.';
 export const MIN_TOP = 0.6, MIN_LEAD = 0.2;
 
 export const validEpisode = id => typeof id === 'string' && /^ep\d+$/.test(id);

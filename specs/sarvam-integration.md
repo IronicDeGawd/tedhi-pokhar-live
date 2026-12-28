@@ -82,7 +82,7 @@ Speaking is the only way to answer, so nothing skips `/api/answer`.
         "return": "The chairs should go back to Gupta ji or his tent house.",
         "keep": "Leave the chairs where they are. He will adjust or sleep there.",
         "meeting": "Take the chairs outside and seat the villagers for a meeting.",
-        "unclear": "He asked a question, joked, refused, or said something else."
+        "unclear": "He put the decision off until later, asked for time to think, asked a question, joked, refused, or said something else."
       }
     }
   }
