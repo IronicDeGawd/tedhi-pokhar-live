@@ -21,6 +21,12 @@ async function fromServer(text, speaker, pace) {
 
 export async function speak(text, speaker, pace, stored = false) { // stored: only ever play the recording, never ask the server
   const sound = await Promise.race([fromFile(voiceFile(text, speaker, pace)), after(4000)]) || (stored ? null : await fromServer(text, speaker, pace)); if (!sound) throw new Error('no recording');
+  return play(sound);
+}
+export async function speakThis(audio) { // a voice that came with its words from /api/tell, as base64
+  if (!audio) throw new Error('no voice'); return play(await unpack(Uint8Array.from(atob(audio), c => c.charCodeAt(0)).buffer));
+}
+async function play(sound) {
   // The browser can take the sound away at any time, for example while the microphone closes. The story must never wait on it.
   ctx ||= new AudioContext(); if (ctx.state !== 'running') await Promise.race([ctx.resume(), after(1500)]); if (ctx.state !== 'running') { ctx.close().catch(() => {}); ctx = null; throw new Error('no sound'); }
   const src = ctx.createBufferSource(), an = ctx.createAnalyser(), d = new Uint8Array(512), wave = sound.getChannelData(0); an.fftSize = 512;
