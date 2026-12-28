@@ -6,7 +6,7 @@ import { VOICE, talkLines } from './voices.js';
 export const HEAR = 13, NEAR = 3; // metres: silent beyond the first, full loudness within the second
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
 export const loud = d => Math.min(1, Math.max(0, (HEAR - d) / (HEAR - NEAR))) ** 1.5;
-export const fits = (o, layout, day, rain = false) => (o.rain || false) === rain &&(!o.when || o.when.includes(layout)) && day >= (o.day || 1) && day <= (o.until || 1e9);
+export const fits = (o, layout, day, rain = false, dry = false) => (o.rain || false) === rain && (o.dry || false) === (dry && !rain) && (!o.when || o.when.includes(layout)) && day >= (o.day || 1) && day <= (o.until || 1e9);
 
 // folk: the villagers. you: { pos }. pal: Pintu's place in the world. face: Pintu's face. free(): false while the story itself is talking. event(): true while something is happening, so nobody makes small talk. now(): { layout, day }. cam(): which way the camera looks
 export async function createChatter({ folk, you, pal, face: his, free, event, now, cam }) {
@@ -24,7 +24,7 @@ export async function createChatter({ folk, you, pal, face: his, free, event, no
   }
   async function run(lines, gap = 250) { busy = true; const own = {}; run.own = own; for (let i = 0; i < 40 && !free() && run.own === own; i++) await wait(100); for (const [id, text] of lines) { if (run.own !== own || !free()) break; await say(id, text); await wait(gap); } if (run.own === own) { busy = false; rest = 7; } }
 
-  const list = (o, key) => o.filter(l => fits(l, now().layout, now().day, now().rain)).sort((a, b) => (used.get(key(a)) || 0) - (used.get(key(b)) || 0))[0], mark = k => used.set(k, (used.get(k) || 0) + 1);
+  const list = (o, key) => o.filter(l => fits(l, now().layout, now().day, now().rain, now().dry)).sort((a, b) => (used.get(key(a)) || 0) - (used.get(key(b)) || 0))[0], mark = k => used.set(k, (used.get(k) || 0) + 1);
   return {
     get speaker() { return who; }, talk,
     scene(name) { const l = talk.scenes[name]; if (l) return run(l); }, // an event speaks over any small talk

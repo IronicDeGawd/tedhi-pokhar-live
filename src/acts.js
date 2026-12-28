@@ -14,6 +14,12 @@ export const ACTS = {
     const w = t * (2.6 + 4.2 * force), r = 0.13 + 0.06 * force; drop(A, A.hipH - 0.07 * k, 0.05 * k); bend(A, 0.42 * k); plant(A, k);
     A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.16 + r * 1.3 * Math.cos(w), 1.02 + r * Math.sin(w), 0.60), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.24, 1.12, 0.56), out(1), k); A.turn(A.b.s1, 0, 0.10 * Math.cos(w) * k, 0);
   },
+  // Working the handpump: both hands stay on the end of the handle (`at`, in person space) and the body goes down with it
+  pump(A, t, k, at) {
+    const low = T.MathUtils.clamp(1.25 - at.y, 0, 0.6); drop(A, A.hipH - (0.03 + 0.10 * low) * k, 0.04 * k); bend(A, (0.18 + 0.75 * low) * k); plant(A, k, 0.15); for (const [a, f, h, s] of sides(A)) A.reach(a, f, h, V(at.x + 0.055 * s, at.y + 0.04, at.z - 0.03), out(s), k); A.turn(A.b.head, -0.10 * low * k, 0, 0);
+  },
+  // Walking with a full pot on the head, one hand holding it
+  carry(A, t, k) { A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.17, A.top + 0.12, 0.03), V(-1, 0.1, 0.25), k); A.turn(A.b.s1, -0.03 * k, 0, 0); },
   // On the cycle: seat, pedals and grips are measured in src/props.js. `lift`: how high the cycle stands above the feet
   ride(A, t, k, { foot, wobble = 0 }) {
     drop(A, A.hipH + (CYCLE.saddle + 0.075 - A.hipH) * k, CYCLE.seat * k); A.turn(A.b.hips, 0.20 * k, 0, 0); A.turn(A.b.s1, 0.12 * k, 0, 0); A.turn(A.b.s2, 0.10 * k, 0, 0); A.turn(A.b.neck, -0.18 * k, 0, 0); A.turn(A.b.head, -0.12 * k, 0, 0);

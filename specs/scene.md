@@ -26,7 +26,7 @@ Positions are the centre of each place, as `(x, z)`.
 | Pintu's spot | (-0.55, 4.7) | First meeting |
 | Panchayat ghar | (-7.0, -6.6) | Office, verandah, notice board |
 | Nikhil's room | about (-9.5, -5.6) | West door of the verandah, the open one |
-| Handpump | (-3.1, -2.7) | Episode 2 |
+| Handpump | (-3.1, -2.7) | Morning water, the line of pots, Episode 2 |
 | Tea stall | (5.1, -5.6) | Where the village's opinion is heard |
 | TV screen | (5.93, -6.36), 1.97 high | Switched off |
 | Tea stall marker | (5.0, -2.8) | Stepping in seats the player and Pintu on the blue bench for the talk. They get up here, with Pintu at (3.7, -2.8). The stall's own floor cannot be walked onto |
@@ -55,7 +55,11 @@ Positions are the centre of each place, as `(x, z)`.
 
 **The morning after Episode 1.** When the closing card is put away it is the next morning, and you stand west of the crossing. If the chairs were sent back or used for a meeting, Shivnath has been insulted: he scrubs Mallika roughly, she bolts, Raju swerves into the tea stall, and he and Girdhari argue over the glasses. The mess stays until the next day. If the chairs stayed, it is an ordinary morning. This is fixed for now; the village brain will decide it with facts and chance.
 
-The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). It is full daylight until half past 4, then sunset, then night with the tea stall lit (`src/sky.js`). It never rains on the first day, always on the second afternoon, and by chance after that; everyone but Mallika runs for a roof. Until Episode 1 is over it stays daytime. Villagers greet you, talk to each other and argue when something happens (`public/village/talk.json`). Pintu presents the problems.
+The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). It is full daylight until half past 4, then sunset, then night with the tea stall lit (`src/sky.js`). It never rains on the first day, always on the second afternoon, and by chance after that; everyone but Mallika runs for a roof. Until Episode 1 is over it stays daytime.
+
+**The handpump** (`src/water.js`). Savitri Devi pumps every morning and walks home with a full pot on her head. The pump coughs on the second day and is dry from the third: pots stand in a line, and Girdhari and Gupta ji quarrel over whose was first. Rain on a dry day brings the water back. Mending it is a decision for the village brain, and is not built.
+
+Villagers greet you, talk to each other and argue when something happens (`public/village/talk.json`). Pintu presents the problems.
 
 Switched off on 27 December 2026, not deleted: Lallan, the reporter, and the studio anchor. A news channel has no reason to come to a new secretary. His problems reach him through the man who works for him.
 
