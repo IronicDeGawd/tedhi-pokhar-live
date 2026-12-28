@@ -13,10 +13,10 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
 
 | | Today | Next |
 |---|---|---|
-| Story | Chapter 1, the chairs, from arrival to the village's opinion of you | Seven days with a wedding, an MLA's visit and a verdict |
-| Speaking | You answer aloud: Saaras hears, Prism understands | Pintu checks when he is half sure. You can talk to any villager |
-| Voices | Every written line, made with Bulbul | Live lines that respond to what you said, with Sarvam 105B |
-| Village | Two people, 200 chairs that move with your choice | Five villagers, a buffalo, a dog, goats and hens on daily routines, three more people who come when the story needs them, and rain |
+| Story | Chapter 1, the chairs, then seven days with a wedding, an MLA's visit and a letter that decides about you. Your choice sets which version of each you see | Five more decisions, and days decided by the village engine in `village/` instead of a calendar |
+| Speaking | You answer aloud: Saaras hears, Prism understands, and Pintu checks when he is half sure. After the first decision you can walk up to six people and talk | Every decision, and everyone in the village |
+| Voices | Every written line, made with Bulbul. Live replies to what you said, worded by Sarvam 105B and checked by code | Live lines during events, not only in conversation |
+| Village | Five villagers, a buffalo, a dog, goats and hens on daily routines, three more people who come when the story needs them, and rain | Tempers, news that passes from person to person, and chance |
 
 ![How the parts fit together: the game in the browser, our server, and Sarvam's four products](specs/img/architecture-1.png)
 
@@ -52,7 +52,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `tools/` | Scripts that test the game and make review pictures and films | Game side |
 | `world/` | Blender scripts that build the village | Game side |
 
-`npm run dev` has its own small versions of `/api/*` inside `vite.config.js`. The game asks `/api/speak` only for a line that has no sound file.
+`npm run dev` has its own small versions of `/api/*` inside `vite.config.js`. The game asks `/api/speak` only for a line that has no sound file. Live replies from villagers need the real server (`npm run build`, then `npm run serve`).
 
 ## Test it
 
@@ -63,6 +63,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
     node tools/folktest.mjs      # the villagers through two days on the real map, no browser needed
+    node tools/conversetest.mjs  # talking to a villager, with stand-in replies, against `npm run dev`
     node tools/straytest.mjs     # the dog, goats and hens on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
     npm run test:server          # the speech server, without calling Sarvam (after npm run build)
@@ -78,7 +79,8 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/folk.js` | The villagers' day: who is where at each hour, and how they walk there. Set `folk.orders` to `village.step().who` and it replaces the built-in timetable |
 | `src/chairs.js` | The 200 chairs and the four places they can stand |
 | `src/marker.js` | The yellow ring and beam at the next part of the story |
-| `src/hear.js` | The microphone, and sending the recording to the server |
+| `src/hear.js` | The microphone, the hold-to-talk button, and the calls to `/api/answer` and `/api/tell` |
+| `src/converse.js` | Talking to a villager: who you are beside, what has happened that they know of, and their live reply |
 | `src/speak.js` | Plays a voiced line and reports loudness for the lips |
 | `src/chatter.js`, `public/village/talk.json` | What the villagers say as you pass, to each other, and during an event |
 | `src/voices.js` | Who has which voice, and which sound file belongs to a line |
