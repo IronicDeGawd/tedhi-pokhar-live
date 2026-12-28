@@ -1,6 +1,6 @@
 # Sarvam integration spec
 
-How the player's voice becomes a story choice, and how the village answers. Endpoints and limits were checked against Sarvam's public docs on 26 December 2026. Nothing in this file has been built or tested yet.
+How the player's voice becomes a story choice, and how the village answers. Endpoints and limits were checked against Sarvam's public docs on 26 December 2026. Hearing (Saaras), understanding (Prism) and the stored voices (Bulbul) are built and tested, in `server/` and `tools/voices.mjs`. Live wording with Sarvam 105B is not built yet. The whole picture is in `architecture.md`.
 
 ## What each product does
 
