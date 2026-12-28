@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir, rename, unlink, stat } from 'node:fs/promis
 import { createHash } from 'node:crypto';
 import { join, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadEpisode, validEpisode, decisionRequest, pickChoice, allLines } from './episodes.js';
+import { loadEpisode, validEpisode, decisionRequest, confirmRequest, pickChoice, maybeChoice, pickConfirmed, allLines } from './episodes.js';
 import { hasKey, health, models, transcribe, decide, voice, SarvamError } from './sarvam.js';
 import { fromGame, playerOf, limiter } from './guard.js';
 
@@ -38,18 +38,22 @@ async function answer(req, res, url) {
   if (!/^[a-z]{2}-IN$/.test(lang)) return json(res, 400, { error: 'bad_lang' });
   const ep = await loadEpisode(id);
   if (!ep) return json(res, 404, { error: 'no_episode' });
+  const ids = Object.keys(ep.choices), confirm = url.searchParams.get('confirm');
+  if (confirm !== null && !ids.includes(confirm)) return json(res, 400, { error: 'bad_confirm' });
   if (!hasKey()) return json(res, 503, { error: 'no_key' });
   if (!allowAnswer(playerOf(req))) return json(res, 429, { error: 'too_many' });
   const audio = await readBody(req, MAX_AUDIO);
   if (!audio) { res.setHeader('connection', 'close'); return json(res, 413, { error: 'too_big' }); }
-  if (!audio.length) return json(res, 200, { text: '', choice: null });
+  if (!audio.length) return json(res, 200, { text: '', choice: null, maybe: null });
 
   const text = await transcribe(audio, type, lang, deadline), t1 = Date.now();
-  if (!text) { console.log(`[answer] ${id} nothing heard stt=${t1 - t0}ms`); return json(res, 200, { text: '', choice: null }); }
-  const probabilities = await decide(decisionRequest(ep, text, models().match), deadline);
-  const choice = pickChoice(probabilities, Object.keys(ep.choices));
-  console.log(`[answer] ${id} choice=${choice} stt=${t1 - t0}ms match=${Date.now() - t1}ms`); // never the words
-  json(res, 200, { text, choice });
+  if (!text) { console.log(`[answer] ${id} nothing heard stt=${t1 - t0}ms`); return json(res, 200, { text: '', choice: null, maybe: null }); }
+  const request = confirm ? confirmRequest(ep, text, models().match, confirm) : decisionRequest(ep, text, models().match);
+  const probabilities = await decide(request, deadline);
+  const choice = confirm ? pickConfirmed(probabilities, ids, confirm) : pickChoice(probabilities, ids);
+  const maybe = confirm ? null : maybeChoice(probabilities, ids); // never ask twice in a row
+  console.log(`[answer] ${id} choice=${choice} maybe=${maybe}${confirm ? ` confirm=${confirm}` : ''} stt=${t1 - t0}ms match=${Date.now() - t1}ms`); // never the words
+  json(res, 200, { text, choice, maybe });
 }
 
 // Each voiced line is kept on disk and in memory, keyed by model, speaker, pace and text, so it is paid for once.

@@ -53,12 +53,44 @@ export async function allLines() {
   return lines;
 }
 
+// After a half-sure answer the game asks "क्या आप ये कहना चाहते हैं?" and sends the next recording with &confirm=<id>.
+const YES = 'confirm_yes', NO = 'confirm_no';
+export function confirmRequest(ep, words, model, id) {
+  const criteria = {
+    [YES]: 'He said yes, agreed, or repeated that this is what he meant.',
+    [NO]: 'He said no, or that this is not what he meant, without naming another option.',
+  };
+  for (const [k, c] of Object.entries(ep.choices)) if (k !== id) criteria[k] = c.means;
+  criteria.unclear = UNCLEAR;
+  return {
+    model,
+    state: `${ep.context} Nikhil was asked whether he meant: ${JSON.stringify(ep.choices[id].means)} He replied: ${JSON.stringify(words)}`,
+    questions: { decision: { type: 'choice', instructions: 'Did Nikhil confirm what he was asked, refuse it, or name another option? The reply may be in Hindi, English or a mix. Choose unclear if he did not answer.', criteria } },
+  };
+}
+
+const rank = probabilities => !probabilities || typeof probabilities !== 'object' ? []
+  : Object.entries(probabilities).filter(([, p]) => typeof p === 'number').sort((a, b) => b[1] - a[1]);
+
 // Top choice only if it is clearly ahead. Anything else, including unclear, is null.
 export function pickChoice(probabilities, ids) {
-  if (!probabilities || typeof probabilities !== 'object') return null;
-  const ranked = Object.entries(probabilities).filter(([, p]) => typeof p === 'number').sort((a, b) => b[1] - a[1]);
+  const ranked = rank(probabilities);
   if (!ranked.length) return null;
   const [[top, p], next] = ranked;
   if (!ids.includes(top) || p < MIN_TOP || p - (next?.[1] ?? 0) < MIN_LEAD) return null;
   return top;
+}
+
+// Half sure: not clear, but the top is a real choice at MIN_MAYBE or more. The game then asks to confirm it.
+export const MIN_MAYBE = 0.3;
+export function maybeChoice(probabilities, ids) {
+  if (pickChoice(probabilities, ids)) return null;
+  const [first] = rank(probabilities);
+  return first && ids.includes(first[0]) && first[1] >= MIN_MAYBE ? first[0] : null;
+}
+
+// The answer to a confirm question: yes gives that choice, no gives nothing, another option named clearly gives that one.
+export function pickConfirmed(probabilities, ids, id) {
+  const got = pickChoice(probabilities, [YES, NO, ...ids.filter(k => k !== id)]);
+  return got === YES ? id : got === NO ? null : got;
 }

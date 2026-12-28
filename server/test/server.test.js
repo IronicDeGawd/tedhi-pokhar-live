@@ -51,7 +51,9 @@ test('answer checks type, episode and size before calling Sarvam', async () => {
   assert.equal((await post('/api/answer?episode=ep999', 'x', { 'content-type': 'audio/webm' })).status, 404);
   assert.equal((await post('/api/answer?episode=ep1', Buffer.alloc(2_000_001), { 'content-type': 'audio/webm' })).status, 413);
   const empty = await post('/api/answer?episode=ep1', '', { 'content-type': 'audio/webm' });
-  assert.deepEqual(await empty.json(), { text: '', choice: null });
+  assert.deepEqual(await empty.json(), { text: '', choice: null, maybe: null });
+  assert.equal((await post('/api/answer?episode=ep1&confirm=admin', 'x', { 'content-type': 'audio/webm' })).status, 400, 'confirm must be a choice of the episode');
+  assert.equal((await post('/api/answer?episode=ep1&confirm=meeting', '', { 'content-type': 'audio/webm' })).status, 200);
 });
 
 test('speak voices only game lines in the game voices', async () => {
