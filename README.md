@@ -85,6 +85,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `public/episodes/ep1.json` | Episode 1 |
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
 | `src/sky.js` | Evening, night and rain, and when it rains |
+| `src/places.js` | The temple and its bell, Raju's repair corner, and what people hold while they work |
 | `src/water.js` | The handpump: its handle, the water, the pots, and the mornings it runs dry |
 | `src/sounds.js` | Rain, thunder, crickets and the handpump, made in code |
 | `src/stage.js` | Sun, shadows, contact shading, colour grade, picture levels |
@@ -103,6 +104,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `world/bake.py` | Bakes sky light and bounced sunlight into the village |
 | `world/nav.py` | Works out where people can walk |
 | `world/props.py` | Exports the chair and charpai the story moves around: `blender -b --python world/props.py -- public/models/props.glb` |
+| `world/places.py` | Builds the temple and the repair corner, the same way, into `public/models/places.glb` |
 | `world/shed.py` | Builds the shed and the cycle: `blender -b --python world/shed.py -- public/models/shed.glb`, then `npx gltf-transform meshopt` on the result |
 | `world/signs.mjs`, `world/textures.py` | Painted Hindi signs and surface textures |
 | `tools/prep_char.py` | Makes a generated character game-ready |

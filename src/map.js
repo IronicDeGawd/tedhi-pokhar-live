@@ -1,7 +1,7 @@
 // The village map in the corner: a picture taken from above (tools/mappic.mjs) that slides and turns under you, so the top is always where you are looking.
 export const AREA = { x: 0, z: -2, size: 46 }; // what the picture covers, in metres
 const SPAN = 26; // metres shown across the round map
-const PLACES = [['🏛️', -7.5, -6.5], ['☕', 5.1, -5.2], ['🎪', 7.6, 6.2]]; // the panchayat, the tea stall, the tent house
+const PLACES = [['🏛️', -7.5, -6.5], ['☕', 5.1, -5.2], ['🎪', 7.6, 6.2], ['🛕', 11, -1], ['🔧', -2.5, 10.9]]; // the panchayat, the tea stall, the tent house, the temple, Raju's repair corner
 
 export function createMap() {
   const box = document.getElementById('map'); if (!box) return { update() {} };

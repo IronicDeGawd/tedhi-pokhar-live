@@ -18,7 +18,7 @@ function groundLight(world, x, z) {
 
 export async function createProps(scene, world, floor) {
   const plain = g => { for (const [k, a] of Object.entries(g.attributes)) { const out = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) out[i * a.itemSize + j] = a.getComponent(i, j); g.setAttribute(k, new T.BufferAttribute(out, a.itemSize)); } return g; }; // the file packs numbers small; they must be unpacked before anything is moved
-  const parts = {}; (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/shed.glb')).scene.traverse(o => { if (o.isMesh) { const [thing, mat] = o.name.split('__'); o.updateWorldMatrix(true, false); (parts[thing] ||= []).push([plain(o.geometry).applyMatrix4(o.matrixWorld), mat]); } });
+  const parts = {}, files = await Promise.all(['shed', 'places'].map(f => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`models/${f}.glb`))); for (const file of files) file.scene.traverse(o => { if (o.isMesh) { const [thing, mat] = o.name.split('__'); o.updateWorldMatrix(true, false); (parts[thing] ||= []).push([plain(o.geometry).applyMatrix4(o.matrixWorld), mat]); } });
   { // a clay water pot, the same shape as the ones baked into the village (matka in world/village.py)
     const g = new T.LatheGeometry([[0, 0], [0.07, 0.005], [0.15, 0.06], [0.185, 0.15], [0.175, 0.23], [0.12, 0.30], [0.075, 0.325], [0.072, 0.345], [0.10, 0.375], [0.098, 0.385], [0.062, 0.36], [0.06, 0.33], [0.10, 0.29]].map(([r, y]) => new T.Vector2(r, y)), 24), P = g.attributes.position, C = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) { const k = 0.55 + 0.35 * Math.min(1, P.getY(i) / 0.2); C.set([0.52 * k, 0.23 * k, 0.13 * k], i * 3); } g.setAttribute('color', new T.BufferAttribute(C, 3)); parts.pot = [[g, 'clay']];
@@ -28,7 +28,7 @@ export async function createProps(scene, world, floor) {
     const g = new T.Group(); g.name = thing;
     for (const [geo, mat] of parts[thing]) {
       const P = geo.attributes.position, N = geo.attributes.normal, L = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const k = (0.62 + 0.38 * N.getY(i)) * under(P.getX(i), P.getY(i), P.getZ(i)); L.set([light.x * k, light.y * k, light.z * k], i * 3); }
-      const own = geo.clone(); own.setAttribute('_light', new T.BufferAttribute(L, 3)); const m = new T.Mesh(own, mats[mat] ||= mat === 'water2' ? new T.MeshStandardMaterial({ color: '#4d5a55', roughness: 0.08 }) : surface(mat, 'V')); m.castShadow = m.receiveShadow = true; g.add(m);
+      const own = geo.clone(); own.setAttribute('_light', new T.BufferAttribute(L, 3)); const m = new T.Mesh(own, mats[mat] ||= mat === 'water2' ? new T.MeshStandardMaterial({ color: '#4d5a55', roughness: 0.08 }) : mat === 'ember' ? new T.MeshBasicMaterial({ color: new T.Color(2.4, 1.1, 0.25) }) : surface(mat, 'V')); m.castShadow = m.receiveShadow = true; g.add(m);
     }
     return g;
   }
@@ -46,7 +46,7 @@ export async function createProps(scene, world, floor) {
   // what the crash leaves behind
   const spill = new T.Group(), blot = (r, x, z, seed) => { const s = new T.Shape(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, q = r * (1 + 0.22 * Math.sin(a * 2 + seed) + 0.13 * Math.sin(a * 5 + seed * 2) + 0.06 * Math.sin(a * 9 + seed)); i ? s.lineTo(q * Math.cos(a), q * Math.sin(a) * 0.72) : s.moveTo(q, 0); } const m = new T.Mesh(new T.ShapeGeometry(s).rotateX(-Math.PI / 2), milk); m.position.set(x, 0.012, z); m.receiveShadow = true; spill.add(m); return m; };
   const milk = new T.MeshStandardMaterial({ color: '#d9d2c2', roughness: 0.22, polygonOffset: true, polygonOffsetFactor: -3, transparent: true, opacity: 0.93 }), pools = [blot(0.62, -0.55, 0.62, 1), blot(0.26, 0.2, 0.95, 4), blot(0.16, -1.25, 0.35, 2)]; spill.add(make('broken')); at(spill, SPILL.x, SPILL.z); spill.visible = false;
-  return { cycle, pot: () => make('pot'), spill: { get on() { return spill.visible; }, show(k = 1) { spill.visible = k > 0; for (const p of pools) p.scale.setScalar(Math.max(0.01, Math.min(1, k))); } } };
+  return { cycle, make, light: (x, z) => groundLight(world, x, z), pot: () => make('pot'), spill: { get on() { return spill.visible; }, show(k = 1) { spill.visible = k > 0; for (const p of pools) p.scale.setScalar(Math.max(0.01, Math.min(1, k))); } } };
 }
 
 // Drops of water or puffs of dust: thrown from a point, falling or hanging. One draw call for all of them.
