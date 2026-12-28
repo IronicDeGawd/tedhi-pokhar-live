@@ -56,6 +56,14 @@ test('answer checks type, episode and size before calling Sarvam', async () => {
   assert.equal((await post('/api/answer?episode=ep1&confirm=meeting', '', { 'content-type': 'audio/webm' })).status, 200);
 });
 
+test('tell refuses anything but known ids before calling Sarvam', async () => {
+  assert.equal((await fetch(base + '/api/tell')).status, 405);
+  assert.equal((await post('/api/tell', '{')).status, 400);
+  const bad = await post('/api/tell', JSON.stringify({ who: 'girdhari', kind: 'why', facts: ['he stole it'] }));
+  assert.equal(bad.status, 400); assert.deepEqual(await bad.json(), { error: 'bad_facts' });
+  assert.equal((await post('/api/tell', 'x'.repeat(4001))).status, 413);
+});
+
 test('speak voices only game lines in the game voices', async () => {
   const line = JSON.parse(readFileSync('public/episodes/ep1.json', 'utf8')).ask;
   assert.equal((await post('/api/speak', JSON.stringify({ text: line, speaker: 'sunny', pace: 1.3 }))).status, 400, 'new pace');

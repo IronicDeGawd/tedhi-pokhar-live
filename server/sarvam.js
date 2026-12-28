@@ -10,11 +10,12 @@ export const models = () => ({
   stt: process.env.STT_MODEL || 'saaras:v4',
   match: process.env.MATCH_MODEL || 'sarvam-prism',
   tts: process.env.TTS_MODEL || 'bulbul:v3',
+  line: process.env.LINE_MODEL || 'sarvam-105b-conversations', // LINE_MODEL=off: written lines only
 });
 
 // Whether the last real call to each service worked. Health reads this, so it never calls Sarvam itself.
-const working = { hear: true, match: true, speak: true };
-export const health = () => hasKey() ? { ...working } : { hear: false, match: false, speak: false };
+const working = { hear: true, match: true, speak: true, tell: true };
+export const health = () => hasKey() ? { ...working, tell: working.tell && models().line !== 'off' } : { hear: false, match: false, speak: false, tell: false };
 
 export class SarvamError extends Error {
   constructor(code, status) { super(code); this.code = code; this.status = status; }
@@ -63,6 +64,14 @@ export async function voice(text, speaker, pace, deadline) {
   const r = await call('speak', '/text-to-speech', { text, language_code: 'hi-IN', speaker, pace, model: models().tts, output_audio_codec: 'mp3' }, deadline);
   if (!Array.isArray(r?.audios) || !r.audios.length) { console.error('[sarvam] speak reply has no audio'); throw new SarvamError('no_audio', 502); }
   return Buffer.from(r.audios.join(''), 'base64');
+}
+
+// One reply from the chat model. Null when it was cut off, so the caller uses its written line.
+export async function chat(request, deadline) {
+  const r = await call('tell', '/v2/chat/completions', request, deadline);
+  const c = r?.choices?.[0];
+  if (typeof c?.message?.content !== 'string') { console.error('[sarvam] tell reply has no content'); throw new SarvamError('bad_response', 502); }
+  return c.finish_reason === 'length' ? null : c.message.content;
 }
 
 export async function decide(request, deadline) {
