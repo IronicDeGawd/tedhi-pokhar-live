@@ -42,16 +42,17 @@ Positions are the centre of each place, as `(x, z)`.
 | Character | Role | State |
 |---|---|---|
 | Nikhil, 25 | Player, panchayat secretary | Built, rigged, face works |
-| Pintu, 22 | Office assistant. Brings the problems, walks with the player | Built, rigged, face works. Uses the `lallan` model in other clothes |
-| Shivnath, late 50s | Pradhan's husband | Needed for Episode 1 |
-| Gupta ji, 50 | Tent house owner, rival | Needed for Episode 1 |
-| Savitri Devi, 50s | Elected pradhan | Needed from Episode 4 |
-| Girdhari, 45 | Deputy pradhan, tea stall | Needed from Episode 3 |
-| Suman, 28 | Handpump mechanic | Needed from Episode 2 |
-| Kiran, 23 | Shivnath's daughter, bride | Needed from Episode 2 |
-| Mallika | Buffalo | Needed from Episode 3 |
+| Pintu, 22 | Office assistant. Brings the problems, walks with the player | Built, rigged, face works |
+| Shivnath, late 50s | Pradhan's husband | Built, rigged, face works. Not placed in the village yet |
+| Gupta ji, 50 | Tent house owner, rival | Built, rigged, face works. Not placed yet |
+| Savitri Devi, 50s | Elected pradhan | Built, rigged, face works. Not placed yet |
+| Girdhari, 45 | Deputy pradhan, tea stall | Built, rigged, face works. Not placed yet |
+| Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Built, rigged, face works. Not placed yet |
+| Suman, 28 | Handpump mechanic | Not built |
+| Kiran, 23 | Shivnath's daughter, bride | Not built |
+| Mallika | Buffalo | Built, rigged. Walks, charges, grazes. Not placed yet |
 
-Until the others are built, Pintu presents the problem and speaks about them.
+Until the others are placed, Pintu presents the problem and speaks about them.
 
 Switched off on 27 December 2026, not deleted: Lallan, the reporter, and the studio anchor. A news channel has no reason to come to a new secretary. His problems reach him through the man who works for him.
 
