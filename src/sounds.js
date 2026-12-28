@@ -4,7 +4,7 @@ import { audio } from './speak.js';
 const _ = null, STEP = 0.175, TUNE = [0, _, 1, _, 4, _, 5, 4, 7, _, _, _, 8, 7, 5, _, 4, _, 5, 7, 5, 4, 1, _, 0, _, _, _, _, _, 4, 5, 7, _, 7, 8, 10, _, 8, 7, 8, _, _, _, 7, 5, 4, _, 5, 4, 1, _, 4, 1, 0, _, 0, _, _, _, _, _, _, _].map((v, i) => (i && i % 8 === 0 && v === null ? 0 : v)); // half tones above the key note; empty: the note before goes on
 
 export function createSounds() {
-  let band = null, beat = 0, step = 0, ctx = null, rain, roof, bugs, tap, noise, next = 0;
+  let motor = null, band = null, beat = 0, step = 0, ctx = null, rain, roof, bugs, tap, noise, next = 0;
   function build(c) {
     ctx = c; noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const bed = (type, hz, q) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(c.destination); s.start(0, Math.random() * 2); return g.gain; };
@@ -33,6 +33,11 @@ export function createSounds() {
         f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.4; g.gain.setValueAtTime(0, beat); g.gain.linearRampToValueAtTime(0.15, beat + 0.03); g.gain.setValueAtTime(0.13, end - 0.05); g.gain.linearRampToValueAtTime(0, end); o.connect(f).connect(g).connect(band); o.start(beat); w.start(beat); o.stop(end); w.stop(end);
       }
     },
+    engine(k, fast = 1) { // an old car that is never switched off. Called every frame
+      if (!ctx || ctx.state !== 'running') return; const t = ctx.currentTime; if (!motor) { if (k < 0.01) return; const f = ctx.createBiquadFilter(), g = ctx.createGain(), a = ctx.createOscillator(), b = ctx.createOscillator(); f.type = 'lowpass'; f.frequency.value = 260; a.type = 'sawtooth'; b.type = 'square'; g.gain.value = 0; a.connect(f); b.connect(f); f.connect(g).connect(ctx.destination); a.start(); b.start(); motor = { a, b, g }; }
+      motor.g.gain.setTargetAtTime(0.05 * k, t, 0.15); motor.a.frequency.setTargetAtTime(52 * fast, t, 0.2); motor.b.frequency.setTargetAtTime(26.5 * fast, t, 0.2);
+    },
+    horn(k) { for (const at of [0, 0.32]) for (const hz of [392, 494]) cry(k * 0.10, 'sawtooth', [[0, hz], [0.22, hz]], at, at ? 0.42 : 0.2, 900, 0.8); },
     bark(k, high = 1) { for (const at of [0, 0.17]) cry(k * 0.16, 'sawtooth', [[0, 330 * high], [0.03, 560 * high], [0.11, 210 * high]], at, 0.12, 900 * high, 1.2); },
     bleat(k, small) { cry(k * 0.07, 'sawtooth', [[0, small ? 520 : 400], [0.6, small ? 470 : 340]], 0, 0.62, small ? 1500 : 1150, 2, 11); },
     cluck(k, fright) { const n = fright ? 4 : 2; for (let i = 0; i < n; i++) cry(k * 0.06, 'square', [[0, 620 + (i === n - 1 ? 330 : 0)], [0.07, 430 + (i === n - 1 ? 400 : 0)]], i * (fright ? 0.11 : 0.19), i === n - 1 ? 0.13 : 0.07, 1400, 3); },
