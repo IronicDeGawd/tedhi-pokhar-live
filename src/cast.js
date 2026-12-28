@@ -22,10 +22,58 @@ export const CAST = {
     ],
     mouth: { x: 0, y: 149.38, corner: 149.88, half: 3.9 }, chin: 145.4, brow: { y: 160, inner: 1.2, outer: 7.2 },
   },
+  shivnath: {
+    name: 'Shivnath', height: 1.72, palm: [0.26, 0.18], irisColor: '#3a241a', hair: '#85888a', hairKeep: 0.85, faceZ: 11, lidFrom: -2.2, // his brows sit right on his eyes, so the eyelids take their colour from below
+    eyes: [
+      { a: [-5.15, 157.72], b: [-1.76, 157.62], up: 158.46, lo: 156.68, iris: [-3.24, 157.70, 0.80] },
+      { a: [1.73, 157.62], b: [5.18, 157.72], up: 158.46, lo: 156.68, iris: [3.20, 157.70, 0.80] },
+    ],
+    mouth: { x: 0, y: 148.85, corner: 148.15, half: 3.9 }, chin: 144.2, brow: { y: 159.4, inner: 0.9, outer: 6.3 },
+  },
+  girdhari: {
+    name: 'Girdhari', height: 1.76, palm: [0.30, 0.22], irisColor: '#2f1d16', hair: '#15110f', faceZ: 12.5,
+    eyes: [
+      { a: [-5.55, 159.66], b: [-1.94, 159.70], up: 160.73, lo: 158.82, iris: [-3.32, 159.80, 0.90] },
+      { a: [1.85, 159.70], b: [5.58, 159.66], up: 160.73, lo: 158.82, iris: [3.32, 159.80, 0.90] },
+    ],
+    mouth: { x: 0, y: 151.75, corner: 152.2, half: 3.9 }, chin: 147.2, brow: { y: 163.3, inner: 1.2, outer: 7.2 },
+  },
+  gupta: {
+    name: 'Gupta ji', height: 1.70, palm: [0.24, 0.16], irisColor: '#1d1512', hair: '#15110f', faceZ: 8,
+    eyes: [
+      { a: [-5.55, 154.94], b: [-1.12, 155.08], up: 155.30, lo: 153.42, iris: [-3.00, 154.75, 0.85] },
+      { a: [1.30, 155.10], b: [5.70, 154.95], up: 155.30, lo: 153.42, iris: [3.24, 154.75, 0.85] },
+    ],
+    mouth: { x: 0.25, y: 146.05, corner: 144.7, half: 3.6 }, chin: 141.4, brow: { y: 158, inner: 0.8, outer: 6.6 },
+  },
+  savitri: {
+    name: 'Savitri Devi', height: 1.58, palm: [0.26, 0.18], irisColor: '#3a261c', hair: '#1b1716', faceZ: 12.5,
+    eyes: [
+      { a: [-6.58, 141.88], b: [-2.08, 141.68], up: 143.32, lo: 140.40, iris: [-3.93, 141.97, 1.08] },
+      { a: [2.08, 141.68], b: [6.58, 141.88], up: 143.32, lo: 140.40, iris: [3.85, 141.97, 1.08] },
+    ],
+    mouth: { x: 0, y: 134.0, corner: 134.55, half: 3.8 }, chin: 130.6, brow: { y: 145.6, inner: 1.5, outer: 7.3 },
+  },
+  pintu: {
+    name: 'Pintu', height: 1.70, palm: [0.24, 0.16], irisColor: '#3f241b', hair: '#15110f', faceZ: 7,
+    eyes: [
+      { a: [-5.20, 154.50], b: [-1.50, 154.50], up: 155.88, lo: 153.05, iris: [-2.92, 154.50, 1.00] },
+      { a: [1.35, 154.50], b: [5.10, 154.45], up: 155.88, lo: 153.05, iris: [2.83, 154.53, 1.00] },
+    ],
+    mouth: { x: 0, y: 147.0, corner: 147.2, half: 3.2 }, chin: 142.3, brow: { y: 158.35, inner: 1.0, outer: 6.2 },
+  },
+  raju: {
+    name: 'Raju', height: 1.68, palm: [0.24, 0.16], irisColor: '#241814', hair: '#15110f', faceZ: 10, lidFrom: -1.9,
+    eyes: [
+      { a: [-5.20, 153.60], b: [-2.10, 153.46], up: 154.18, lo: 152.79, iris: [-3.32, 153.60, 0.84] },
+      { a: [1.88, 153.46], b: [4.97, 153.60], up: 154.18, lo: 152.79, iris: [3.18, 153.60, 0.84] },
+    ],
+    mouth: { x: 0, y: 145.28, corner: 144.5, half: 3.7 }, chin: 140.2, brow: { y: 155.3, inner: 0.7, outer: 6.4 },
+  },
 };
-// Pintu, the office assistant: the same model without the mic, in his own clothes.
 // DISABLED (2026-12-27): Lallan himself, with the news channel. The owner wants problems to come from someone who works for the secretary.
-CAST.pintu = { ...CAST.lallan, name: 'Pintu', model: 'lallan', mic: false, clothes: { shirt: '#a9c39a', check: '#3f6b52', trousers: '#6b5a49' } };
+// DISABLED (2026-12-28): Pintu as Lallan's model in other clothes. He has his own body now.
+// CAST.pintu ={ ...CAST.lallan, name: 'Pintu', model: 'lallan', mic: false, clothes: { shirt: '#a9c39a', check: '#3f6b52', trousers: '#6b5a49' } };
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new T.TextureLoader();
 
