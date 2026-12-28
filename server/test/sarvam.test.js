@@ -11,7 +11,7 @@ beforeEach(() => { replies = []; calls = 0; process.env.SARVAM_API_KEY = 'test-n
 
 test('health is all false without a key', () => {
   delete process.env.SARVAM_API_KEY;
-  assert.deepEqual(health(), { hear: false, match: false, speak: false });
+  assert.deepEqual(health(), { hear: false, match: false, speak: false, tell: false });
 });
 
 test('a broken recording (400) does not mark hearing down for everyone', async () => {

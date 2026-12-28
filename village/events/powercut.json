@@ -1,0 +1,27 @@
+{
+  "id": "powercut",
+  "context": "The power has gone out across the village. The tea stall runs by lantern light.",
+  "problem": [
+    "पूरे गाँव की बिजली चली गई।",
+    "चाय की दुकान पर लालटेन जल रही है।"
+  ],
+  "needs": {},
+  "chance": {
+    "base": 0.04
+  },
+  "place": "stall",
+  "who": [
+    "girdhari"
+  ],
+  "sets": {
+    "power_cut": true
+  },
+  "show": [
+    "bulbs_off"
+  ],
+  "tell": "बिजली चली गई, चाय की दुकान पर लालटेन जल रही है।",
+  "hours": [
+    18,
+    21
+  ]
+}

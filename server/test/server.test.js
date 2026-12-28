@@ -51,7 +51,24 @@ test('answer checks type, episode and size before calling Sarvam', async () => {
   assert.equal((await post('/api/answer?episode=ep999', 'x', { 'content-type': 'audio/webm' })).status, 404);
   assert.equal((await post('/api/answer?episode=ep1', Buffer.alloc(2_000_001), { 'content-type': 'audio/webm' })).status, 413);
   const empty = await post('/api/answer?episode=ep1', '', { 'content-type': 'audio/webm' });
-  assert.deepEqual(await empty.json(), { text: '', choice: null });
+  assert.deepEqual(await empty.json(), { text: '', choice: null, maybe: null });
+  assert.equal((await post('/api/answer?episode=ep1&confirm=admin', 'x', { 'content-type': 'audio/webm' })).status, 400, 'confirm must be a choice of the episode');
+  assert.equal((await post('/api/answer?episode=ep1&confirm=meeting', '', { 'content-type': 'audio/webm' })).status, 200);
+});
+
+test('tell refuses anything but known ids before calling Sarvam', async () => {
+  assert.equal((await fetch(base + '/api/tell')).status, 405);
+  assert.equal((await post('/api/tell', '{')).status, 400);
+  const bad = await post('/api/tell', JSON.stringify({ who: 'girdhari', kind: 'why', facts: ['he stole it'] }));
+  assert.equal(bad.status, 400); assert.deepEqual(await bad.json(), { error: 'bad_facts' });
+  assert.equal((await post('/api/tell', 'x'.repeat(4001))).status, 413);
+});
+
+test('direct accepts only allowed ids, and one option needs no 105B', async () => {
+  assert.equal((await fetch(base + '/api/direct')).status, 405);
+  assert.equal((await post('/api/direct', JSON.stringify({ possible: ['fire'], day: 1, hour: 8 }))).status, 400);
+  const one = await post('/api/direct', JSON.stringify({ possible: ['crash'], day: 2, hour: 8 }));
+  assert.deepEqual(await one.json(), { event: 'crash' });
 });
 
 test('speak voices only game lines in the game voices', async () => {

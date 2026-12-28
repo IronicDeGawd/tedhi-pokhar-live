@@ -1,0 +1,32 @@
+{
+  "id": "rain_chairs",
+  "context": "Rain fell on the 200 chairs Nikhil had put outside the panchayat. They are soaked, and Gupta ji wants money for them.",
+  "problem": [
+    "बारिश में बाहर रखी सारी कुर्सियाँ भीग गईं।",
+    "गुप्ता जी अब इनके पैसे माँगेंगे।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_outside": true
+    },
+    "weather": "rain"
+  },
+  "chance": {
+    "base": 0.3
+  },
+  "place": "panchayat",
+  "who": [],
+  "sets": {
+    "chairs_wet": true,
+    "gupta_anger": 0.5
+  },
+  "show": [
+    "puddles",
+    "chairs_wet"
+  ],
+  "tell": "बारिश में बाहर रखी सारी कुर्सियाँ भीग गईं, गुप्ता जी पैसे माँगेंगे।",
+  "hours": [
+    8,
+    18
+  ]
+}

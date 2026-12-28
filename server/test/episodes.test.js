@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validEpisode, loadEpisode, decisionRequest, pickChoice } from '../episodes.js';
+import { validEpisode, loadEpisode, decisionRequest, confirmRequest, pickChoice, maybeChoice, pickConfirmed } from '../episodes.js';
 
 const IDS = ['return', 'keep', 'meeting'];
 
@@ -39,6 +39,34 @@ test('picks the top choice only when it is clear', () => {
   assert.equal(pickChoice({ admin: 0.99 }, IDS), null, 'not an episode id');
   assert.equal(pickChoice(undefined, IDS), null);
   assert.equal(pickChoice({}, IDS), null);
+});
+
+test('half sure gives maybe only when it is not clear and unclear is not on top', () => {
+  assert.equal(maybeChoice({ meeting: 0.8, return: 0.1 }, IDS), null, 'clear: choice, not maybe');
+  assert.equal(maybeChoice({ meeting: 0.45, return: 0.3, unclear: 0.25 }, IDS), 'meeting');
+  assert.equal(maybeChoice({ meeting: 0.65, return: 0.5 }, IDS), 'meeting', 'high but no lead');
+  assert.equal(maybeChoice({ keep: 0.3, unclear: 0.29 }, IDS), 'keep', '0.30 is enough');
+  assert.equal(maybeChoice({ keep: 0.29, unclear: 0.2 }, IDS), null, 'under 0.30');
+  assert.equal(maybeChoice({ unclear: 0.5, keep: 0.45 }, IDS), null, 'unclear on top');
+  assert.equal(maybeChoice({ admin: 0.9 }, IDS), null);
+  assert.equal(maybeChoice(undefined, IDS), null);
+});
+
+test('the confirm request asks about the one choice, words only in state', async () => {
+  const ep = await loadEpisode('ep1'), words = 'haan, yahi';
+  const r = confirmRequest(ep, words, 'sarvam-prism', 'meeting');
+  assert.ok(r.state.endsWith(`He replied: ${JSON.stringify(words)}`));
+  assert.ok(r.state.includes(JSON.stringify(ep.choices.meeting.means)));
+  assert.deepEqual(Object.keys(r.questions.decision.criteria), ['confirm_yes', 'confirm_no', 'return', 'keep', 'unclear']);
+});
+
+test('a confirm answer: yes gives the choice, no gives null, another option clearly gives that one', () => {
+  assert.equal(pickConfirmed({ confirm_yes: 0.9, confirm_no: 0.05 }, IDS, 'meeting'), 'meeting');
+  assert.equal(pickConfirmed({ confirm_no: 0.85, keep: 0.1 }, IDS, 'meeting'), null);
+  assert.equal(pickConfirmed({ keep: 0.8, confirm_no: 0.15 }, IDS, 'meeting'), 'keep');
+  assert.equal(pickConfirmed({ confirm_yes: 0.5, confirm_no: 0.45 }, IDS, 'meeting'), null, 'not clear');
+  assert.equal(pickConfirmed({ unclear: 0.9 }, IDS, 'meeting'), null);
+  assert.equal(pickConfirmed({ meeting: 0.95 }, IDS, 'meeting'), null, 'not a criterion of the confirm question');
 });
 
 test('voiceable lines are the episode strings plus the anchor bulletin', async () => {

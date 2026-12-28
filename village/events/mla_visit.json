@@ -1,0 +1,23 @@
+{
+  "id": "mla_visit",
+  "big": true,
+  "day": 5,
+  "hour": 11,
+  "lasts": 2,
+  "context": "The MLA visits the village and comes to the panchayat.",
+  "problem": [
+    "विधायक जी गाँव आए हैं।",
+    "वो पंचायत में सबसे मिल रहे हैं।"
+  ],
+  "needs": {},
+  "chance": {
+    "base": 1
+  },
+  "place": "panchayat",
+  "who": [],
+  "sets": {
+    "mla_visited": true
+  },
+  "show": [],
+  "tell": "विधायक जी पंचायत में आ गए हैं।"
+}

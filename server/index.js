@@ -5,8 +5,10 @@ import { readFile, writeFile, mkdir, rename, unlink, stat } from 'node:fs/promis
 import { createHash } from 'node:crypto';
 import { join, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadEpisode, validEpisode, decisionRequest, pickChoice, allLines } from './episodes.js';
-import { hasKey, health, models, transcribe, decide, voice, SarvamError } from './sarvam.js';
+import { loadEpisode, validEpisode, decisionRequest, confirmRequest, pickChoice, maybeChoice, pickConfirmed, allLines } from './episodes.js';
+import { hasKey, health, models, transcribe, decide, voice, chat, SarvamError } from './sarvam.js';
+import { badTell, lineRequest, badLine, clean, writtenLine, VOICES } from './tell.js';
+import { badDirect, directRequest, pickDirected } from './direct.js';
 import { fromGame, playerOf, limiter } from './guard.js';
 
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
@@ -17,6 +19,9 @@ const MAX_AUDIO = 2_000_000;
 const ANSWER_BUDGET_MS = 7500; // the game gives up at 8 s, retries included
 const SPEAK_BUDGET_MS = 5500; // the game gives up at 6 s
 const allowAnswer = limiter(20, 10 * 60_000);
+const TELL_BUDGET_MS = 4000, LINE_BUDGET_MS = 1800; // 105B took 0.2-0.6 s and Bulbul 0.8-1.9 s when measured
+const allowTell = limiter(40, 10 * 60_000);
+const DIRECT_BUDGET_MS = 2000, allowDirect = limiter(60, 10 * 60_000); // a game hour is 20 s, so 30 asks in 10 minutes at most
 const AUDIO_TYPES = new Set(['audio/webm', 'audio/mp4']);
 
 const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
@@ -38,18 +43,22 @@ async function answer(req, res, url) {
   if (!/^[a-z]{2}-IN$/.test(lang)) return json(res, 400, { error: 'bad_lang' });
   const ep = await loadEpisode(id);
   if (!ep) return json(res, 404, { error: 'no_episode' });
+  const ids = Object.keys(ep.choices), confirm = url.searchParams.get('confirm');
+  if (confirm !== null && !ids.includes(confirm)) return json(res, 400, { error: 'bad_confirm' });
   if (!hasKey()) return json(res, 503, { error: 'no_key' });
   if (!allowAnswer(playerOf(req))) return json(res, 429, { error: 'too_many' });
   const audio = await readBody(req, MAX_AUDIO);
   if (!audio) { res.setHeader('connection', 'close'); return json(res, 413, { error: 'too_big' }); }
-  if (!audio.length) return json(res, 200, { text: '', choice: null });
+  if (!audio.length) return json(res, 200, { text: '', choice: null, maybe: null });
 
   const text = await transcribe(audio, type, lang, deadline), t1 = Date.now();
-  if (!text) { console.log(`[answer] ${id} nothing heard stt=${t1 - t0}ms`); return json(res, 200, { text: '', choice: null }); }
-  const probabilities = await decide(decisionRequest(ep, text, models().match), deadline);
-  const choice = pickChoice(probabilities, Object.keys(ep.choices));
-  console.log(`[answer] ${id} choice=${choice} stt=${t1 - t0}ms match=${Date.now() - t1}ms`); // never the words
-  json(res, 200, { text, choice });
+  if (!text) { console.log(`[answer] ${id} nothing heard stt=${t1 - t0}ms`); return json(res, 200, { text: '', choice: null, maybe: null }); }
+  const request = confirm ? confirmRequest(ep, text, models().match, confirm) : decisionRequest(ep, text, models().match);
+  const probabilities = await decide(request, deadline);
+  const choice = confirm ? pickConfirmed(probabilities, ids, confirm) : pickChoice(probabilities, ids);
+  const maybe = confirm ? null : maybeChoice(probabilities, ids); // never ask twice in a row
+  console.log(`[answer] ${id} choice=${choice} maybe=${maybe}${confirm ? ` confirm=${confirm}` : ''} stt=${t1 - t0}ms match=${Date.now() - t1}ms`); // never the words
+  json(res, 200, { text, choice, maybe });
 }
 
 // Each voiced line is kept on disk and in memory, keyed by model, speaker, pace and text, so it is paid for once.
@@ -95,6 +104,52 @@ async function speak(req, res) {
   res.end(mp3);
 }
 
+// A villager's line: 105B words it, the check guards it, and the written line stands in for anything that fails.
+async function tell(req, res) {
+  const t0 = Date.now();
+  const raw = await readBody(req, 4000);
+  if (!raw) return json(res, 413, { error: 'too_big' });
+  let b; try { b = JSON.parse(raw); } catch { return json(res, 400, { error: 'bad_json' }); }
+  const bad = badTell(b);
+  if (bad) return json(res, 400, { error: bad });
+  if (!allowTell(playerOf(req))) return json(res, 429, { error: 'too_many' });
+
+  let text = null, why = 'off';
+  if (hasKey() && models().line !== 'off') {
+    try { text = clean(await chat(lineRequest(b, models().line), t0 + LINE_BUDGET_MS)); why = text ? badLine(text, b) : 'cut_off'; }
+    catch (e) { if (!(e instanceof SarvamError)) throw e; why = e.code; }
+  }
+  const live = !why;
+  if (!live) text = writtenLine(b);
+  const v = VOICES[b.who];
+  let audio = null;
+  if (v && hasKey()) {
+    try { audio = (await (live ? voice(text, v[0], v[1], t0 + TELL_BUDGET_MS) : cachedVoice(text, v[0], v[1], t0 + TELL_BUDGET_MS))).toString('base64'); }
+    catch (e) { if (!(e instanceof SarvamError)) throw e; } // the game shows the words without a voice
+  }
+  console.log(`[tell] ${b.who} ${b.kind} live=${live}${live ? '' : ` (${why})`} audio=${!!audio} ${Date.now() - t0}ms`); // never the words
+  json(res, 200, { text, audio, live });
+}
+
+// Which allowed event fits best. The game asks only when its own pick is not null, and uses that pick on {event:null}.
+async function direct(req, res) {
+  const t0 = Date.now();
+  const raw = await readBody(req, 4000);
+  if (!raw) return json(res, 413, { error: 'too_big' });
+  let b; try { b = JSON.parse(raw); } catch { return json(res, 400, { error: 'bad_json' }); }
+  const bad = badDirect(b);
+  if (bad) return json(res, 400, { error: bad });
+  if (!allowDirect(playerOf(req))) return json(res, 429, { error: 'too_many' });
+  if (b.possible.length === 1) return json(res, 200, { event: b.possible[0] });
+  let event = null;
+  if (hasKey() && models().line !== 'off') {
+    try { const reply = await chat(directRequest(b, models().line), t0 + DIRECT_BUDGET_MS); event = pickDirected(reply, b.possible); }
+    catch (e) { if (!(e instanceof SarvamError)) throw e; }
+  }
+  console.log(`[direct] ${b.possible.length} options -> ${event} ${Date.now() - t0}ms`);
+  json(res, 200, { event });
+}
+
 // The built game from dist/, on the same address as /api/*.
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
@@ -123,6 +178,8 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/api/health') return json(res, 200, health());
     if (req.method === 'POST' && url.pathname.startsWith('/api/') && !fromGame(req)) return json(res, 403, { error: 'not_from_game' });
     if (url.pathname === '/api/speak') return req.method === 'POST' ? await speak(req, res) : json(res, 405, { error: 'post_only' });
+    if (url.pathname === '/api/direct') return req.method === 'POST' ? await direct(req, res) : json(res, 405, { error: 'post_only' });
+    if (url.pathname === '/api/tell') return req.method === 'POST' ? await tell(req, res) : json(res, 405, { error: 'post_only' });
     if (url.pathname === '/api/answer') return req.method === 'POST' ? await answer(req, res, url) : json(res, 405, { error: 'post_only' });
     if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
     await serveStatic(req, res, url);

@@ -1,0 +1,12 @@
+{
+  "id": "crash",
+  "context": "Raju was cycling down the lane with the morning milk when Shivnath's buffalo Mallika charged at him. He swerved into Girdhari's tea stall, the glasses broke, and Raju and Girdhari started fighting.",
+  "problem": ["हे भगवान, राजू की साइकिल सीधी चाय की दुकान में घुस गई।", "गिलास टूट गए हैं और राजू और गिरधारी आपस में झगड़ रहे हैं।"],
+  "needs": {},
+  "chance": { "base": 0.01, "when": [{ "facts": { "mallika_rough": true }, "at": [["mallika", "lane"]], "chance": 0.7 }] },
+  "place": "lane",
+  "who": ["raju"],
+  "sets": { "stall_broken": true, "raju_anger": 0.4, "girdhari_anger": 0.5, "shivnath_anger": 0.2 },
+  "show": ["cycle_down", "glasses_broken"],
+  "tell": "राजू की साइकिल सीधी चाय की दुकान में घुस गई, सारे गिलास टूट गए।"
+}

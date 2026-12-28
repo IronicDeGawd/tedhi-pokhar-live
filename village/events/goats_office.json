@@ -1,0 +1,27 @@
+{
+  "id": "goats_office",
+  "context": "The panchayat door was left open and the goats got into the office. They chewed the files, Nikhil's service file among them.",
+  "problem": [
+    "बकरियाँ दफ़्तर में घुस गईं।",
+    "उन्होंने फ़ाइलें चबा डालीं, आपकी सर्विस फ़ाइल भी।"
+  ],
+  "needs": {
+    "facts": {
+      "door_open": true
+    }
+  },
+  "chance": {
+    "base": 0.3
+  },
+  "place": "panchayat",
+  "who": [
+    "goats"
+  ],
+  "sets": {
+    "files_chewed": true
+  },
+  "show": [
+    "files_chewed"
+  ],
+  "tell": "बकरियाँ दफ़्तर में घुसकर फ़ाइलें चबा गईं, आपकी सर्विस फ़ाइल भी।"
+}

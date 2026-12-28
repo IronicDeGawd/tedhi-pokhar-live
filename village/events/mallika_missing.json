@@ -1,0 +1,38 @@
+{
+  "id": "mallika_missing",
+  "context": "Mallika is not in her shed. The shed was left open or she was handled badly, and now she is standing in the pond and will not come out.",
+  "problem": [
+    "मल्लिका का बाड़ा खाली है।",
+    "वो तालाब में खड़ी है और बाहर नहीं आ रही।"
+  ],
+  "needs": {},
+  "chance": {
+    "base": 0,
+    "when": [
+      {
+        "facts": {
+          "shed_open": true
+        },
+        "chance": 0.4
+      },
+      {
+        "facts": {
+          "mallika_anger": 0.5
+        },
+        "chance": 0.3
+      }
+    ]
+  },
+  "place": "pond",
+  "who": [
+    "mallika"
+  ],
+  "sets": {
+    "mallika_missing": true,
+    "shivnath_anger": 0.3
+  },
+  "show": [
+    "shed_open"
+  ],
+  "tell": "मल्लिका का बाड़ा खाली है, वो तालाब में खड़ी है।"
+}

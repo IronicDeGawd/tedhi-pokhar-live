@@ -1,0 +1,34 @@
+{
+  "id": "rain_no_seats",
+  "context": "It is raining and the chairs are still shut in Nikhil's room, so there is nowhere to sit. Everyone crowds under the tea stall roof, annoyed.",
+  "problem": [
+    "बारिश हो रही है और बैठने की कोई जगह नहीं है।",
+    "सब चाय की दुकान की छत के नीचे भीड़ लगाए खड़े हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_kept": true
+    },
+    "weather": "rain"
+  },
+  "chance": {
+    "base": 0.3
+  },
+  "place": "stall",
+  "who": [
+    "girdhari"
+  ],
+  "sets": {
+    "stall_crowded": true,
+    "shivnath_anger": 0.2,
+    "savitri_anger": 0.2
+  },
+  "show": [
+    "crowd_stall"
+  ],
+  "tell": "बैठने की जगह नहीं है, सब चाय की दुकान की छत के नीचे खड़े हैं।",
+  "hours": [
+    10,
+    18
+  ]
+}
