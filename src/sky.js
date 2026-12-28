@@ -51,15 +51,16 @@ export function createSky({ stage, world, lamps, solid = [] }) { // lamps: where
       a=step(position.z*.98+.01,uK)*(1.-l)*.5*step(y,cameraPosition.y-.3)*smoothstep(7.5,3.5,length(o)); gl_Position=projectionMatrix*v; gl_PointSize=(.03+.09*l)*projectionMatrix[1][1]*520./max(-v.z,.4); }` }));
   for (const o of [streaks, rings]) { o.frustumCulled = false; o.visible = false; scene.add(o); }
 
-  const target = { hour: 12, rain: 0 }; let first = true, strike = 9;
+  const target = { hour: 12, rain: 0 }; let first = true, strike = 9, dark = null; // dark: the power is out, and a lantern stands here
   function paint() {
     const L = lookAt(state.hour, state.rain); state.look = L; const f = state.flash; sun.color.setRGB(...L.sun); sun.intensity = L.power + f * 2.5; LOOK.uAmb.value.set(...L.amb).addScalar(f * 0.6); scene.environmentIntensity = L.env + f * 0.4;
     FOG.color.setRGB(...L.fog); FOG.density = L.thick; LOOK.uFog.value.setRGB(...L.fog); LOOK.uFogD.value = L.thick; LOOK.uLow.value.setRGB(...L.low); LOOK.uHigh.value.setRGB(...L.high); LOOK.uZen.value.setRGB(...L.zen); LOOK.uDisc.value = L.disc; LOOK.uStars.value = L.stars; LOOK.uCloud.value = state.rain; LOOK.uWet.value = state.wet;
-    for (const l of bulbs) l.intensity = l.userData.power * Math.max(0, L.lamp - 0.12); for (const m of glow) m.color.setRGB(3.2 + 2 * L.lamp, 2 + L.lamp, 0.95 + 0.3 * L.lamp);
+    for (const l of bulbs) l.intensity = l.userData.power * Math.max(0, L.lamp - 0.12) * (dark ? 0 : 1); for (const m of glow) { m.color.setRGB(3.2 + 2 * L.lamp, 2 + L.lamp, 0.95 + 0.3 * L.lamp); if (dark) m.color.setRGB(0.05, 0.045, 0.04); }
+    if (dark) { bulbs[0].position.set(dark.x, dark.y + 0.75, dark.z); bulbs[0].intensity = 3.4 + 0.35 * Math.sin(state.hour * 900) + 0.2 * Math.sin(state.hour * 2300); } else bulbs[0].position.set(...lamps[0].slice(0, 3)); // a lantern borrows the first bulb: a new light would rebuild every shader
     uK.value = state.rain; uTone.value.setRGB(...L.fog).multiplyScalar(1.35); streaks.visible = rings.visible = state.rain > 0.02;
   }
   const sky = {
-    state, target, roofs, lights: bulbs, streaks, rings,
+    state, target, roofs, lights: bulbs, streaks, rings, cut(at) { dark = at; },
     now(hour, rain = 0, wet = rain) { Object.assign(target, { hour, rain }); Object.assign(state, { hour, rain, wet }); paint(); }, // at once
     update(dt, hour, rain) { // slowly, so that a new day or a shower never jumps in
       target.hour = hour; target.rain = rain; if (first) { first = false; state.hour = hour; } const d = hour - state.hour; state.hour += Math.abs(d) < 0.6 ? d : Math.sign(d) * Math.min(Math.abs(d), dt * 5); state.rain += Math.sign(rain - state.rain) * Math.min(Math.abs(rain - state.rain), dt / 5);

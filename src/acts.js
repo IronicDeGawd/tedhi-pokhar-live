@@ -7,6 +7,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z), out = s => V(0.7 * s, -0.6, -0.5)
 const drop = (A, y, z = 0) => A.b.hips.position.addScaledVector(A.hipUp, y - A.hipH).addScaledVector(A.hipFwd, z); // hips at this height, moved forward by z
 const bend = (A, k) => { A.turn(A.b.hips, 0.35 * k, 0, 0); A.turn(A.b.s1, 0.35 * k, 0, 0); A.turn(A.b.s2, 0.30 * k, 0, 0); };
 const plant = (A, k, wide = 0.13) => { for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(wide * s, A.ankle, -0.02 + 0.10 * s), V(0.12 * s, 0, 1), k); A.flat(F, k); } }; // both feet stay on the ground while the hips move
+const fold = (A, k, shiver) => { A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.03 + shiver, 1.12, 0.21), V(1, -0.9, -0.3), k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.03 + shiver, 1.17, 0.25), V(-1, -0.9, -0.3), k); };
 
 export const ACTS = {
   // Scrubbing Mallika's flank. `force`: 0 gentle, 1 furious
@@ -33,6 +34,23 @@ export const ACTS = {
     drop(A, A.hipH + (0.33 - A.hipH) * k, -0.10 * k); A.turn(A.b.hips, 0.30 * k, 0, 0); A.turn(A.b.s1, 0.22 * k, 0, 0); for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(0.17 * s, A.ankle + 0.02, 0.02 + 0.05 * s), V(0.45 * s, 0.35, 1), k); A.flat(F, k); }
     const w = t * 1.7; A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.10, 0.52 + 0.05 * Math.sin(w), 0.42 + 0.03 * Math.cos(w)), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.10, 0.44 + 0.05 * Math.cos(w * 0.7), 0.42), out(1), k);
   },
+  // A book open in the left hand, and the right hand writing in it or tapping a line
+  page(A, t, k) {
+    const w = t * 5; A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.13, 1.08, 0.28), out(1), k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(0.02 + 0.05 * Math.sin(t * 0.9), 1.19 + 0.012 * Math.sin(w), 0.34 + 0.012 * Math.cos(w * 1.3)), out(-1), k); A.turn(A.b.head, 0.24 * k, -0.06 * k, 0);
+  },
+  // Gossip: leaning in with a hand beside the mouth, then drawing back to look who is near
+  whisper(A, t, k, seed = 0) {
+    const mine = T.MathUtils.smoothstep(Math.sin(t * 0.9 + seed * 2.3), -0.2, 0.3) * k; A.turn(A.b.s1, 0.20 * mine, 0, 0); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.13, A.top - 0.17, 0.17), V(-1, -0.6, 0.1), mine); A.turn(A.b.head, 0.06 * mine, 0.5 * Math.sin(t * 0.7 + seed) * (k - mine), 0);
+  },
+  // Sharing a plate: a hand goes down to it, then to the mouth, and now and then a laugh shakes the shoulders
+  feast(A, t, k, seed = 0) {
+    const c = (t * 0.21 + seed * 0.37) % 1, up = (a, b) => T.MathUtils.smoothstep(c, a, b), down = up(0, 0.10) * (1 - up(0.16, 0.28)), eat = up(0.16, 0.28) * (1 - up(0.40, 0.50)), laugh = up(0.52, 0.60) * (1 - up(0.88, 0.98)) * k, shake = Math.sin(t * 17) * laugh;
+    A.turn(A.b.hips, 0.42 * down * k, 0, 0); A.turn(A.b.s1, 0.30 * down * k - 0.13 * laugh + 0.02 * shake, 0, 0); if (down > 0.01) plant(A, down * k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.03, 0.62, 0.52), out(-1), down * k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.04, A.top - 0.24, 0.17), out(-1), eat * k);
+    A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.05, A.hipH + 0.17 + 0.008 * shake, 0.20), out(1), laugh); A.turn(A.b.head, -0.22 * laugh + 0.03 * shake, 0, 0.05 * shake);
+  },
+  // Arms wrapped round the body: frightened (shivering) or on strike (still, chin up)
+  huddle(A, t, k) { fold(A, k, 0.006 * Math.sin(t * 31)); A.turn(A.b.s1, 0.12 * k, 0, 0); A.turn(A.b.head, 0.05 * k, 0.35 * Math.sin(t * 0.6) * k, 0); },
+  sulk(A, t, k) { fold(A, k, 0); A.turn(A.b.head, -0.12 * k, 0.25 * k, 0); },
   // Walking with a full pot on the head, one hand holding it
   carry(A, t, k) { A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.17, A.top + 0.12, 0.03), V(-1, 0.1, 0.25), k); A.turn(A.b.s1, -0.03 * k, 0, 0); },
   // On the cycle: seat, pedals and grips are measured in src/props.js. `lift`: how high the cycle stands above the feet

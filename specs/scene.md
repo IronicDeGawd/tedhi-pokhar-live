@@ -61,6 +61,17 @@ The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/
 
 **The handpump** (`src/water.js`). Savitri Devi pumps every morning and walks home with a full pot on her head. The pump coughs on the second day and is dry from the third: pots stand in a line, and Girdhari and Gupta ji quarrel over whose was first. Rain on a dry day brings the water back. Mending it is a decision for the village brain, and is not built.
 
+**The days after** (`src/events.js`). What you did with the chairs decides what comes next. Until the village brain exists, the calendar is fixed:
+
+| Day | You had the chairs moved | You let them stay |
+|---|---|---|
+| 2 | Two camps gossip about you at the tea stall | Gupta ji leaves his tent poles too |
+| 3 | Gupta ji brings a bill. Girdhari speaks up for you | Shivnath signs papers with your pen |
+| 4 | Pintu goes on strike. Then everyone shares pakoras | Savitri Devi says no in your name, and the poles go. Then pakoras |
+| 5 | The power goes, and Girdhari tells a ghost story by lantern | The same |
+
+Later days repeat the good ones. Rain and the crash put an event on hold. Pintu tells you when something starts, and people speak once you are near. From day 4 Shivnath has stopped sulking.
+
 **Work** (`src/acts.js`). Girdhari pours tea between a jug and a glass, Gupta ji counts chairs with a ledger, Raju crouches over a wheel, and Savitri Devi pumps, carries water and prays. They stop working while they speak.
 
 Villagers greet you, talk to each other and argue when something happens (`public/village/talk.json`). Pintu presents the problems.

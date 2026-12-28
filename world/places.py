@@ -74,5 +74,23 @@ def jug(): lathe(F((0, 0, -.13)), [(0, 0), (.040, 0), (.044, .01), (.044, .12), 
 def glass(): lathe(F((0, 0, -.05)), [(0, .004), (.024, .004), (.032, .088), (.029, .088), (.022, .01), (0, .01)], 'steel', (.80, .78, .70), n=12); lathe(F((0, 0, -.038)), [(0, 0), (.022, 0), (.028, .05), (0, .052)], 'clay', (.44, .235, .11), n=12)
 def ledger(): box(F(), (.17, .245, .022), 'cloth', (.55, .05, .04), bevel=.005); box(F((.004, 0, 0)), (.166, .235, .016), 'cloth', (.86, .82, .70), bevel=.002, seg=1); tube(F(), [(-.03, -.124, .012), (-.03, 0, .014), (-.03, .124, .012)], .003, 'cloth', (.85, .75, .45), n=4)
 
-for n, b in (('mandir', mandir), ('bell', bell), ('repair', repair), ('jug', jug), ('glass', glass), ('ledger', ledger)): thing(n, b)
+def poles():  # Gupta ji's tent poles, tied in a bundle and left lying along x, with a folded cloth on top
+    for i, (y, z) in enumerate([(-.13, .05), (-.04, .05), (.05, .05), (.14, .05), (-.09, .135), (.005, .135), (.095, .135), (-.04, .215), (.05, .215)]): e = R.uniform(-.09, .09); tube(F(), [(-1.25 + e, y, z), (e, y + R.uniform(-.01, .01), z), (1.25 + e, y, z)], [.046, .043, .040], 'bamboo', BAMBOO if i % 3 else (.44, .30, .14), n=9)
+    for x in (-.75, .75): tube(F(), [(x, -.19, .02), (x, -.19, .10), (x, -.09, .27), (x, .10, .27), (x, .20, .10), (x, .20, .02)], .011, 'cloth', (.62, .55, .38), n=6)
+    box(F((.05, 0, .30), (0, 0, .06)), (.62, .34, .09), 'cloth2', (.62, .07, .05), bevel=.03); box(F((.07, .01, .375), (0, 0, -.05)), (.56, .30, .07), 'cloth2', (.80, .52, .08), bevel=.025)
+
+def crate(h=.44):  # an upturned wooden crate
+    for i in range(4): box(F((-.195 + i * .13, 0, h - .012)), (.118, .46, .022), 'wood', WOOD, bevel=.004, uvrot=True)
+    for s in (-1, 1):
+        for z in (.08, .22, .36): box(F((0, s * .22, z)), (.50, .018, .10), 'wood', (.36, .26, .17), bevel=.004); box(F((s * .24, 0, z)), (.018, .42, .10), 'wood', (.33, .24, .16), bevel=.004)
+def snack():  # a steel plate of pakoras with green chutney
+    crate(); lathe(F((0, 0, .445)), [(0, .004), (.13, .004), (.175, .022), (.178, .027), (.13, .012), (0, .012)], 'steel', STEEL, n=28); lathe(F((.095, -.05, .457)), [(0, 0), (.028, 0), (.036, .026), (.031, .026), (.026, .012), (0, .012)], 'steel', STEEL, n=14); lathe(F((.095, -.05, .472)), [(0, 0), (.028, 0), (0, .004)], 'cloth', (.12, .33, .06), n=12)
+    for i in range(13): a = i * 2.4; r = .018 * math.sqrt(i) * 1.45; s = R.uniform(.85, 1.15); lathe(F((-.03 + r * math.cos(a), .015 + r * math.sin(a), .465 + .024 * (i < 5)), (R.uniform(-.5, .5), R.uniform(-.5, .5), a)), [(0, -.017 * s), (.018 * s, -.013 * s), (.026 * s, 0), (.017 * s, .014 * s), (0, .018 * s)], 'clay', (.60 + .06 * (i % 3), .31, .07), n=8)
+def lantern():  # a hurricane lantern on the crate
+    crate(); f = F.sub((0, 0, .44)); lathe(f(), [(0, 0), (.075, 0), (.080, .015), (.075, .05), (.045, .065), (0, .065)], 'metal', (.42, .06, .04), n=20); lathe(f((0, 0, .215)), [(0, .06), (.022, .055), (.030, .025), (.055, .015), (.052, 0), (0, 0)], 'metal', (.42, .06, .04), n=20); lathe(f((0, 0, .075)), [(0, 0), (.012, .015), (.017, .04), (.008, .075), (0, .10)], 'ember', (1, .6, .15), n=12)
+    for s in (-1, 1): tube(f(), [(s * .070, 0, .04), (s * .088, 0, .12), (s * .080, 0, .21), (s * .045, 0, .235)], .006, 'metal', (.42, .06, .04), n=7)
+    for z in (.10, .17): tube(f(), [(.058 * math.cos(2 * pi * i / 16), .058 * math.sin(2 * pi * i / 16), z) for i in range(17)], .0025, 'metal', BLACK, n=5, caps=False)
+    tube(f(), [(-.080, 0, .20), (-.075, .02, .30), (0, .03, .345), (.075, .02, .30), (.080, 0, .20)], .0035, 'metal', BLACK, n=5)
+
+for n, b in (('mandir', mandir), ('bell', bell), ('repair', repair), ('jug', jug), ('glass', glass), ('ledger', ledger), ('poles', poles), ('snack', snack), ('lantern', lantern)): thing(n, b)
 bpy.ops.export_scene.gltf(filepath=os.path.abspath(sys.argv[sys.argv.index('--') + 1]), export_format='GLB', export_animations=False, export_yup=True, export_materials='NONE', export_vertex_color='ACTIVE')
