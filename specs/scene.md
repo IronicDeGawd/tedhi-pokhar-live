@@ -33,6 +33,7 @@ Positions are the centre of each place, as `(x, z)`.
 | Peepal tree and platform | (0.9, -9.9) | Open meetings |
 | Vegetable cart | (2.6, 3.35) | Dressing |
 | Tiled house | (-7.3, 6.9) | Neighbour |
+| Mallika's shed | (-11.2, 0.05), open to the east | Her home. She is bathed in front of it, at (-8.4, 0.4) |
 | Gupta Tent House | (7.9, 7.0) | Rival's shop, chairs |
 | Pond | (-17.5, -9.0) | Episodes 3 and 5 |
 | Fields | Edges of the map | Mustard, wheat, sugarcane |
@@ -47,10 +48,12 @@ Positions are the centre of each place, as `(x, z)`.
 | Gupta ji, 50 | Tent house owner, rival | Lives his day in the village. No voice yet |
 | Savitri Devi, 50s | Elected pradhan | Lives her day in the village. No voice yet |
 | Girdhari, 45 | Deputy pradhan, tea stall | Lives his day in the village. No voice yet |
-| Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Lives his day in the village, on foot. No cycle or voice yet |
+| Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Lives his day in the village, on his cycle. No voice yet |
 | Suman, 28 | Handpump mechanic | Not built |
 | Kiran, 23 | Shivnath's daughter, bride | Not built |
 | Mallika | Buffalo | Built, rigged. Bath, pond and back home each day. Can also charge |
+
+**The morning after Episode 1.** When the closing card is put away it is the next morning, and you stand west of the crossing. If the chairs were sent back or used for a meeting, Shivnath has been insulted: he scrubs Mallika roughly, she bolts, Raju swerves into the tea stall, and he and Girdhari argue over the glasses. The mess stays until the next day. If the chairs stayed, it is an ordinary morning. This is fixed for now; the village brain will decide it with facts and chance.
 
 The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). The light does not change with the hour yet. Until the others have voices, Pintu presents the problem and speaks about them.
 
