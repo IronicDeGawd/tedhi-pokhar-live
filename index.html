@@ -7,6 +7,8 @@
 <style>
 html,body{margin:0;height:100%;background:#a89a80;overflow:hidden;font:16px/1.45 "Mukta",system-ui,sans-serif}
 canvas{display:block;touch-action:none}
+#veil{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#120c07;color:#fff8e6;font-size:clamp(28px,6vmin,56px);opacity:0;transition:opacity .7s;pointer-events:none}
+#veil[hidden]{display:none}#veil.on{opacity:1}
 #load{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;padding:0 max(24px,6vw) max(28px,6vh);color:#fff8e6;background:#3a2c1a url(cover.webp) center/cover;transition:opacity .6s}
 #load::before{content:"";position:absolute;inset:0;background:linear-gradient(#1b140c00 35%,#1b140ce6)}
 #load.title::before{background:linear-gradient(#1b140c00 20%,#1b140ccc 60%,#1b140cf2)}
@@ -77,6 +79,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="veil" lang="hi" hidden>अगली सुबह</div>
 <div id="load" lang="hi" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><h1>टेढ़ी पोखर</h1><p lang="en">Tedhi Pokhar Live</p><div id="loadbar"><i id="loadfill"></i></div><div id="loadline"><span id="loadsay">गाँव का रास्ता खुल रहा है</span><span id="loadpct">0%</span></div><button id="loadagain" type="button" onclick="location.reload()" hidden>दोबारा कोशिश करें</button>
   <div id="menu" hidden><p>आप निखिल हैं, गाँव के नए पंचायत सचिव। घूमिए, लोगों से मिलिए, और अपने फ़ैसले बोलकर सुनाइए।</p><p id="warn" role="status" hidden></p><button id="play" type="button"></button><button id="anew" type="button" class="ghost" hidden>फिर से शुरू</button><small>🎤 जवाब देते समय माइक की अनुमति माँगी जाएगी</small></div></div>
 <div id="hint"><span class="k">WASD to walk, drag to look, scroll to zoom, Space skips a line</span><span class="t">Left thumb walks, right thumb looks</span></div>

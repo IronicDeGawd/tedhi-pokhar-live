@@ -61,6 +61,9 @@ for (const [n, id] of Object.keys(ep.choices).entries()) {
   check(bars === want, `the closing card shows the scores (${bars})`); await pg.waitForTimeout(600); await shot('7-closing');
   await pg.keyboard.press('Enter'); check(await to('FREE', false), 'continue frees the player');
   await pg.waitForTimeout(300); check(await pg.evaluate(() => __game.me.actor.seat === null && __game.floor(__game.pos.x, __game.pos.z) !== null) && await pg.isVisible('#map'), 'they are back on their feet, with the map'); check(asked === 0, 'no known line asked the voice service');
+  await pg.waitForFunction(() => __game.folk.all.size === 6 && __game.folk.day > 1 && document.getElementById('veil').hidden, null, { timeout: 60000 }); check(await pg.evaluate(() => __game.folk.hour >= 7.5 && __game.folk.hour < 9), 'the next morning comes');
+  const after = await pg.evaluate(() => { const G = __game; let t = 50, S = null; for (let i = 0; i < 60 * 30 && !G.crash.hit; i++) { G.village(t += 1 / 30, 1 / 30); S ||= G.folk.all.get('shivnath').mood; } for (let i = 0; i < 60; i++) G.village(t += 1 / 30, 1 / 30); return { mood: S, crash: !!G.crash.hit, mess: G.props.spill.on }; });
+  check(id === 'keep' ? after.mood === 'calm' && !after.crash && !after.mess : after.mood === 'annoyed' && after.crash && after.mess, id === 'keep' ? 'Shivnath is content, and Mallika stays calm' : 'Shivnath is insulted, Mallika bolts and Raju ends up in the tea stall'); await shot('8-morning');
   if (n === 1) { // "start again" lives on the closing card: play from the save up to it once more
     await pg.evaluate(() => { const k = 'tedhi-pokhar-save', s = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...s, at: 'CHANGE' })); });
     await pg.reload(); await press(); await pg.waitForFunction(() => __game.marker.on); await pg.evaluate(() => __game.pos.set(5.0, 0.05, -2.8));
