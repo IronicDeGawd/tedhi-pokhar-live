@@ -111,6 +111,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   }
   const there = b => { if (b.far) b.fetch = 99; else got(b); }; // the way to the cycle may end beside it, or short of it: either way he rides from here
   function step(b, dt) {
+    if (folk.hail === b.id) { b.speed = 0; return; } // you are talking to them: whatever they were doing waits
     if (b.id === RIDER) { const rack = b.goal && RACKS[Object.keys(RACKS).find(k => b.place.startsWith(k))], walks = rack && (b.onFoot ||= Math.hypot(b.pos.x - rack.x, b.pos.z - rack.z) < 1.2 || Math.hypot(b.goal[0] - b.pos.x, b.goal[1] - b.pos.z) < rack.near); if (!rack) b.onFoot = false; if (walks && b.riding) parked = { x: b.pos.x, z: b.pos.z, yaw: b.yaw };
       const far = !!(parked && b.goal && !walks && !b.riding && Math.hypot(b.pos.x - parked.x, b.pos.z - parked.z) > 1.2 && (b.fetch = (b.fetch || 0) + dt) < 15); if (far !== !!b.far) { b.far = far; b.path = null; b.ask = 0; } if (!far) b.fetch = 0; b.riding = !!(parked && b.goal && !b.arrived && !walks && !far); } // he left it outside, so he walks back to it first
     const pace = b.hurry || (b.riding ? RIDE : b.pace * (folk.rain && !WIDE[b.id] ? 1.6 : 1));
@@ -132,11 +133,11 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   function show(b, t, dt, camera) {
     const { person: p } = b; p.root.visible = b.out; if (!b.out) return; let speed = b.speed, look = 0;
     const me = you[0]?.pos, dx = me ? me.x - b.pos.x : 0, dz = me ? me.z - b.pos.z : 0, near = me && Math.hypot(dx, dz) < 2.6;
-    if (b.arrived) { const f = b.face, d = turn(b.yaw, Math.atan2(f[0] - b.pos.x, f[1] - b.pos.z)); if (Math.abs(d) > 0.08) { b.yaw += Math.sign(d) * Math.min(Math.abs(d), dt * (WIDE[b.id] ? 0.7 : 2.4)); speed = 0.5; } }
+    const hailed = folk.hail === b.id && me; if (b.arrived || hailed) { const f = hailed ? [me.x, me.z] : b.face, d = turn(b.yaw, Math.atan2(f[0] - b.pos.x, f[1] - b.pos.z)); if (Math.abs(d) > 0.08) { b.yaw += Math.sign(d) * Math.min(Math.abs(d), dt * (WIDE[b.id] ? 0.7 : 2.4)); speed = 0.5; } }
     if (near && !b.act) look = clamp(turn(b.yaw, Math.atan2(dx, dz)), -0.9, 0.9);
     if (p.actor) {
       // what the body does: something an event asks for, then the cycle, then what they are doing at this place
-      const scrubs = b.arrived && b.doing === 'wash_buffalo' && all.get('mallika')?.arrived && all.get('mallika').place === 'shed', argues = b.arrived && b.doing === 'argue', pumps = b.arrived && b.doing === 'pump_water' && b.slot === 0 && folk.lever, act = b.act || (b.ride > 0.02 ? 'ride' : scrubs ? 'scrub' : argues ? 'argue' : pumps ? 'pump' : b.load ? 'carry' : b.arrived && WORK[b.doing] && (folk.speaker !== b.id || KEEPS.has(b.doing)) ? WORK[b.doing] : !b.arrived && !b.script ? b.walkAct : null);
+      const scrubs = b.arrived && b.doing === 'wash_buffalo' && all.get('mallika')?.arrived && all.get('mallika').place === 'shed', argues = b.arrived && b.doing === 'argue', pumps = b.arrived && b.doing === 'pump_water' && b.slot === 0 && folk.lever, act = b.act || (b.ride > 0.02 ? 'ride' : scrubs ? 'scrub' : argues ? 'argue' : pumps ? 'pump' : b.load ? 'carry' : b.arrived && WORK[b.doing] && !hailed && (folk.speaker !== b.id || KEEPS.has(b.doing)) ? WORK[b.doing] : !b.arrived && !b.script ? b.walkAct : null);
       b.force += ((b.mood === 'annoyed' ? 1 : 0) - b.force) * Math.min(1, dt * 1.5); if (act) p.actor.act = ACTS[act]; p.actor.on = b.act ? b.on : act === 'ride' ? b.ride : p.actor.on + ((act ? 1 : 0) - p.actor.on) * Math.min(1, dt * 5);
       if (pumps) { const ax = folk.lever.at.x - b.pos.x, az = folk.lever.at.z - b.pos.z, c = Math.cos(b.yaw), s = Math.sin(b.yaw); b.grip = { x: ax * c - az * s, y: folk.lever.at.y - b.pos.y, z: ax * s + az * c }; }
       if (act) p.actor.with = act === 'pump' ? b.grip : act === 'ride' ? { foot: folk.cycle.foot } : SEEDED.has(act) ? b.seed : act === 'scrub' ? b.force : undefined; if (b.act || b.ride > 0.5) speed = 0;
@@ -158,7 +159,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   }
 
   const folk = {
-    all, route, extra, hour: 6, day: 1, running: true, orders: null, plus: null, /* plus: what an event of the day changes in the built-in day, see events.js */ upset: false, rain: false, water: 'good', speaker: null, cycle: null, spray: null, lever: null, pot: null, tools: null, // orders: set this to village.step().who and the built-in day is ignored. upset: Shivnath has been insulted
+    all, route, extra, hour: 6, day: 1, running: true, orders: null, plus: null, /* plus: what an event of the day changes in the built-in day, see events.js */ upset: false, rain: false, water: 'good', speaker: null, hail: null, /* who you are talking to: they stop and turn to you */ cycle: null, spray: null, lever: null, pot: null, tools: null, // orders: set this to village.step().who and the built-in day is ignored. upset: Shivnath has been insulted
     get parked() { return parked; }, set parked(v) { parked = v; }, park() { const b = all.get(RIDER); if (b) { park(b); b.ride = 0; } },
     // An event sends someone to a spot of its own ([x, z, look at x, look at z]) and holds them there until it lets go.
     sendTo(id, at, { doing = 'stand', mood = 'calm', pace = null, act = null, wait = 0 } = {}) { const b = all.get(id); if (b) Object.assign(b, { place: '@', slot: -1, held: true, out: true, arrived: false, goal: [at[0], at[1]], face: [at[2], at[3]], path: null, ask: wait, best: undefined, hurry: pace, walkAct: act, doing, mood }); },
