@@ -88,13 +88,15 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/panel.js` | The `?dev` panel |
 | `src/face.js` | Talking, blinking, looking and moods for a one-piece character |
 | `src/actor.js` | Standing, walking, sitting, gestures, holding the mic |
-| `src/cast.js` | Characters, their clothes and face measurements. Pintu is the `lallan` model in other clothes |
+| `src/cast.js` | Characters and their face measurements. `?me=savitri` lets you walk around as any of them |
+| `src/animal.js` | Mallika the buffalo: walking, charging, grazing |
 | `world/village.py` | Builds the whole village as geometry in Blender |
 | `world/bake.py` | Bakes sky light and bounced sunlight into the village |
 | `world/nav.py` | Works out where people can walk |
 | `world/props.py` | Exports the chair and charpai the story moves around: `blender -b --python world/props.py -- public/models/props.glb` |
 | `world/signs.mjs`, `world/textures.py` | Painted Hindi signs and surface textures |
 | `tools/prep_char.py` | Makes a generated character game-ready |
+| `tools/prep_animal.py` | Gives a generated four-legged animal its size and skeleton |
 
 ## Rebuild the village
 

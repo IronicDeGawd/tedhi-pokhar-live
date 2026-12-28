@@ -1,4 +1,4 @@
-# blender -b --python tools/prep_char.py -- raw.glb out_dir name face_cx face_cy face_size
+# blender -b --python tools/prep_char.py -- raw.glb out_dir name face_cx face_cy face_size [grey] [veil]      (grey: grey hair; veil: cloth over the head)
 # Turns a generated character into a game-ready one:
 #   * real metres, one mesh, clean skeleton
 #   * per-vertex material mask (_MAT: skin, hair) so skin and hair can be shaded properly
@@ -34,6 +34,14 @@ cover = np.asarray(SS) > 0; safe = binary_erosion(cover, iterations=2, border_va
 lum0 = (px @ [.2126, .7152, .0722] * 255).clip(0, 255).astype(np.uint8); med = median_filter(lum0, 11); lab, cnt = label((lum0.astype(int) - med > 34) & cover); sizes = np.bincount(lab.ravel()); speck = (sizes < 60) & (sizes > 0); speck[0] = False; bad = speck[lab]; good = safe & ~bad
 from scipy.ndimage import binary_dilation
 good = safe & ~binary_dilation(bad, iterations=1); ij = distance_transform_edt(~good, return_distances=False, return_indices=True)
+# A patch may only borrow colour from itself: the smallest ones have no clean middle, and their nearest neighbour can be a shirt.
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+e_ = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]]]); _, comp = connected_components(coo_matrix((np.ones(len(e_)), (e_[:, 0], e_[:, 1])), shape=(n, n)), directed=False); tc = comp[tri[:, 0]]
+own = Image.new('I', (W, H), 0); dr = ImageDraw.Draw(own)
+for t_, c_ in zip(uv, tc): dr.polygon([(a_ * W, b_ * H) for a_, b_ in t_], fill=int(c_) + 1)
+own = np.asarray(own); keep = cover & (own[ij[0], ij[1]] != own); yy, xx = np.nonzero(keep); ij = ij.copy(); ij[0][keep] = yy; ij[1][keep] = xx
+print('KEPT', int(keep.sum()), 'pixels of patches too small to clean')
 print('TEXTURE specks', int(speck.sum()), 'covered', round(float(cover.mean()), 2))
 for k in d.materials[0].node_tree.nodes:
     if k.type != 'TEX_IMAGE': continue
@@ -43,9 +51,7 @@ for k in d.materials[0].node_tree.nodes:
     if im_ == img: px = q_[..., :3].copy()
 
 # Tiny texture fragments on dark cloth that were given a light colour: repaint them from the cloth around them (the zip is left alone).
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
-LW = np.array([.2126, .7152, .0722]); e_ = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]]]); _, comp = connected_components(coo_matrix((np.ones(len(e_)), (e_[:, 0], e_[:, 1])), shape=(n, n)), directed=False); tc = comp[tri[:, 0]]
+LW = np.array([.2126, .7152, .0722])
 uvpx = uv * [W, H]; d1_, d2_ = uvpx[:, 1] - uvpx[:, 0], uvpx[:, 2] - uvpx[:, 0]; isl = np.bincount(tc, .5 * np.abs(d1_[:, 0] * d2_[:, 1] - d2_[:, 0] * d1_[:, 1]), minlength=comp.max() + 1); big = isl[tc] > 900
 _, pid = np.unique(np.round(co * 20000).astype(np.int64), axis=0, return_inverse=True); pid = pid.ravel(); inner = uv * .55 + uv.mean(1)[:, None] * .45; cc_ = px[np.clip((inner[..., 1] * H).astype(int), 0, H - 1), np.clip((inner[..., 0] * W).astype(int), 0, W - 1)]
 acc_ = np.zeros((pid.max() + 1, 4)); np.add.at(acc_, pid[tri[big]].ravel(), np.concatenate([cc_[big].reshape(-1, 3), np.ones((big.sum() * 3, 1))], 1)); vcol = np.where(acc_[:, 3:] > 0, acc_[:, :3] / np.maximum(acc_[:, 3:], 1), np.nan)
@@ -54,7 +60,8 @@ for _ in range(8):
     if not part.any(): break
     m_ = np.nanmean(tv[part], 1); a2 = np.zeros((len(vcol), 4)); np.add.at(a2, pid[tri[part]].ravel(), np.repeat(np.concatenate([m_, np.ones((len(m_), 1))], 1), 3, 0)); fill = np.isnan(vcol[:, 0]) & (a2[:, 3] > 0); vcol[fill] = a2[fill, :3] / a2[fill, 3:]
 want = np.nanmean(vcol[pid[tri]], 1); wl = want @ LW; cen3 = co[tri].mean(1); zipz = (abs(cen3[:, 0]) < .11) & (cen3[:, 1] < .0) & (cen3[:, 2] > 1.15) & (cen3[:, 2] < 1.50)
-fix = ~big & (wl < .16) & ((cc_ @ LW).max(1) > wl + .035) & ~zipz; arr = px.copy()
+front_ = (cen3[:, 2] > cz - .10) & (cen3[:, 1] < -.01) & (abs(cen3[:, 0]) < .08)  # never the face: a moustache is dark too
+fix = ~big & (wl < .16) & ((cc_ @ LW).max(1) > wl + .035) & ~zipz & ~front_; arr = px.copy()
 for f_ in np.nonzero(fix)[0]:
     P_ = uvpx[f_]; x0, y0 = np.floor(P_.min(0) - 2).astype(int); x1, y1 = np.ceil(P_.max(0) + 2).astype(int); M_ = Image.new('L', (x1 - x0, y1 - y0), 0); pts_ = [tuple(q - [x0, y0]) for q in P_]; dm = ImageDraw.Draw(M_); dm.polygon(pts_, fill=255); dm.line(pts_ + pts_[:1], fill=255, width=2)
     ys, xs = np.nonzero(np.asarray(M_)); arr[np.clip(ys + y0, 0, H - 1), np.clip(xs + x0, 0, W - 1)] = want[f_]
@@ -78,6 +85,11 @@ near = lambda c, t, r: np.clip(1.6 - np.linalg.norm(c / (c.sum(1, keepdims=True)
 skin = np.zeros(n); skin[head] = (np.clip((lum[head] - .16) / .10, 0, 1)); skin[hand | fore] = near(col[hand | fore], tone, .055) * np.clip((lum[hand | fore] - .15) / .1, 0, 1)
 neck_cloth = head & (co[:, 2] < cz - .13); skin[neck_cloth] *= near(col[neck_cloth], ftone, .05)
 hair = np.where(head & (co[:, 2] > cz - .06), np.clip((.17 - lum) / .08, 0, 1), 0)
+if 'grey' in sys.argv:  # grey hair, brows and moustache: colourless and bright, so the dark-hair rule misses them. The whites of the eyes are left out.
+    sat = (col.max(1) - col.min(1)) / (col.max(1) + 1e-6); white = (co[:, 1] < -.03) & (abs(co[:, 0]) < .056) & (abs(co[:, 2] - cz - .027) < .010)
+    grey = np.where(head & ~white & (co[:, 2] > cz - .078), np.clip((.34 - sat) / .10, 0, 1), 0); hair = np.maximum(hair, grey); skin *= 1 - grey
+if 'veil' in sys.argv:  # cloth over the head: only what has the face's own colour is skin, and red cloth is never hair
+    red = (col.max(1) - col.min(1)) / (col.max(1) + 1e-6) > .45; skin[head] *= near(col[head], ftone, .07); hair[red] = 0
 a = d.attributes.new('_mat', 'FLOAT2', 'POINT'); a.data.foreach_set('vector', np.stack([skin, hair], 1).astype(np.float32).ravel())
 print('TONES hand', tone.round(3), 'face', ftone.round(3), 'skin verts', int((skin > .5).sum()), 'hair verts', int((hair > .5).sum()))
 

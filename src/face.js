@@ -23,7 +23,7 @@ export function dressCharacter(mesh, headBone, card, L) {
     uBrow: { value: new T.Vector3(L.brow.y, L.brow.inner, L.brow.outer) },
     uBlink: { value: new T.Vector2() }, uGaze: { value: new T.Vector2() }, uMouth: { value: new T.Vector4() }, uBrowMove: { value: new T.Vector3() },
     uShirt: { value: new T.Color(L.clothes?.shirt || 0) }, uCheck: { value: new T.Color(L.clothes?.check || 0) }, uTrousers: { value: new T.Color(L.clothes?.trousers || 0) }, uDressed: { value: L.clothes ? 1 : 0 },
-    uFaceZ: { value: L.faceZ }, uHairTint: { value: new T.Color(L.hair || '#1b1512') }, uHairKeep: { value: L.hairKeep ?? 0.55 }, uFringe: { value: new T.Vector4(...(L.fringe || [9999, 9999, 0, 0])) },
+    uFaceZ: { value: L.faceZ }, uLidFrom: { value: L.lidFrom ?? 0.42 }, uHairTint: { value: new T.Color(L.hair || '#1b1512') }, uHairKeep: { value: L.hairKeep ?? 0.55 }, uFringe: { value: new T.Vector4(...(L.fringe || [9999, 9999, 0, 0])) },
   };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
@@ -41,7 +41,7 @@ uniform mat4 uDeq, uDeqInv; uniform vec4 uLip, uMouth; uniform vec3 uBrow, uBrow
   transformed=(uDeqInv*vec4(b*.01,1.)).xyz; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vB; varying vec2 vMat; float gSkin=0., gEye=0., gCav=0., gGlint=0., gHair=0., gLid=0.; vec3 gEyeN=vec3(0.,0.,1.);
-uniform sampler2D uCard; uniform vec3 uCardBox, uIris[2], uIrisCol, uHairTint; uniform vec2 uEyeA[2], uEyeB[2], uEyeY[2], uBlink, uGaze; uniform vec4 uLip, uMouth; uniform mat3 uV2H, uH2V; uniform float uChin, uFaceZ, uHairKeep, uDressed; uniform vec4 uFringe; uniform vec3 uShirt, uCheck, uTrousers;
+uniform sampler2D uCard; uniform vec3 uCardBox, uIris[2], uIrisCol, uHairTint; uniform vec2 uEyeA[2], uEyeB[2], uEyeY[2], uBlink, uGaze; uniform vec4 uLip, uMouth; uniform mat3 uV2H, uH2V; uniform float uChin, uFaceZ, uHairKeep, uDressed, uLidFrom; uniform vec4 uFringe; uniform vec3 uShirt, uCheck, uTrousers;
 // Other clothes on the same model: the rust shirt becomes a checked one, the blue jeans plain trousers. Skin and hair are left alone.
 float thread(float x){ float w=fwidth(x)+1e-4, d=abs(fract(x)-.5); return (1.-smoothstep(.10,.10+w,d))*(1.-smoothstep(.35,.9,w)); }
 void dress(inout vec3 c){
@@ -82,7 +82,7 @@ void eye(int i, vec2 p, vec3 vd, inout vec3 col){
   float up=y0+(Y.x-.5*(A.y+B.y))*pow(arc,.72), lo=y0-(.5*(A.y+B.y)-Y.y)*pow(arc,.92);
   float ul=mix(up,lo+.06,bl), aa=gFw*.9+.004, edge=smoothstep(-.05,.10,p.x-A.x)*smoothstep(-.05,.10,B.x-p.x);
   float lid=step(.004,bl)*edge*smoothstep(up+.26,up+.10,p.y)*smoothstep(lo-.06,lo+.0,p.y);
-  vec3 sk=card(vec2(p.x,Y.x+.42)); sk*=mix(1.,.86,smoothstep(up-.1,ul,p.y)); col=mix(col,sk,lid); gLid=max(gLid,lid);
+  vec3 sk=card(vec2(p.x,Y.x+uLidFrom)); sk*=mix(1.,.86,smoothstep(up-.1,ul,p.y)); col=mix(col,sk,lid); gLid=max(gLid,lid);
   float in_=smoothstep(-aa,aa,min(ul-p.y,p.y-lo))*step(A.x,p.x)*step(p.x,B.x);
   vec2 par=vd.xy/max(vd.z,.4); vec2 g=I.xy+uGaze*vec2(.62,.34); vec2 e=(p-g+par*.10)/I.z; float r=length(e);
   vec3 w=vec3(.78,.745,.71); w=mix(w,vec3(.66,.47,.42),.55*smoothstep(.62,1.,abs(t-.5)*2.));

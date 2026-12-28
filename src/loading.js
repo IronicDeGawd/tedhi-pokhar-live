@@ -1,7 +1,7 @@
 // The loading screen in index.html: a real progress bar, then the first frames are drawn behind it so the game does not start with a stutter.
 import * as T from 'three';
 
-const BYTES = { village: 8609644, pintu: 1714352, nikhil: 1433644 }, ALL = Object.values(BYTES).reduce((a, b) => a + b); // the three big files are nearly all of the download
+const BYTES = { village: 8609644, pintu: 1864540, nikhil: 1433644 }, ALL = Object.values(BYTES).reduce((a, b) => a + b); // the three big files are nearly all of the download
 
 export function createLoading() {
   const box = document.getElementById('load'), fill = document.getElementById('loadfill'), pct = document.getElementById('loadpct'), say = document.getElementById('loadsay');
