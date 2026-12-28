@@ -41,9 +41,13 @@ test('the first step is day 1 at 6:00', () => {
 
 test('decide, saw, happen and why take the agreed arguments', () => {
   const v = createVillage({ seed: 3 });
-  v.decide('ep1', 'meeting'); v.saw('girdhari', 'fed_dog'); v.step(); v.happen('crash');
+  v.decide('ep1', 'meeting'); v.saw('girdhari', 'fed_dog');
+  let now;
+  do now = v.step(); while (!now.over && !(now.possible.includes('crash') && now.who.mallika.place === 'lane'));
+  assert.ok(now.possible.includes('crash'), 'the crash becomes possible');
+  assert.equal(v.happen('crash'), true);
   const why = v.why('crash');
-  assert.ok(Array.isArray(why) && why.every(f => typeof f === 'string'));
+  assert.ok(why.length > 0 && why.every(f => typeof f === 'string'));
 });
 
 test('save() is plain JSON and a saved village carries on where it stopped', () => {

@@ -11,6 +11,8 @@ test('the request takes only known ids and a short heard', () => {
   assert.equal(badTell({ who: 'savitri', kind: 'chat', heard: 'नमस्ते' }), null);
   assert.equal(badTell(null), 'bad_json');
   assert.equal(badTell({ ...crash, who: 'mallika' }), 'bad_who', 'animals do not talk');
+  assert.equal(badTell({ ...crash, who: { toString: 1, valueOf: 1 } }), 'bad_who', 'an object is refused, not a crash');
+  assert.equal(badTell({ ...crash, who: ['pintu'] }), 'bad_who');
   assert.equal(badTell({ ...crash, kind: 'shout' }), 'bad_kind');
   assert.equal(badTell({ ...crash, event: 'fire' }), 'bad_event');
   assert.equal(badTell({ ...crash, choice: 'burn' }), 'bad_choice');

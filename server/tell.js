@@ -32,7 +32,7 @@ export const sentence = f => (Object.hasOwn(WORDS.facts, f) && WORDS.facts[f]) |
 // Checks the browser's request. Returns an error code, or null when it is fine.
 export function badTell(b) {
   if (!b || typeof b !== 'object') return 'bad_json';
-  if (!Object.hasOwn(VOICES, b.who)) return 'bad_who';
+  if (typeof b.who !== 'string' || !Object.hasOwn(VOICES, b.who)) return 'bad_who';
   if (!KINDS.includes(b.kind)) return 'bad_kind';
   if (b.event != null && !(id(b.event) && Object.hasOwn(WORDS.events, b.event))) return 'bad_event';
   if (b.choice != null && !(id(b.choice) && Object.hasOwn(WORDS.choices, b.choice))) return 'bad_choice';
