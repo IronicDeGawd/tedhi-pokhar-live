@@ -27,7 +27,7 @@
   "choices": {
     "girdhari": {
       "label": "गिरधारी जी की शिकायत लिखिए",
-      "means": "The fault is Gupta ji's, the tent house man: his men took the buffalo's rope for the tent poles. Write down the complaint about the rope, the one Girdhari made against Gupta ji.",
+      "means": "Write down GIRDHARI's complaint. A complaint is named after the person who makes it, so 'गिरधारी (जी) की शिकायत लिखो' is this choice. Girdhari complains about the rope that Gupta ji's men took; blaming Gupta ji or the tent house is also this choice.",
       "sure": "मतलब गिरधारी जी की शिकायत दर्ज करें, यही ना?",
       "react": "गिरधारी जी की शिकायत दर्ज। स्याही सूखने से पहले गुप्ता जी तक ख़बर पहुँच जाएगी।",
       "scores": { "trust": -5, "money": 0, "peace": -10 },
@@ -47,7 +47,7 @@
     },
     "gupta": {
       "label": "गुप्ता जी की शिकायत लिखिए",
-      "means": "The fault is Girdhari's, the tea stall man: he fed the buffalo sweets (jalebi) all night. Write down the complaint about the sweets, the one Gupta ji made against Girdhari.",
+      "means": "Write down GUPTA JI's complaint. A complaint is named after the person who makes it, so 'गुप्ता जी की शिकायत लिखो' is this choice. Gupta ji complains about the sweets (jalebi) that Girdhari fed the buffalo; blaming Girdhari or the tea stall is also this choice.",
       "sure": "मतलब गुप्ता जी की शिकायत दर्ज करें, यही ना?",
       "react": "गुप्ता जी की शिकायत दर्ज। सबूत में एक किलो जलेबी, जो अब भैंस के अंदर है।",
       "scores": { "trust": -5, "money": 0, "peace": -10 },

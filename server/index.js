@@ -18,7 +18,7 @@ const PORT = Number(process.env.PORT) || 8787;
 const MAX_AUDIO = 2_000_000;
 const ANSWER_BUDGET_MS = 7500; // the game gives up at 8 s, retries included
 const SPEAK_BUDGET_MS = 5500; // the game gives up at 6 s
-const allowAnswer = limiter(20, 10 * 60_000);
+const allowAnswer = limiter(60, 10 * 60_000); // was 20: a player who retries, or a household behind one address, ran into it within a chapter or two
 const TELL_BUDGET_MS = 4000, LINE_BUDGET_MS = 1800; // 105B took 0.2-0.6 s and Bulbul 0.8-1.9 s when measured
 const allowTell = limiter(40, 10 * 60_000);
 const DIRECT_BUDGET_MS = 2000, allowDirect = limiter(60, 10 * 60_000); // a game hour is 20 s, so 30 asks in 10 minutes at most
