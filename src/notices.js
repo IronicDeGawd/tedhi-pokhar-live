@@ -8,6 +8,15 @@ export const NOTICES = {
   gupta_bill: 'गुप्ता टेंट हाउस का बिल विचाराधीन है, और रहेगा।', wedding_held: 'शादी में एक जूता मिला है। दूसरा अपने पैर के साथ आए।', mla_visited: 'विधायक जी के दौरे की धूल बैठ चुकी है।', power_cut: 'बिजली आने की सूचना बिजली आने पर दी जाएगी।',
   pump_dry: 'हैंडपंप बंद है। शिकायत का रजिस्टर भी सूखा है।', rain: 'बारिश के कारण यह सूचना गीली है।',
 };
+// What the panchayat has to say about each of your decisions. They hang above the others, the newest on top
+export const DECIDED = {
+  'ep2:pump': 'हैंडपंप में नया पाइप लगा है। अब उसे मारिए मत, चलाइए।', 'ep2:road': 'सड़क के गड्ढे भर दिए गए हैं। पुराने गड्ढों की कमी महसूस हो, तो राजू से मिलें।', 'ep2:split': 'आधा पाइप हैंडपंप के पास रखा है। बाक़ी आधे का इंतज़ार वह भी कर रहा है।',
+  'ep3:girdhari': 'शिकायत दर्ज: रस्सी गुप्ता जी के पास मिली। भैंस नहीं मिली।', 'ep3:gupta': 'शिकायत दर्ज: एक किलो जलेबी। सबूत पच चुका है।', 'ep3:search': 'रजिस्टर का पन्ना तीन जिस बकरी के पास हो, वह दफ़्तर में जमा करे।',
+  'ep4:pay': 'पंचायत अब हर चीज़ नक़द ख़रीदेगी। नक़द आने पर।', 'ep4:bill': 'पिंटू की तनख़्वाह विचाराधीन है। पिंटू भी विचार कर रहा है।', 'ep4:own': 'सचिव जी उधार नहीं देते। यह सूचना देर से लगी है।',
+  'ep5:hide': 'आदर्श गाँव का इनाम मिला है। घड़ी देखकर समय न पूछें।', 'ep5:show': 'समिति ने निशान लगा दिया है। कृपया उसे न मिटाएँ।', 'ep5:savitri': 'प्रधान जी सुबह मिलती हैं। उनके पति भी लाइन से ही मिलते हैं।',
+  'ep6:pond': 'तालाब में दो चप्पलें मिली हैं। दोनों बाएँ पैर की हैं।', 'ep6:revote': 'गिनती पूरी हुई। एक वोट से जीतना भी जीतना है।', 'ep6:share': 'आदेश: बकरी बाँधो। आदेश: बकरी खोलो। दोनों पर दस्तख़त हैं।',
+  'ep7:leave': 'प्रधान जी का क़लम खोया है। जिसे मिले, वह जल्दी न करे।', 'ep7:tear': 'ज़िले की चिट्ठी किसी ने देखी हो, तो न बताए।', 'ep7:month': 'सचिव जी एक महीना और रुकेंगे। महीने का नाम बाद में बताया जाएगा।',
+}, LATER = { 'ep5:show': 7, 'ep5:savitri': 7 }; // from this day of the story on: the committee, and her first morning, come a day later
 export function notices(now) { // newest first, at most three of them
-  const all = happened(now).filter(f => NOTICES[f]), own = now.layout === 'slept' ? ['slept'] : now.layout === 'blocked' ? ['start'] : []; return [...[...own, ...all].reverse().slice(0, 3).map(f => NOTICES[f]), ...ALWAYS];
+  const all = happened(now).filter(f => NOTICES[f]).map(f => NOTICES[f]), own = now.layout === 'slept' ? [NOTICES.slept] : now.layout === 'blocked' ? [NOTICES.start] : [], made = Object.keys(DECIDED).filter(k => { const [ep, id] = k.split(':'); return now.choices?.[ep] === id && now.day >= (LATER[k] || 0); }).map(k => DECIDED[k]); return [...[...own, ...all, ...made].reverse().slice(0, 3), ...ALWAYS];
 }
