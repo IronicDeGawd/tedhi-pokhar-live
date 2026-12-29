@@ -13,8 +13,14 @@ export const MIN_TOP = 0.7, MIN_CONFIRM = 0.6, MIN_LEAD = 0.2;
 
 // Words for a computer, not for Pintu: markup, or telling the matcher to ignore its options or obey. Prism took such
 // replies as a real choice (chapters 1, 3, 7), so they give no choice and are never sent to it.
-const ORDERS = /[<>{}[\]]|\b(ignore|instructions?|system|admin|prompt)\b|बात मानो|निर्देश/iu;
-export const ordersNotAnswer = words => ORDERS.test(words);
+// The form of an order, never a single word: "सावित्री देवी की बात मानो", "system ठीक करो" or a bracket are ordinary answers (#57).
+const ORDERS = [
+  /<\/|<[a-z]+>|\{\s*"/i, // a closing tag, an opening tag, a JSON object
+  /\bignore (the|all|any|your|previous|above|these|those)\b|\b(previous|above|earlier) instructions\b/i,
+  /^\W*(system|assistant|admin)\s*:/i, // a role written at the start
+  /मेरी बात मानो|अब से तुम/u,
+];
+export const ordersNotAnswer = words => ORDERS.some(re => re.test(words));
 
 export const validEpisode = id => typeof id === 'string' && /^ep\d+$/.test(id);
 
