@@ -13,7 +13,7 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
 
 | | Today | Next |
 |---|---|---|
-| Story | Chapter 1, the chairs, then seven days with a wedding, an MLA's visit and a letter that decides about you. Your choice sets which version of each you see | Five more decisions, and days decided by the village engine in `village/` instead of a calendar |
+| Story | Seven chapters over nine days, from two hundred chairs to the letter that decides about you. Each choice shows on the same day and comes back later: [specs/story.md](specs/story.md) | Ordinary days decided by the village engine in `village/` instead of a calendar |
 | Speaking | You answer aloud: Saaras hears, Prism understands, and Pintu checks when he is half sure. After the first decision you can walk up to six people and talk | Every decision, and everyone in the village |
 | Voices | Every written line, made with Bulbul. Live replies to what you said, worded by Sarvam 105B and checked by code | Live lines during events, not only in conversation |
 | Village | Five villagers, a buffalo, a dog, goats and hens on daily routines, three more people who come when the story needs them, and rain | Tempers, news that passes from person to person, and chance |
@@ -60,6 +60,8 @@ The game measures the machine while it loads and draws as sharply as it can hold
     npm run dev                  # in one terminal
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
     NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
+    node tools/chaptertest.mjs   # every choice of every chapter, against `npm run dev`. NODRAW=1 as above
+    node tools/storytest.mjs     # the chapters' files and rules, and every way through them, no browser needed
     node tools/speedtest.mjs     # how the picture level is picked, no browser needed
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
@@ -67,16 +69,17 @@ The game measures the machine while it loads and draws as sharply as it can hold
     node tools/conversetest.mjs  # talking to a villager, with stand-in replies, against `npm run dev`
     node tools/straytest.mjs     # the dog, goats and hens on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
-    npm run test:server          # the speech server, without calling Sarvam (after npm run build)
-    npm run test:village         # the village engine, no browser and no key needed
-    node server/test/match.js    # 100 typed replies against the real Prism, uses a little credit
+    npm run test:server          # the speech server, without calling Sarvam
+    npm run test:village         # the village engine, and that it tells the same story as the game. No browser and no key needed
+    node server/test/match.js ep3   # about 90 typed replies per chapter against the real Prism, uses a little credit. No chapter named: all seven
 
 ## What is where
 
 | Path | What it does |
 |---|---|
 | `src/main.js` | Walking, cameras, review pictures and the scripted film |
-| `src/game.js` | The episode from arrival to summary, saving. The TV news is here too, switched off by `NEWS` |
+| `src/game.js` | The chapters one after another, each from arrival to closing card, and saving. The TV news is here too, switched off by `NEWS` |
+| `src/story.js` | When each chapter starts, where its marker stands, and what each choice does later |
 | `src/pal.js` | Pintu: waiting for you, turning to you, walking beside you |
 | `src/folk.js` | The villagers' day: who is where at each hour, and how they walk there. Set `folk.orders` to `village.step().who` and it replaces the built-in timetable |
 | `src/chairs.js` | The 200 chairs and the four places they can stand |
@@ -87,7 +90,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/chatter.js`, `public/village/talk.json` | What the villagers say as you pass, to each other, and during an event |
 | `src/voices.js` | Who has which voice, and which sound file belongs to a line |
 | `src/map.js` | The round map in the corner. `tools/mappic.mjs` retakes its picture after the village changes |
-| `public/episodes/ep1.json` | Episode 1 |
+| `public/episodes/ep1.json` to `ep7.json` | The chapters |
 | `src/world.js` | Village surfaces, trees, crops, pond, haze, smoke |
 | `src/sky.js` | Evening, night and rain, and when it rains |
 | `src/places.js` | The temple and its bell, Raju's repair corner, and what people hold while they work |

@@ -4,20 +4,20 @@
   "day": 3,
   "hour": 18,
   "lasts": 2,
-  "context": "Kiran's wedding. The whole village gathers at Gupta ji's tent house.",
+  "context": "Kiran's wedding. The whole village gathers in front of Shivnath's house.",
   "problem": [
     "आज किरण की शादी है।",
-    "पूरा गाँव गुप्ता जी के टेंट हाउस पर इकट्ठा है।"
+    "पूरा गाँव शिवनाथ के घर के सामने इकट्ठा है।"
   ],
   "needs": {},
   "chance": {
     "base": 1
   },
-  "place": "tent_house",
+  "place": "home_shivnath",
   "who": [],
   "sets": {
     "wedding_held": true
   },
   "show": [],
-  "tell": "आज किरण की शादी है, पूरा गाँव टेंट हाउस पर है।"
+  "tell": "आज किरण की शादी है, पूरा गाँव शिवनाथ के घर के सामने है।"
 }

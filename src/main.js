@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { createStage } from './stage.js';
-import { buildWorld, time } from './world.js';
+import { buildWorld, SUN_DIR, time } from './world.js';
 import { loadCharacter } from './cast.js';
 import { loadAnimal } from './animal.js';
 import { createFolk, DAY, GUESTS, START } from './folk.js';
@@ -12,6 +12,7 @@ import { createSounds } from './sounds.js';
 import { createWater } from './water.js';
 import { createPlaces, placeBlocks } from './places.js';
 import { createEvents } from './events.js';
+import { pumpFor } from './story.js';
 import { createWedding } from './wedding.js';
 import { createVisit } from './mla.js';
 import { createStrays } from './strays.js';
@@ -77,15 +78,16 @@ const dawn = { at: 0 }, WITNESS = [
   { from: [-24.3, 1.35, 1.9], at: [-31.6, 1.1, 16], fov: 44, ear: [-27, 1, 6], until: () => crash.leg > 9 || !crash.on },
 ];
 // The next morning, a little before eight. The village brain will decide what a day brings; until then an insulted Shivnath always means the crash.
-async function morning() {
+async function morning(kept = () => {}) { // kept: called once it is the new day, to save it
   const veil = document.getElementById('veil'), wait = ms => new Promise(ok => setTimeout(ok, ms)); veil.hidden = false; void veil.offsetWidth; veil.classList.add('on'); await wait(700);
   pal.place(-2.45, 2.95, 1.8, -1); pos.set(-1.5, floor(-1.5, 3.3) ?? 0.05, 3.3); camYaw = -0.72; yaw = camYaw + Math.PI; camPitch = 0.13; vel = 0; // west of the lane, clear of the vegetable cart: the shed is on the left, the tea stall straight ahead
-  crash.clean(); folk.day++; folk.jump(7.55); if (folk.upset) { crash.plan(); dawn.at = performance.now(); watch = [...WITNESS]; } stage.still(); await wait(1100); veil.classList.remove('on'); setTimeout(() => { veil.hidden = true; if (!folk.upset) setTimeout(() => chatter.scene('quiet'), 2500); }, 800);
+  crash.clean(); folk.day++; const second = folk.day === 2; night(); folk.jump(7.55); if (folk.upset && second) { crash.plan(); dawn.at = performance.now(); watch = [...WITNESS]; } kept(); stage.still(); await wait(1100); veil.classList.remove('on'); setTimeout(() => { veil.hidden = true; if (!folk.upset && second) setTimeout(() => chatter.scene('quiet'), 2500); }, 800);
 }
+function night() { today = folk.day; if (crash.over) crash.clean(); game?.night(); } // a new day has begun
 let today = 1; const sounds = createSounds(), places = createPlaces({ scene, props, floor, folk, sounds, you: { pos } }), sky = createSky({ stage, world: world.group, solid: scene.children.filter(o => ['shed', 'mandir', 'repair'].includes(o.name)), lamps: [[4.4, 2.2, -2.7, 9, 11], [5.35, 2.4, -5.6, 7, 9]] }); sky.thunder = sounds.thunder; let shot = null;
 const heavens = dt => { // until the first story is over it stays daytime: evening and rain belong to the days after
-  if (!sky.fixed && game && game.state !== 'FREE') folk.hour = Math.min(folk.hour, 16.5); const hour = sky.fixed?.hour ?? folk.hour, rain = sky.fixed?.rain ?? (game?.state === 'FREE' ? rainAt(folk.day, hour) : 0); sky.update(dt, hour, rain); folk.rain = sky.state.rain > 0.35;
-  if (game?.state === 'FREE' && !crash.on) { const now = rain ? 'rain' : hour > 19 ? 'night' : null; if (now !== shot) { shot = now; if (now) chatter.scene(now); } }
+  if (!sky.fixed && game && !game.alive) folk.hour = Math.min(folk.hour, 16.5); const hour = sky.fixed?.hour ?? folk.hour, rain = sky.fixed?.rain ?? (game?.alive ? rainAt(folk.day, hour) : 0); sky.update(dt, hour, rain); folk.rain = sky.state.rain > 0.35;
+  if (game?.alive && !crash.on && quietNow()) { const now = rain ? 'rain' : hour > 19 ? 'night' : null; if (now !== shot) { shot = now; if (now) chatter.scene(now); } }
   sounds.update({ rain: sky.state.rain, night: sky.state.look.stars, covered: Math.max(0, 1 - Math.hypot(pos.x - 5, pos.z + 3.2) / 4) > 0.2 ? 1 : 0 });
 };
 const water = createWater({ scene, world: world.group, folk, floor, pot: props.pot, spray, sounds, you: { pos } });
@@ -93,7 +95,12 @@ const strays = createStrays({ scene, folk, floor, blocks: () => [...chairs.block
 const wedding = createWedding({ scene, props, floor, folk, sky, sounds, spray, settle: () => stage.still(), you: { pos }, pal });
 const visit = createVisit({ scene, props, floor, folk, sounds, settle: () => stage.still(), you: { pos }, pal });
 const events = createEvents({ props, scene, floor, folk, sky, you: { pos }, wedding, visit }); pintu.actor.act = null;
-const village = (t, dt) => { heavens(dt); events.update(dt, { free: game?.state === 'FREE', busy: crash.on || crash.due, layout: laid, speaking: !!chatter?.speaker, trust: game?.save.scores.trust }); water.update(dt, { free: game?.state === 'FREE', busy: crash.on || crash.due }); places.update(dt); strays.update(t, dt, { free: !!chatter && !chatter.speaker && !crash.on }); crash.update(dt); folk.update(t, dt, camera); spray.update(dt); if (folk.day !== today) { today = folk.day; if (crash.over) crash.clean(); } };
+const village = (t, dt) => {
+  heavens(dt); const free = !!game?.alive, busy = crash.on || crash.due, choices = game?.save.choices || {}, h = folk.hour, still = folk.running && free && game.shot; if (still) folk.running = false; // while a chapter is being told, the clock waits
+  events.update(dt, { free, busy, layout: laid, speaking: !!chatter?.speaker, day: storyDay(), choices, peace: game?.save.scores.peace, hush: !!game && !quietNow(), strike: !!game?.strike }); water.update(dt, { free, busy, mended: pumpFor(choices) }); places.update(dt); strays.update(t, dt, { free: !!chatter && !chatter.speaker && !crash.on }); crash.update(dt); folk.update(t, dt, camera); spray.update(dt); if (still) folk.running = true;
+  if (folk.day !== today) { const natural = folk.day === today + 1 && h > 21; if (natural) night(); else { today = folk.day; if (crash.over) crash.clean(); } } // a test that sets the day by hand does not count as a night
+};
+const storyDay = () => folk.day - (game?.save.late || 0);
 const shadows = (...more) => stage.people(me.root, pintu.root, ...[...folk.all.values()].map(b => b.person.root), ...strays.all.map(b => b.a.root), ...more);
 async function built_({ root }) { // pictures sent and shaders built before anyone sees them
   root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) renderer.initTexture(o.material[k]); });
@@ -105,7 +112,7 @@ async function villagers() {
     if (person.rig) renderer.initTexture(person.rig.uniforms.uCard.value); await built_(person); person.root.visible = false; scene.add(person.root); folk.add(id, person); shadows(); await new Promise(r => setTimeout(r, 60));
   }
   strays.load(async a => { await built_(a); scene.add(a.root); shadows(a.root); await new Promise(r => setTimeout(r, 60)); }); // the small animals come last
-  if (game?.state === 'FREE' && folk.upset && folk.day === 1) crash.plan(); // someone coming back to a saved game finds the village on the morning after
+  if (game?.alive && folk.upset && folk.day === 2 && folk.hour < 8.6 && !crash.on && !crash.over) crash.plan(); // someone coming back to a saved game finds the village on the morning after
 }
 function company(dt) { // Pintu, and Nikhil's glance at him while they stand and talk
   const joined = !!game?.joined && !game.shot && !events.strike, A = pintu.actor, sulks = events.strike && !pal.ask, bops = !sulks && !pal.ask && vel < 0.2 && wedding.pal(); if (sulks || bops) { A.act = sulks ? ACTS.sulk : ACTS.dance; A.with = 1.1; } A.on += ((sulks || bops ? 1 : 0) - A.on) * Math.min(1, dt * 4);
@@ -145,10 +152,17 @@ window.__render = o => { // o: you, o.l: Pintu
 // Fixed cameras for the conversations. While one is held, Nikhil stands still. `tv` is only for the news, which is switched off.
 const SHOTS = { talk: seenFrom(O, { from: [-2.75, 1.55, 7.35], at: [0.1, 1.22, 5.55], fov: 40 }), tea: { from: [3.75, 1.5, 0.35], at: [3.35, 0.98, -3.3], fov: 34, wide: 0.27 }, tv: { from: [5.673, 1.982, -5.45], at: [5.934, 1.87, -6.363], fov: 33 } }; let cut = null; // the tv shot faces the screen, measured from the model, aimed low so the subtitle sits under the set
 const upright = () => camera.aspect < 1, lens = fov => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }; // a phone held upright; checked every frame, because it can be turned at any moment
+// The same shot of two people for a talk anywhere in the village: from the side, the sunny one if it is open, as far back as the ground allows. Null when there is a wall on both sides.
+function aside() {
+  const dx = pal.pos.x - pos.x, dz = pal.pos.z - pos.z, d = Math.hypot(dx, dz) || 1, mx = (pos.x + pal.pos.x) / 2, mz = (pos.z + pal.pos.z) / 2; let best = null;
+  for (const s of [1, -1]) { const nx = s * dz / d, nz = -s * dx / d; let far = 0; const open = f => { const x = mx + nx * f, z = mz + nz * f; return floor(x, z) !== null && [...folk.all.values()].every(b => !b.out || Math.hypot(b.pos.x - x, b.pos.z - z) > (b.id === 'mallika' ? 1.5 : 0.75)); }; /* nobody stands in the picture */ while (far < 3.3 && open(far + 0.3)) far += 0.3; const good = far + (nx * SUN_DIR.x + nz * SUN_DIR.z > 0 ? 1.5 : 0); /* with the sun behind the camera their faces are lit */ if (far >= 2 && good > (best?.good || 0) + 0.2) best = { far, good, nx, nz }; }
+  return best && { from: [mx + best.nx * best.far, pos.y + 1.5, mz + best.nz * best.far], at: [mx, pos.y + 1.17, mz], fov: 40 };
+}
+let two = null;
 function hold(name) {
-  const v = SHOTS[name]; if (cut !== name) { cut = name; keys.clear(); stick.set(0, 0); }
+  const fresh = cut !== name; if (fresh) { cut = name; keys.clear(); stick.set(0, 0); two = name === 'talk' && game.episode !== 'ep1' ? aside() : null; } const v = two || SHOTS[name], over = name === 'talk' && !two && game.episode !== 'ep1';
   vel = 0; me.actor.speed = 0; me.root.position.copy(pos); me.root.rotation.y = yaw; me.root.visible = name !== 'tv';
-  if (upright() && name === 'talk') { // two people side by side do not fit: look over Nikhil's shoulder at Pintu instead
+  if (name === 'talk' && (upright() || over)) { // two people side by side do not fit: look over Nikhil's shoulder at Pintu instead
     const dx = Math.sin(yaw), dz = Math.cos(yaw); lens(46); camera.position.set(pos.x - dx * 0.95 - dz * 0.5, pos.y + 1.62, pos.z - dz * 0.95 + dx * 0.5); camera.lookAt(at.set(pal.pos.x + dz * 0.1, pal.pos.y + 1.15, pal.pos.z - dx * 0.1)); return;
   }
   lens(v.wide ? Math.max(v.fov, 2 * Math.atan(v.wide / camera.aspect) * 180 / Math.PI) : v.fov); camera.position.set(...v.from); camera.lookAt(at.set(...v.at));
@@ -165,7 +179,11 @@ function witness() {
 const BENCH = { y: 0.09, top: 0.4525, yaw: -0.17, me: [3.67, -3.32], pal: [2.86, -3.46], turn: 0.22 };
 const sit = () => {
   const B = BENCH; pal.sit(B.pal[0], B.y, B.pal[1], B.yaw + B.turn); pos.set(B.me[0], B.y, B.me[1]); yaw = B.yaw - B.turn; vel = 0; me.actor.seat = pintu.actor.seat = B.top; pintu.actor.lean = 0.3; me.actor.lean = -0.3; };
-const stand = (x, z, his) => { me.actor.seat = pintu.actor.seat = null; if (his) pal.place(his[0], his[1], x, z); pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(pal.pos.x - x, pal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, and Pintu on `his` if given, facing each other
+const beside = (x, z) => { // where Pintu stands for a talk at (x, z): where he is if that will do, or else the nearest open spot in front of you
+  const d = Math.hypot(pal.pos.x - x, pal.pos.z - z), y = floor(x, z) ?? 0.05, ok = (a, b) => { const h = floor(a, b); return h !== null && Math.abs(h - y) < 0.36 && inTheWay.every(o => Math.hypot(a - o.x, b - o.z) > o.r + 0.22); }; if (game?.episode === 'ep1' || (d > 1 && d < 2.4)) return null;
+  for (const r of [1.5, 1.2, 2]) { const a0 = Math.atan2(pal.pos.x - x, pal.pos.z - z); for (const k of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const a = x + Math.sin(a0 + k) * r, b = z + Math.cos(a0 + k) * r; if (ok(a, b)) return [a, b]; } } return null;
+};
+const stand = (x, z, his = beside(x, z)) => { me.actor.seat = pintu.actor.seat = null; if (his) pal.place(his[0], his[1], x, z); pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(pal.pos.x - x, pal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, and Pintu on `his` if given, facing each other
 // The story marker, and how to find it: distance next to the goal, and an arrow at the screen edge when the marker is out of view.
 const marker = createMarker(scene, time), distEl = document.getElementById('dist'), arrowEl = document.getElementById('arrow'), ndc = new T.Vector3();
 function guide(shot) {
@@ -176,13 +194,13 @@ function guide(shot) {
   const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.84, 1e-3); if (behind || k < 1) { x *= k; y *= k; }
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
-const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout, onMorning: morning }), map = game && createMap();
+const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout, onMorning: morning, clock: () => ({ day: folk.day, hour: folk.hour, ready: !crash.on && !crash.due && document.getElementById('veil').hidden }), onScene: name => events.play(name), onDay: (day, hour) => { folk.day = today = day; folk.hour = hour; } }), map = game && createMap();
 window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot || (watch ? 'watch' : null); if (watch && !game?.shot) witness(); else if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(watch ? at : pos); /* the sun's shadows are drawn round whatever is being looked at */ me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); chatter?.update(dt); converse?.update(dt); village(t, dt); composer.render(); };
 //The villagers may speak whenever the story itself is not talking.
 const quietNow = () => !game.shot && !['PROBLEM', 'ASK', 'REACT', 'CLARIFY'].includes(game.state) && document.getElementById('veil').hidden;
-const chatter = game && await createChatter({ folk, you: ears, pal, visit, face: pintu.face, free: quietNow, event: () => crash.on || crash.due, now: () => ({ layout: laid, day: folk.day, rain: folk.rain, dry: folk.water === 'dry' }), cam: () => camYaw });
-const converse = chatter && createConverse({ folk, pal, you: { pos }, game, chatter, free: quietNow, calm: () => !crash.on && !events.strike, now: () => ({ choice: game.save.choices[game.episode], layout: laid, day: folk.day, hour: folk.hour, crashed: !!crash.hit, dry: folk.water === 'dry', rain: folk.rain }) });
-if (chatter) crash.tell = water.tell = events.tell = strays.tell = name => chatter.scene(name);
+const chatter = game && await createChatter({ folk, you: ears, pal, visit, face: pintu.face, free: quietNow, event: () => crash.on || crash.due, now: () => ({ layout: laid, day: storyDay(), rain: folk.rain, dry: folk.water === 'dry', choices: game.save.choices }), cam: () => camYaw });
+const converse = chatter && createConverse({ folk, pal, you: { pos }, game, chatter, free: quietNow, calm: () => !crash.on && !events.strike, now: () => ({ choices: game.save.choices, layout: laid, day: storyDay(), hour: folk.hour, crashed: !!crash.hit, dry: folk.water === 'dry', rain: folk.rain }) });
+if (chatter) events.has = name => !!chatter.talk.scenes[name]; if (chatter) crash.tell = water.tell = events.tell = strays.tell = name => chatter.scene(name);
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;

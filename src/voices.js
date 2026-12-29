@@ -14,6 +14,6 @@ export function voiceFile(text, speaker, pace) {
 
 // Every written line of an episode, in the order it can be heard: [text, speaker, pace].
 export function lines(ep) {
-  const [speaker, pace] = VOICE[ep.speaker], all = [...ep.problem, ep.ask, ...ep.clarify, ...Object.values(ep.choices).flatMap(c => [c.sure, c.react]), ep.after, ...Object.values(ep.choices).flatMap(c => c.gossip)];
+  const [speaker, pace] = VOICE[ep.speaker], all = [...ep.problem, ...Object.values(ep.letter || {}), ...Object.values(ep.recall || {}), ep.ask, ...ep.clarify, ...Object.values(ep.choices).flatMap(c => [c.sure, c.react]), ep.after, ...Object.values(ep.choices).flatMap(c => c.gossip)];
   return all.filter(Boolean).map(text => [text, speaker, pace]);
 }

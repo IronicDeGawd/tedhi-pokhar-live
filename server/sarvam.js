@@ -2,7 +2,7 @@
 const BASE = 'https://api.sarvam.ai';
 const RETRY = new Set([429, 500, 502, 503]);
 const REQUEST_FAULT = new Set([400, 413, 415, 422]); // about this request only, so health stays as it was
-const KEYTERMS = ['टेढ़ी पोखर', 'निखिल', 'शिवनाथ', 'गुप्ता जी', 'सावित्री देवी', 'गिरधारी', 'पिंटू', 'मल्लिका'];
+const KEYTERMS = ['टेढ़ी पोखर', 'निखिल', 'शिवनाथ', 'गुप्ता जी', 'सावित्री देवी', 'गिरधारी', 'पिंटू', 'मल्लिका', 'राजू', 'सुमन', 'किरण', 'सीधी पोखर', 'विधायक जी', 'प्रधान जी', 'हैंडपंप', 'टेंट हाउस']; // at most 50, of up to 64 characters
 const MIN_TRY_MS = 500; // no point retrying if this little time is left
 
 export const hasKey = () => !!process.env.SARVAM_API_KEY;

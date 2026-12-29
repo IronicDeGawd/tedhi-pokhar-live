@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createVillage } from '../engine.js';
+import { LAST_DAY } from '../rules.js';
 
 const IDS = ['pintu', 'shivnath', 'girdhari', 'gupta', 'savitri', 'raju', 'mallika', 'dog', 'goats', 'hens'];
 const PLACES = ['panchayat', 'stall', 'tent_house', 'shed', 'pump', 'pond', 'peepal', 'lane', 'fields', 'mandir'];
@@ -9,7 +10,7 @@ const MOODS = ['calm', 'warm', 'worried', 'doubtful', 'surprised', 'annoyed'];
 const WEATHER = ['clear', 'cloudy', 'rain'];
 
 export function checkStep(now) {
-  assert.ok(Number.isInteger(now.day) && now.day >= 1 && now.day <= 7, `day ${now.day}`);
+  assert.ok(Number.isInteger(now.day) && now.day >= 1 && now.day <= LAST_DAY,`day ${now.day}`);
   assert.ok(Number.isInteger(now.hour) && now.hour >= 6 && now.hour <= 21, `hour ${now.hour}`);
   assert.ok(WEATHER.includes(now.weather), `weather ${now.weather}`);
   assert.equal(typeof now.over, 'boolean');
@@ -26,12 +27,12 @@ export function checkStep(now) {
   for (const n of now.news) { assert.ok(IDS.includes(n.from) && IDS.includes(n.to)); assert.equal(typeof n.fact, 'string'); }
 }
 
-test('step() gives the agreed shape every hour of the week', () => {
+test('step() gives the agreed shape every hour of the nine days', () => {
   const v = createVillage({ seed: 7 });
   let now, hours = 0;
   do { now = v.step(); checkStep(now); hours++; } while (!now.over && hours < 500);
   assert.ok(now.over, 'the game ends');
-  assert.equal(hours, 7 * 16 + 1);
+  assert.equal(hours, 9 * 16 + 1);
 });
 
 test('the first step is day 1 at 6:00', () => {

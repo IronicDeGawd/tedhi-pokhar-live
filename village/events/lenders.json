@@ -1,0 +1,15 @@
+{
+  "id": "lenders",
+  "day": 6,
+  "hour": 16,
+  "lasts": 1,
+  "context": "The village has heard that Nikhil paid Pintu from his own pocket. Now others queue at the panchayat to borrow from him.",
+  "problem": ["पंचायत के सामने उधार माँगने वालों की लाइन लगी है।", "सबसे आगे राजू है, उसे साइकिल की चेन के पैसे चाहिए।"],
+  "needs": { "facts": { "own_pocket": true } },
+  "chance": { "base": 1 },
+  "place": "panchayat",
+  "who": ["raju", "girdhari", "gupta"],
+  "sets": {},
+  "show": [],
+  "tell": "आपसे उधार माँगने वालों की लाइन लग गई है, और सबसे आगे राजू है।"
+}

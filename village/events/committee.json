@@ -1,0 +1,15 @@
+{
+  "id": "committee",
+  "day": 7,
+  "hour": 9,
+  "lasts": 2,
+  "context": "The MLA's committee has sent its report on what is broken: it was inspected and found to be in its place. Savitri Devi reads it to Raju.",
+  "problem": ["विधायक जी की समिति की रिपोर्ट आ गई है।", "लिखा है कि जो टूटा है, वो अपनी जगह पर सही पाया गया।"],
+  "needs": { "facts": { "visit_truth": true } },
+  "chance": { "base": 1 },
+  "place": "panchayat",
+  "who": ["savitri", "raju"],
+  "sets": { "raju_anger": 0.2 },
+  "show": [],
+  "tell": "समिति की रिपोर्ट आई है, जो टूटा है वो अपनी जगह पर सही पाया गया।"
+}

@@ -1,7 +1,10 @@
 // The village's own stories after the first one: money, saying yes too often, gossip, and good days.
-// The village brain will decide what happens when. Until that exists, eventAt() below is the calendar. `events.fixed` = a name (or '' for none) overrides it.
-import { GUESTS } from './folk.js';
+// The village brain will decide what happens when. Until that exists, eventAt() below is the calendar, and the choices of every chapter fill it (story.js). `events.fixed` = a name (or '' for none) overrides it.
+import { GUESTS, PLACES } from './folk.js';
+import { SPOTS, MARKS, afterOn, blocked, mallikaGone, pintuQuiet, versionsOf, weddingFor } from './story.js';
 import { O, H } from './layout.js';
+
+Object.assign(PLACES, SPOTS); // the chapters' own standing spots, beside the village's
 
 const p = (place, doing, mood) => ({ place, doing, mood });
 const PARTY = { shivnath: p('wed_dance', 'dance', 'warm'), raju: p('wed_dance', 'dance', 'warm'), gupta: p('wed_clap', 'clap', 'warm'), savitri: p('wed_clap', 'clap', 'warm'), girdhari: p('wed_clap', 'clap', 'warm'), kiran: p('wed_kiran', 'dance', 'warm') };
@@ -37,18 +40,49 @@ export const EVENTS = {
   // Good days
   pakora: { hours: [17, 19], at: [5.6, 0.2], who: { shivnath: p('feast', 'feast', 'warm'), gupta: p('feast', 'feast', 'warm'), girdhari: p('feast', 'feast', 'warm'), raju: p('feast', 'feast', 'warm') } },
   ghost: { hours: [19.3, 20.8], at: [5.6, 0.2], who: { girdhari: p('feast', 'talk', 'doubtful'), raju: p('feast', 'huddle', 'worried'), gupta: p('feast', 'huddle', 'surprised') } },
+  // What a choice leaves behind on a later day: see AFTER in story.js
+  campaign: { hours: [17, 19], at: [5, -0.8], who: { gupta: p('camp_a', 'talk', 'warm'), raju: p('camp_a', 'talk', 'doubtful') } },
+  no_seat: { hours: [17, 19], at: [5.5, -1.5], who: { girdhari: p('stall_front', 'argue', 'annoyed'), raju: p('stall_front', 'stand', 'surprised') } },
+  register: { hours: [7.6, 9.3], at: [-5.4, -2.0], who: { savitri: p('panchayat', 'read', 'annoyed'), shivnath: p('panchayat', 'stand', 'doubtful') } },
+  two_thanks: { hours: [17, 19], at: [5.6, 0.2], who: { shivnath: p('feast', 'feast', 'warm'), gupta: p('feast', 'feast', 'warm'), girdhari: p('feast', 'feast', 'warm') } },
+  no_credit: { hours: [15.2, 17], at: [3.5, 3.6], who: { gupta: p('rent', 'show_bill', 'annoyed'), girdhari: p('rent', 'stand', 'doubtful') } },
+  lenders: { hours: [15.2, 17], at: [-5.4, -2.0], who: { raju: p('panchayat', 'stand', 'warm'), girdhari: p('panchayat', 'stand', 'warm'), gupta: p('panchayat', 'show_bill', 'calm') } },
+  committee: { hours: [8.6, 11], at: [-5.4, -2.0], who: { savitri: p('panchayat', 'read', 'annoyed'), raju: p('panchayat', 'stand', 'surprised') } },
+  queue: { hours: [8.6, 11], at: [-5.4, -2.0], who: { savitri: p('panchayat', 'sign', 'calm'), shivnath: p('panchayat', 'talk', 'warm'), girdhari: p('panchayat', 'stand', 'warm') } },
+  coin_found: { hours: [17, 19], at: [5, -0.8], who: { girdhari: p('stall_front', 'talk', 'doubtful'), raju: p('stall_front', 'stand', 'worried'), gupta: p('camp_a', 'argue', 'surprised'), shivnath: p('camp_a', 'stand', 'calm') } },
+  sore_loser: { hours: [17, 19], at: [5, -0.8], who: { gupta: p('camp_a', 'show_bill', 'annoyed'), raju: p('camp_a', 'stand', 'doubtful') } },
+  two_orders: { hours: [17, 19], at: [5, -0.8], who: { gupta: p('camp_a', 'argue', 'calm'), raju: p('camp_a', 'stand', 'worried'), savitri: p('camp_b', 'argue', 'annoyed') } },
+  // What you see at once after a choice. The chapter starts these itself (events.play), so they have no hours. A "marker" in the episode file sends you there
+  fix_pump: { at: [-3, -2.5], who: { suman: p('pump_side', 'talk', 'warm'), girdhari: p('pump', 'pump_water', 'warm'), savitri: p('pump_line', 'stand', 'warm') } }, // he works the handle and fills her pot first
+  fix_road: { at: [0.3, 6.8], who: { raju: p('road_work', 'talk', 'warm'), shivnath: p('road_work', 'argue', 'annoyed') } },
+  fix_split: { at: [-3, -2.5], who: { suman: p('pump_fix', 'mend', 'annoyed'), raju: p('pump_line', 'stand', 'worried') } },
+  paper_girdhari: { at: [3.5, 3.6], who: { gupta: p('rent', 'argue', 'annoyed'), girdhari: p('rent', 'argue', 'annoyed'), shivnath: p('camp_a', 'stand', 'worried') } },
+  paper_gupta: { at: [5.5, -0.8], who: { girdhari: p('stall_front', 'argue', 'annoyed'), gupta: p('stall_front', 'show_bill', 'warm'), shivnath: p('camp_a', 'stand', 'worried') } },
+  found: { at: [-13, -2.4], who: { mallika: p('pond_found', 'graze', 'calm'), shivnath: p('pond_edge', 'talk', 'warm'), raju: p('pond_edge', 'stand', 'surprised') } },
+  paid: { at: [-5.4, -2.0], who: { gupta: p('panchayat', 'show_bill', 'annoyed'), savitri: p('panchayat', 'stand', 'calm') } },
+  bill_paid: { at: [-5.4, -2.0], who: { gupta: p('panchayat', 'show_bill', 'warm'), savitri: p('panchayat', 'stand', 'doubtful') } },
+  own_pocket: { at: [-5.4, -2.0], who: { girdhari: p('panchayat', 'talk', 'worried'), savitri: p('panchayat', 'stand', 'worried'), raju: p('panchayat', 'stand', 'warm'), shivnath: p('peepal', 'stand', 'doubtful') /* he would stand here at this hour, and there are three places */ } },
+  pond_search: { at: [-13.5, -2.4], who: { gupta: p('pond_edge', 'huddle', 'surprised'), raju: p('pond_edge', 'huddle', 'worried'), shivnath: p('pond_edge', 'huddle', 'warm'), savitri: p('pond_edge', 'stand', 'calm'), girdhari: p('pond_edge', 'huddle', 'doubtful') } },
+  revote: { at: [-5.2, -1], who: { savitri: p('read_out', 'read', 'calm'), gupta: p('read_to', 'stand', 'annoyed'), shivnath: p('read_to', 'stand', 'warm'), girdhari: p('read_to', 'clap', 'warm'), raju: p('read_to', 'clap', 'warm') } },
+  two_chairs: { at: [-5.2, -1], who: { savitri: p('read_out', 'read', 'calm'), gupta: p('read_to', 'talk', 'warm'), shivnath: p('read_to', 'stand', 'surprised'), raju: p('read_to', 'stand', 'surprised') } },
+  end_city: { at: [-5.2, -1], who: { savitri: p('read_out', 'read', 'worried'), girdhari: p('read_to', 'stand', 'worried'), shivnath: p('read_to', 'stand', 'calm'), gupta: p('read_to', 'clap', 'surprised'), raju: p('read_to', 'stand', 'worried') } },
+  end_alone: { at: [-5.2, -1], who: { shivnath: p('home_shivnath', 'sleep', 'calm'), savitri: p('home_savitri', 'sleep', 'calm') } }, // nobody comes but Pintu: even those who were standing here go home
 };
-// `at` is written as measured round the old crossing. What happens at the office, at the wedding and round the MLA's car is moved to where those stand now (src/layout.js)
-for (const [n, E] of Object.entries(EVENTS)) { const to = /^(bill|poles|pen|no|end_|mla_)/.test(n) ? O : n.startsWith('wed_') ? H : null; if (to && E.at) E.at = to(...E.at); }
-const CALENDAR = { insulted: { 2: ['camps'], 3: ['bill', 'defend'], 4: ['strike', 'pakora'], 5: ['ghost'] }, kept: { 2: ['poles'], 3: ['pen'], 4: ['no', 'pakora'], 5: ['ghost'] } }, LATER = [['pakora'], ['ghost'], []];
-export const WEDDING = 3; // the day of it. Which one: keep the chairs and all goes well; hold the meeting and the pump is remembered; send the chairs back and the village sits on two sides
-const wed = (hour, layout) => { const n = { slept: 'wed_good', meeting: 'wed_dry' }[layout] || 'wed_split'; return hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1] ? n : null; }; // wed_mud needs a road broken by rain, which only the village brain keeps track of
+// `at` is written as measured round the old crossing. Each event is moved with the part of the village its people stand in (the office, the pradhan's street, the bazaar: src/layout.js), or to the pond's bank:
+// of those four, the one that brings `at` nearest to where they stand. So a new event needs no entry here.
+for (const E of Object.values(EVENTS)) { if (!E.at) continue; const spots = Object.values(E.who).filter(o => !o.place.startsWith('home_')).map(o => PLACES[o.place]?.[0]).filter(Boolean); if (!spots.length) { E.at = O(...E.at); continue; } /* nobody comes: that is the reading at the office */
+  const c = [0, 1].map(k => spots.reduce((s, p) => s + p[k], 0) / spots.length), far = p => Math.hypot(p[0] - c[0], p[1] - c[1]); E.at = [E.at, O(...E.at), H(...E.at), [...MARKS.pond]].sort((a, b) => far(a) - far(b))[0]; }
+const CALENDAR = { insulted: { 2: ['camps'], 3: ['bill','defend'], 4: ['pakora'], 5: ['ghost'] }, kept: { 2: ['poles'], 3: ['pen'], 4: ['no', 'pakora'], 5: ['ghost'] } }, LATER = [['pakora'], ['ghost'], []];
+// DISABLED (2026-12-29): 'strike' on day 4 of the insulted calendar. The strike is chapter 4 now, and starts when that chapter is due, whatever you did with the chairs.
+export const WEDDING = 3; // the day of it. Which one is decided by where the repair money went: weddingFor in story.js
+const within = (n, hour) => hour >= EVENTS[n].hours?.[0] && hour < EVENTS[n].hours[1];
+const wed = (hour, layout, choices, peace) => { const n = weddingFor(choices, peace, layout); return within(n, hour) || (n === 'wed_mud' && within('wed_late', hour)) ? n : null; }; // createEvents turns the mud into the late party once the car is out
 export const FORGIVEN = 4; // the day after Girdhari has spoken up, Shivnath stops sulking
-export const VISIT = 5, LETTER = 7; // both in the morning: it rains on these two afternoons
-const VISITS = { slept: 'mla_hide', meeting: 'mla_savitri' }; // who says yes to everybody also tells the MLA that all is well; after an open meeting Savitri Devi speaks for herself; otherwise he is shown the road
-export const ending = trust => (trust >= 60 ? 'end_stay' : trust < 45 ? 'end_transfer' : 'end_split'); // the village's trust, 0 to 100, decides what the letter says
-export function eventAt(day, hour, layout, trust = 50) { // the name of what is happening, or null
-  const list = CALENDAR[layout === 'slept' ? 'kept' : 'insulted'][day] || (day > 5 ? LATER[day % LATER.length] : []), more = day === VISIT ? [VISITS[layout] || 'mla_show'] : day === LETTER ? [ending(trust)] : day === WEDDING && layout === 'returned' ? ['chairs_twice'] : day === VISIT + 1 && layout === 'slept' ? ['truth_out'] : []; return [...more, ...list].find(n => hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1]) || (day === WEDDING ? wed(hour, layout) : null);
+// DISABLED (2026-12-29): the MLA on day 5 and the letter on day 7, both picked by the chairs. They are chapters 5 and 7 now, and the player decides them.
+// const VISIT = 5, LETTER = 7, VISITS = { slept: 'mla_hide', meeting: 'mla_savitri' }, ending = trust => (trust >= 60 ? 'end_stay' : trust < 45 ? 'end_transfer' : 'end_split');
+export function eventAt(day, hour, layout, { choices = {}, peace = 50 } = {}) { // the name of what is happening, or null. day: the story's day, see game.js
+  const list = CALENDAR[layout === 'slept' ? 'kept' : 'insulted'][day] || (day > 5 ? LATER[day % LATER.length] : []), more = [...afterOn(day, choices), ...(day === WEDDING && layout === 'returned' ? ['chairs_twice'] : [])];
+  return [...more, ...list].find(n => within(n, hour) && !blocked(n, day, choices)) || (day === WEDDING ? wed(hour, layout, choices, peace) : null);
 }
 export const polesAt = (day, hour, layout) => layout === 'slept' && (day === 3 || (day === 2 && hour >= 9.8) || (day === 4 && hour < 11.8)); // while Gupta ji's poles lie at the panchayat
 
@@ -59,21 +93,32 @@ export function createEvents({ scene, props, floor, folk, sky, you, wedding, vis
   const put = (name, { x, z }) => { const g = props.make(name, props.light(x, z)); g.position.set(x, floor(x, z) ?? 0.05, z); g.visible = false; scene.add(g); return g; };
   const poles = put('poles', POLES), snack = put('snack', FEAST), lantern = put('lantern', FEAST), told = new Set(); let now = null, since = 0;
   const block = (list, on) => { for (const s of list) { const i = folk.extra.indexOf(s); if (on && i < 0) folk.extra.push(s); else if (!on && i >= 0) folk.extra.splice(i, 1); } };
+  let story = null, hushed = false, seen = {}; // story: the event a chapter has asked for, { name, near, said, done }
+  const lost = m => { if (m && !m.script && m.place !== 'pond_found') { const [x, z, a, b] = SPOTS.pond_found[0]; m.pos.set(x, floor(x, z) ?? 0.05, z); Object.assign(m, { place: 'pond_found', slot: 0, face: [a, b], doing: 'sleep', mood: 'calm', out: false, arrived: true, held: false, goal: null, path: null, speed: 0 }); } }; // Mallika is out of sight, already at the place where she will be found
   const events = {
-    fixed: null, tell() {}, poles, snack, lantern, get now() { return now; }, get strike() { return now === 'strike'; },
-    update(dt, { free, busy, layout, speaking, trust }) { // free: the first story is over. busy: the crash is happening. trust: the village's trust in you
-      let want = !free || busy || folk.rain ? null : events.fixed !== null ? events.fixed || null : eventAt(folk.day, folk.hour, layout, trust); visit?.update(dt, { event: want, day: folk.day });
-      if (wedding) { if (want === 'wed_late') wedding.free(); if (want === 'wed_mud') { if (folk.hour >= EVENTS.wed_late.hours[0] && events.fixed === null) wedding.free(); if (!wedding.stuck) want = 'wed_late'; } else if (!want && !wedding.stuck && folk.day !== WEDDING) wedding.reset(); wedding.update(dt, { event: want, ready: free && events.fixed === null && folk.day === WEDDING, speaking }); }
-      if (want !== now) { if (now === 'strike' && !busy) once('strike_over'); now = want; since = 0; folk.plus = now ? EVENTS[now].who : null; } since += dt;
-      if (free && folk.day >= FORGIVEN) folk.upset = false;
-      const bamboo = free && (events.fixed !== null ? ['poles', 'pen'].includes(now) : polesAt(folk.day, folk.hour, layout)); poles.visible = bamboo; block(poleBlocks, bamboo);
-      snack.visible = now === 'pakora'; lantern.visible = now === 'ghost'; block([crateBlock], snack.visible || lantern.visible); sky.cut(lantern.visible ? lantern.position : null);
-      if (!now) return; if (since > 1.5) once(`call_${now}`); const E = EVENTS[now], here = Object.keys(E.who).every(id => { const b = folk.all.get(id); return b ? b.arrived && b.out : GUESTS.includes(id); });
-      if (!here && events.fixed === null && since < WAIT) folk.hour = Math.min(folk.hour, Math.max(E.hours[0] + 0.05, E.hours[1] - 1.2)); // the hour waits for people who are still on their way: the village takes a minute or two to cross
-      if (!E.at || since < 9 || (now.startsWith('mla_') && !visit?.ready(now))) return; // Pintu finishes first, and the car has to be there
-      if (Math.hypot(you.pos.x - E.at[0], you.pos.z - E.at[1]) < 7.5 && here) once(now === 'bill' ? `bill_${layout === 'meeting' ? 'meeting' : 'returned'}` : now);
+    fixed: null, tell() {}, has: () => false, /* has(name): are there lines for it. Both set by main.js */ poles, snack, lantern, get now() { return now; }, get strike() { return now === 'strike'; }, get story() { return story?.name || null; },
+    // A chapter shows what your answer has done: everyone goes to their place, and the promise is kept once you have come near and they have spoken.
+    play(name) { for (const n of versionsOf(name, seen)) told.delete(n); return new Promise(done => { story = { name, near: 0, said: false, done }; }); },
+    update(dt, { free, busy, layout, speaking, day = folk.day, choices = {}, peace = 50, hush = false, strike = false }) { // free: the first story is over. busy: the crash is happening. day: the story's day. hush: a chapter is being told, so nobody else speaks. strike: Pintu's chapter is waiting
+      hushed = hush; seen = choices; let want = !free || busy ? null : events.fixed !== null ? events.fixed || null : story ? story.name : strike ? 'strike' : folk.rain ? null : eventAt(day, folk.hour, layout, { choices, peace }); if (folk.rain && !story && want !== 'strike') want = null; visit?.update(dt, { event: want, day: folk.day });
+      if (wedding) { if (want === 'wed_late') wedding.free(); if (want === 'wed_mud') { if (folk.hour >= EVENTS.wed_late.hours[0] && events.fixed === null) wedding.free(); if (!wedding.stuck) want = 'wed_late'; } else if (!want && !wedding.stuck && day !== WEDDING) wedding.reset(); wedding.update(dt, { event: want, ready: free && events.fixed === null && day === WEDDING, speaking }); }
+      if (want !== now) { if (now === 'strike' && !busy && !choices.ep4) { once('strike_over'); told.delete('call_strike'); told.delete('strike_over'); } now = want; since = 0; } since += dt;
+      const gone = free && events.fixed === null && mallikaGone(day, folk.hour, choices) && story?.name !== 'found', under = gone ? { mallika: p('pond_found', 'sleep', 'calm'), ...(choices.ep3 ? {} : { shivnath: p('shed', 'stand', 'worried') }) } : null; if (gone || story?.name === 'found') lost(folk.all.get('mallika')); /* after a reload too she is found where she was, and does not walk there */ folk.plus = now || under ? { ...under, ...EVENTS[now]?.who } : null;
+      if (free && day >= FORGIVEN) folk.upset = false;
+      const bamboo = free && (events.fixed !== null ? ['poles', 'pen'].includes(now) : polesAt(day, folk.hour, layout)); poles.visible = bamboo; block(poleBlocks, bamboo);
+      snack.visible = now === 'pakora' || now === 'two_thanks'; lantern.visible = now === 'ghost'; block([crateBlock], snack.visible || lantern.visible); sky.cut(lantern.visible ? lantern.position : null);
+      if (free && !now && day === 7 && folk.hour > 7.4 && choices.ep4 === 'bill') once('quiet_over'); // the day after his silence, Pintu cannot bear it any longer
+      if (!now) return; const E = EVENTS[now], mine = story?.name === now;
+      if (E.hours && events.fixed === null && since < WAIT && !Object.keys(E.who).every(id => { const b = folk.all.get(id); return b ? b.arrived : GUESTS.includes(id); })) folk.hour = Math.min(folk.hour, Math.max(E.hours[0] + 0.05, E.hours[1] - 1.2)); /* the hour waits for people who are still on their way: the village takes a minute or two to cross */
+      if (!mine && since > 1.5 && !pintuQuiet(day, choices)) once(`call_${now}`); if (!E.at) return;
+      const near = Math.hypot(you.pos.x - E.at[0], you.pos.z - E.at[1]) < 7.5; if (mine && near) story.near += dt; const late = mine && story.near > 60; // someone who cannot get there does not hold up the story for ever
+      if (since < (mine ? 2 : 9) || (now.startsWith('mla_') && !visit?.ready(now) && !late)) return; // Pintu finishes first, and the car has to be there
+      if (!near || !(late || Object.keys(E.who).every(id => { const b = folk.all.get(id); return b ? b.arrived && (b.out || E.who[id].doing === 'sleep') : GUESTS.includes(id); }))) return;
+      if (!mine) return void once(now === 'bill' ? `bill_${layout === 'meeting' ? 'meeting' : 'returned'}` : linesFor(now));
+      if (!story.said && !hush) { const s = story; s.said = true; Promise.resolve(events.tell(linesFor(now))).finally(() => { if (story === s) story = null; s.done(); }); }
     },
   };
-  const once = name => { if (!told.has(name)) { told.add(name); events.tell(name); } };
+  const linesFor = name => versionsOf(name, seen).find(n => events.has(n)) || name;
+  const once = name => { if (!hushed && !told.has(name)) { told.add(name); events.tell(name); } };
   return events;
 }

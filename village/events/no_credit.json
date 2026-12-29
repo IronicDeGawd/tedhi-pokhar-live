@@ -1,0 +1,15 @@
+{
+  "id": "no_credit",
+  "day": 6,
+  "hour": 16,
+  "lasts": 1,
+  "context": "Pintu was paid and Gupta ji's bill was not. Gupta ji gives the panchayat nothing on credit any more.",
+  "problem": ["गुप्ता जी ने पंचायत का नाम उधार की कॉपी से काट दिया है।", "अब हर चीज़ के पैसे पहले देने होंगे।"],
+  "needs": { "facts": { "pintu_paid": true } },
+  "chance": { "base": 1 },
+  "place": "tent_house",
+  "who": ["gupta", "girdhari"],
+  "sets": {},
+  "show": [],
+  "tell": "गुप्ता जी ने पंचायत का उधार बंद कर दिया, अब पैसे पहले देने होंगे।"
+}

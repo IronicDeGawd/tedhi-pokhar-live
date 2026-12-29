@@ -1,0 +1,15 @@
+{
+  "id": "two_thanks",
+  "day": 5,
+  "hour": 17,
+  "lasts": 2,
+  "context": "Nikhil wrote no complaint and found Mallika. Both sides thank him: Shivnath, Gupta ji and Girdhari fill his plate at the tea stall.",
+  "problem": ["चाय की दुकान पर आपकी प्लेट अलग से लगी है।", "शिवनाथ और गुप्ता जी दोनों उसे भर रहे हैं।"],
+  "needs": { "facts": { "mallika_found": true } },
+  "chance": { "base": 1 },
+  "place": "stall",
+  "who": ["shivnath", "gupta", "girdhari"],
+  "sets": {},
+  "show": [],
+  "tell": "शिवनाथ और गुप्ता जी दोनों मिलकर आपकी प्लेट भर रहे हैं।"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "two_orders",
+  "day": 8,
+  "hour": 17,
+  "lasts": 2,
+  "context": "The village has two pradhans, and they have given two orders about the same road: cycles keep left, and cycles keep right. Raju stands in the middle.",
+  "problem": ["दोनों प्रधानों ने एक ही सड़क के लिए अलग-अलग आदेश दे दिए हैं।", "राजू साइकिल लेकर बीच में खड़ा है।"],
+  "needs": { "facts": { "two_pradhans": true } },
+  "chance": { "base": 1 },
+  "place": "stall",
+  "who": ["gupta", "raju", "savitri"],
+  "sets": { "raju_anger": 0.2 },
+  "show": [],
+  "tell": "दोनों प्रधानों ने उलटे आदेश दे दिए, और राजू साइकिल लेकर बीच में खड़ा है।"
+}

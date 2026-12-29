@@ -20,7 +20,7 @@ const raw = path => new Promise((ok, fail) => request({ host: 'localhost', port:
 const post = (path, body, headers = {}) => fetch(base + path, { method: 'POST', headers: { ...own, ...headers }, body });
 
 test('odd paths never stop the server', async () => {
-  for (const p of ['//', '///api/health', '//evil.example/x', '/%E0%A4%A']) assert.ok([200, 400].includes(await raw(p)), p);
+  for (const p of ['//', '///api/health', '//evil.example/x', '/%E0%A4%A']) assert.ok([200, 400, 404].includes(await raw(p)), p); // 404: before npm run build there is no page to give
   assert.equal((await fetch(base + '/api/health')).status, 200);
 });
 

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { badTell, causes, lineRequest, badLine, clean, writtenLine, VOICES, KINDS } from '../tell.js';
+import { DECISIONS } from '../../village/rules.js';
 
 const WORDS = JSON.parse(readFileSync('village/words.json', 'utf8'));
 const crash = { who: 'girdhari', kind: 'why', event: 'crash', choice: 'meeting', facts: ['chairs_outside', 'shivnath_insulted', 'mallika_rough'], mood: 'worried' };
@@ -75,6 +76,13 @@ test('every written line passes its own check, for every kind and speaker', () =
       assert.equal(badLine(line, b), null, `${who} ${kind}: ${line}`);
     }
   }
+});
+
+test('every choice, event and fact of every chapter is accepted, worded and has a written line that passes', () => {
+  const pass = b => { assert.equal(badTell(b), null, JSON.stringify(b)); const line = writtenLine(b), bad = badLine(line, b); assert.ok(!bad || (b.event && bad === 'new_name'), `${JSON.stringify(b)}: ${bad}: ${line}`); /* an event's own line is ours, so it may name someone the sentence leaves out */ return lineRequest(b, 'm').messages[1].content; };
+  for (const choices of Object.values(DECISIONS)) for (const choice of Object.keys(choices)) assert.ok(pass({ who: 'pintu', kind: 'chat', choice, heard: 'क्या हाल है' }).includes(WORDS.choices[choice]));
+  for (const event of Object.keys(WORDS.events)) assert.ok(pass({ who: 'raju', kind: 'react', event }).includes(WORDS.events[event]));
+  for (const f of Object.keys(WORDS.facts)) for (const kind of ['news', 'why', 'chat']) assert.ok(pass({ who: 'savitri', kind, facts: [f] }).includes(WORDS.facts[f]));
 });
 
 test('every Hindi sentence in words.json passes the line check on its own', () => {
