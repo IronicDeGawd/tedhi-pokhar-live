@@ -5,7 +5,9 @@ export const VOICE = { pintu: ['sunny', 1.1, 'पिंटू, पंचाय�
   phool: ['gokul', 1.05, 'फूलचंद, सब्ज़ी वाले'] };
 
 // Every line in public/village/talk.json: [text, speaker, pace].
-export const talkLines = t => [...Object.values(t.scenes).flat(), ...t.greet.map(g => [g.who, g.line]), ...t.chats.flatMap(c => c.lines)].map(([who, text]) => [text, VOICE[who][0], VOICE[who][1]]);
+const asVoice = ([who, text]) => [text, VOICE[who][0], VOICE[who][1]];
+export const smallTalk = t => [...t.greet.map(g => [g.who, g.line]), ...t.chats.flatMap(c => c.lines)].map(asVoice), voiceOf = lines => lines.map(asVoice); // what can be said at any moment, and the recordings of one scene
+export const talkLines = t =>[...Object.values(t.scenes).flat(), ...t.greet.map(g => [g.who, g.line]), ...t.chats.flatMap(c => c.lines)].map(([who, text]) => [text, VOICE[who][0], VOICE[who][1]]);
 
 // The file name comes from the words, the voice and the pace, so a changed line can never play an old recording.
 export function voiceFile(text, speaker, pace) {
