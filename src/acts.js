@@ -9,6 +9,10 @@ const bend = (A, k) => { A.turn(A.b.hips, 0.35 * k, 0, 0); A.turn(A.b.s1, 0.35 *
 const plant = (A, k, wide = 0.13) => { for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(wide * s, A.ankle, -0.02 + 0.10 * s), V(0.12 * s, 0, 1), k); A.flat(F, k); } }; // both feet stay on the ground while the hips move
 const fold = (A, k, shiver) => { A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.03 + shiver, 1.12, 0.21), V(1, -0.9, -0.3), k); A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.03 + shiver, 1.17, 0.25), V(-1, -0.9, -0.3), k); };
 
+const squat = (A, k) => { drop(A, A.hipH + (0.33 - A.hipH) * k, -0.10 * k); A.turn(A.b.hips, 0.30 * k, 0, 0); A.turn(A.b.s1, 0.22 * k, 0, 0); for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(0.17 * s, A.ankle + 0.02, 0.02 + 0.05 * s), V(0.45 * s, 0.35, 1), k); A.flat(F, k); } }; // down on the heels
+const right = (A, to, k, pole = out(-1)) => A.reach(A.b.rA, A.b.rF, A.b.rH, to, pole, k), left = (A, to, k, pole = out(1)) => A.reach(A.b.lA, A.b.lF, A.b.lH, to, pole, k);
+export const broomTip = t => V(0.10 + 0.40 * Math.sin(t * 2.6), 0.03 + 0.05 * Math.max(0, Math.cos(t * 2.6 + 0.4)) ** 2, 0.92 - 0.10 * Math.cos(t * 5.2)); // where the end of the broom is, in the sweeper's own space
+
 const BEAT = Math.PI / 0.7; // the drum strikes every 0.7 seconds: see band() in sounds.js
 
 export const ACTS = {
@@ -35,7 +39,7 @@ export const ACTS = {
   pray(A, t, k) { for (const [a, f, h, s] of sides(A)) A.reach(a, f, h, V(0.022 * s, A.top * 0.77, 0.20), V(0.8 * s, -1, 0), k); A.turn(A.b.s2, 0.08 * k, 0, 0); A.turn(A.b.head, (0.20 + 0.03 * Math.sin(t * 0.8)) * k, 0, 0); },
   // Crouched on the heels, both hands at a wheel on the ground
   mend(A, t, k) {
-    drop(A, A.hipH + (0.33 - A.hipH) * k, -0.10 * k); A.turn(A.b.hips, 0.30 * k, 0, 0); A.turn(A.b.s1, 0.22 * k, 0, 0); for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(0.17 * s, A.ankle + 0.02, 0.02 + 0.05 * s), V(0.45 * s, 0.35, 1), k); A.flat(F, k); }
+    squat(A, k);
     const w = t * 1.7; A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.10, 0.52 + 0.05 * Math.sin(w), 0.42 + 0.03 * Math.cos(w)), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.10, 0.44 + 0.05 * Math.cos(w * 0.7), 0.42), out(1), k);
   },
   // A book open in the left hand, and the right hand writing in it or tapping a line
@@ -100,4 +104,48 @@ export const ACTS = {
   },
   // Running after her with a hand in the air
   shout(A, t, k) { A.turn(A.b.rA, -2.3 * k, 0, -0.25 * k); A.turn(A.b.rF, (-0.5 + 0.35 * Math.sin(t * 8)) * k, 0, 0); },
+
+  // ---- using things: see interact.js
+  // One or both wrists go exactly where they are needed: giving, taking, ringing, stroking, throwing. r, l: [x, y, z] of a wrist, or nothing. bend: how far the back leans, low: how far down on the heels, nod and side: the head
+  use(A, t, k, { r, l, bend: b = 0, low = 0, nod = 0, side = 0 } = {}) {
+    if (low > 0.01) squat(A, k * low); if (b > 0.01) { drop(A, A.hipH - 0.05 * b, 0.05 * b); bend(A, b * k); plant(A, k); } if (r) right(A, V(...r), k); if (l) left(A, V(...l), k); A.turn(A.b.head, nod * k, side * k, 0);
+  },
+  // Tidying the baskets on the cart: one vegetable after another is picked up, turned round and put back on top
+  sell(A, t, k, seed = 0) {
+    const c = (t * 0.33 + seed) % 1, n = Math.floor(t * 0.33 + seed) % 3, x = [0.10, -0.22, 0.28][n], up = T.MathUtils.smoothstep(c, 0.12, 0.35) * (1 - T.MathUtils.smoothstep(c, 0.65, 0.88)), go = T.MathUtils.smoothstep(c, 0, 0.12) * (1 - T.MathUtils.smoothstep(c, 0.9, 1)); drop(A, A.hipH - 0.03 * k, 0.03 * k); bend(A, 0.30 * (1 - 0.6 * up) * k); plant(A, k);
+    right(A, V(-0.12 + (x + 0.05) * (1 - up), 1.06 + 0.14 * up, 0.48 - 0.14 * up), k * (0.35 + 0.65 * go)); left(A, V(0.10 + 0.08 * (1 - up), 1.04 + 0.13 * up, 0.40 - 0.08 * up), k); A.turn(A.b.rH, 0, 0.5 * Math.sin(t * 5) * up * k, 0); A.turn(A.b.head, 0.20 * k, (x * 0.7) * (1 - up) * k, 0);
+  },
+  // Weighing: the balance hangs from the right hand, held up high, and the left hand lays the vegetables in its pan. w.u: 0 to 1 when a purchase leads the hand, otherwise it goes round by itself
+  weigh(A, t, k, w) {
+    const u = w?.u ?? (t * 0.22) % 1, down = T.MathUtils.smoothstep(u, 0.02, 0.16) * (1 - T.MathUtils.smoothstep(u, 0.24, 0.42)), put = T.MathUtils.smoothstep(u, 0.24, 0.42) * (1 - T.MathUtils.smoothstep(u, 0.56, 0.68)); drop(A, A.hipH - 0.03 * down * k, 0); bend(A, 0.32 * down * k); plant(A, k);
+    right(A, V(-0.16, A.top - 0.30 + 0.008 * Math.sin(t * 2.1), 0.36), k, V(-1, -0.8, -0.1)); left(A, V(0.16, 0.98, 0.20), k); left(A, V(0.12, 1.04, 0.52), k * down); left(A, V(0.12, A.top - 0.66, 0.36), k * put); A.turn(A.b.head, (0.20 * down + 0.04) * k, 0.10 * k, 0);
+  },
+  // Choosing vegetables: one is lifted, looked at from every side, and usually put back
+  choose(A, t, k) {
+    const c = (t * 0.24) % 1, up = T.MathUtils.smoothstep(c, 0.18, 0.36) * (1 - T.MathUtils.smoothstep(c, 0.72, 0.9)); bend(A, 0.34 * (1 - up) * k); plant(A, k); right(A, V(-0.10, 1.03 + 0.20 * up, 0.46 - 0.17 * up), k); left(A, V(0.12, 0.98 + 0.12 * up, 0.24), k * up); A.turn(A.b.rH, 0, 0.7 * Math.sin(t * 4) * up * k, 0); A.turn(A.b.head, 0.18 * k, 0, 0.10 * up * Math.sin(t * 1.3) * k);
+  },
+  // On the heels in front of the stove, stirring the pan. still: the ladle rests
+  cook(A, t, k, w) {
+    const a = t * 2.4, s = w?.still ? 0.2 : 1; squat(A, k); right(A, V(-0.05 + 0.05 * s * Math.cos(a), 0.62 + 0.006 * Math.sin(a * 2), 0.42 + 0.045 * s * Math.sin(a)), k); left(A, V(0.23, 0.50, 0.30), k); A.turn(A.b.head, 0.14 * k, 0.10 * Math.sin(t * 0.5) * k, 0);
+  },
+  // Eating from a plate held in the left hand. low: 1 while sitting on the heels. roti: only bread, no plate
+  eat(A, t, k, { low = 0, roti = false } = {}) {
+    if (low) squat(A, k * low); A.middle(); const c = (t * 0.42) % 1, bite = T.MathUtils.smoothstep(c, 0.25, 0.5) * (1 - T.MathUtils.smoothstep(c, 0.68, 0.9)), y = A.chest.y, z = A.chest.z; left(A, V(0.07, y - 0.30, z + 0.26), k); const dish = V(-0.01, y - 0.20, z + 0.27), mouth = V(-0.05, y + 0.07, z + 0.21); right(A, dish.lerp(mouth, bite), k); A.turn(A.b.head, (0.20 - 0.14 * bite + 0.03 * Math.sin(t * 9) * (c < 0.25 || c > 0.9 ? 1 : 0)) * k, 0, 0);
+  },
+  // Sweeping a yard with a long broom: both hands on the pole, the body turning with it
+  sweep(A, t, k) {
+    const tip = broomTip(t), hand = V(-0.15, 1.10, 0.27), low = hand.clone().lerp(tip, 0.36), swing = Math.sin(t * 2.6); drop(A, A.hipH - 0.05 * k, 0); bend(A, 0.24 * k); A.turn(A.b.s1, 0, 0.16 * swing * k, 0); plant(A, k, 0.15); right(A, hand, k); left(A, low.add(V(0.04, 0.03, -0.05)), k); A.turn(A.b.head, 0.16 * k, 0.12 * swing * k, 0);
+  },
+};
+
+// Not the wrist but the thing in the right hand goes to `at`, with its top pointing along `up`: tried once in full to see where it ends up, then done
+function hold(A, at, up, k, pole) {
+  const B = [A.b.rA, A.b.rF, A.b.rH]; if (!A.palm) return right(A, at.clone().add(V(0, 0, -0.09)), k, pole); const was = B.map(b => b.quaternion.clone()), to = at.clone().add(V(-0.03, 0, -0.09)), go = n => { right(A, to, n, pole); A.orient(A.b.rF, A.b.rH, A.palm.axis, up, n); };
+  for (let i = 0; i < 2; i++) { go(1); to.add(at).sub(A.root.worldToLocal(A.b.rH.localToWorld(A.palm.at.clone()))); B.forEach((b, j) => b.quaternion.copy(was[j])); A.b.rA.updateWorldMatrix(false, true); } go(k);
+}
+// Things carried about. They stay in the hands while walking, sitting and listening: `actor.carry(LOADS.tea)`
+export const LOADS = {
+  tea(A, t, k) { const { x, y, z } = A.chest, s = A.sip * A.sip * (3 - 2 * A.sip); hold(A, V(x - 0.13 + 0.13 * s, y - 0.25 + 0.43 * s, z + 0.33 - 0.10 * s), V(0, 1 - 0.35 * s, -0.75 * s), k, V(-0.7, -1, -0.3)); A.turn(A.b.head, -0.13 * s * k, 0, 0); }, // a glass in the right hand, now and then lifted to the lips
+  bag(A, t, k) { const { y } = A.chest, w = 0.012 * Math.sin(A.phase); right(A, V(-0.29, y - 0.50, 0.03 + w), k, V(-1, -0.1, -0.6)); A.turn(A.b.s1, 0, 0, 0.03 * k); }, // the arm straight down with a full bag
+  pot(A, t, k) { const { y, z } = A.chest, b = A.girth; A.turn(A.b.s1, -0.07 * k, 0, 0); right(A, V(-0.13, y - 0.41, z + 0.29 + b), k, V(-1, -0.3, -0.5)); left(A, V(0.15, y - 0.52, z + 0.26 + b), k, V(1, -0.3, -0.5)); }, // both arms round a full pot
 };

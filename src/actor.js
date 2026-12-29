@@ -20,6 +20,7 @@ export class Actor {
     this.pose(); this.rest = new Map(Object.values(this.b).filter(Boolean).map(o => [o, o.quaternion.clone()])); this.hipY = this.b.hips.position.clone();
     this.legLen = 0.80; this.hipUp = this.hipAxis(); this.hipH = root.worldToLocal(this.b.hips.getWorldPosition(new T.Vector3())).y;
     this.act = null; this.on = 0; this.with = undefined; // one of ACTS in acts.js, how far it is faded in, and what it needs to know
+    this.load = null; this.loadOn = 0; this.loadGoal = 0; this.sip = 0; this.clock = 0; this.fist = 0; this.grasps = false; this.palm = null; /* fist: how far the right hand is closed. grasps: it holds something in this frame (items.js). palm: where a thing sits in that hand, and which way it points */ // one of LOADS in acts.js: something carried in the hands while walking, sitting or listening. sip: 1 while the glass is at the lips
     { const p = this.b.hips.parent, m = p.matrixWorld.clone().invert(), o = new T.Vector3().applyMatrix4(m); this.hipFwd = new T.Vector3(0, 0, 1).applyMatrix4(m).sub(o); this.hipSide = new T.Vector3(1, 0, 0).applyMatrix4(m).sub(o); this.root.getWorldQuaternion(this.rq); this.rqi.copy(this.rq).invert(); }
     this.level = new Map([this.b.lFt, this.b.rFt].map(f => [f, this.rqi.clone().multiply(f.getWorldQuaternion(new T.Quaternion()))])); this.ankle = root.worldToLocal(this.b.lFt.getWorldPosition(new T.Vector3())).y; this.top = root.worldToLocal(this.b.head.getWorldPosition(new T.Vector3())).y + 0.22;
     this.seat = null; this.lean = 0; this.sat = 0; this.bench = 0.45; // `seat`: height of the bench above the ground while sitting, null while standing; `lean`: how far the chest turns to a neighbour; `sat`: how far he has sat down, 0 to 1; `bench`: the seat he is on, or has just left
@@ -28,6 +29,7 @@ export class Actor {
   }
   sit(height, now = false) { this.seat = this.bench = height; if (now) this.sat = 1; }
   stand(now = false) { this.seat = null; if (now) this.sat = 0; }
+  carry(load, now = false) { if (load) this.load = load; this.loadGoal = load ? 1 : 0; if (now) { this.loadOn = this.loadGoal; if (!load) this.load = null; } }
   middle() { const inv = this.rootInv ||= new T.Matrix4(); inv.copy(this.root.matrixWorld).invert(); this.b.lA.getWorldPosition(a); this.b.rA.getWorldPosition(b); this.chest.copy(a.add(b).multiplyScalar(0.5)).applyMatrix4(inv); } // the point between the shoulders, which every gesture is measured from
   hipAxis() { // which way is "up" for the hip bone's parent, in its own units
     const p = this.b.hips.parent; p.updateWorldMatrix(true, false); const m = p.matrixWorld.clone().invert(), o = new T.Vector3().applyMatrix4(m); this.root.getWorldQuaternion(this.rq); return new T.Vector3(0, 1, 0).applyMatrix4(m).sub(o); }
@@ -55,7 +57,7 @@ export class Actor {
     this.turn(B.head, 0.02, 0.08, -0.03);
   }
   update(t, dt = 0) {
-    const B = this.b; for (const [o, r] of this.rest) o.quaternion.copy(r); B.hips.position.copy(this.hipY);
+    this.clock = t; const B = this.b; for (const [o, r] of this.rest) o.quaternion.copy(r); B.hips.position.copy(this.hipY);
     this.look.lerp(this.aimLook, 0.06); this.gait += ((this.speed > 0.05 ? 1 : 0) - this.gait) * Math.min(1, dt * 7); this.gesture += (this.gestureGoal - this.gesture) * Math.min(1, dt * 4);
     const M = this.manner, W = M.me.walk, S = M.me.stand, fast = smoothstep(this.speed, 1.7, 2.6), care = M.careful, step = W.step * clamp(0.6 + 0.4 * this.speed, 0.7, 1) * (1 + 0.24 * fast) * (1 - 0.18 * care), reachL = 0.43 * step; M.think(this, dt); // short steps when slow, long ones when running
     this.phase += dt * this.speed * Math.PI / (2 * this.legLen * Math.sin(reachL)); const g = this.gait, i = 1 - g, ph = this.phase, sn = Math.sin(ph), br = Math.sin(t * 1.5), sway = Math.sin(t * 0.55), drift = Math.sin(t * 0.31 + 1); // the feet keep up with the ground whatever the stride
@@ -80,6 +82,7 @@ export class Actor {
     const bent = 0.20 + W.bend + 0.75 * fast; this.turn(B.lF, -(bent + 0.16 * W.arms * -sn) * g, 0, 0); this.turn(B.rF, -(bent + 0.16 * W.arms * sn) * g, 0, 0);
     if (down > 0.002) for (const [U, F, H, s] of [[B.lA, B.lF, B.lH, 1], [B.rA, B.rF, B.rH, -1]]) this.reach(U, F, H, new T.Vector3((0.15 + 0.3 * this.girth) * s, this.bench + 0.155, 0.27), new T.Vector3(0.7 * s, -0.5, -0.7), down);
     this.middle(); M.arms(this);
+    if (this.load) { this.loadOn += Math.sign(this.loadGoal - this.loadOn) * Math.min(dt * 3.5, Math.abs(this.loadGoal - this.loadOn)); if (this.loadOn > 0.002) this.load(this, t, this.loadOn * this.loadOn * (3 - 2 * this.loadOn)); else if (!this.loadGoal) this.load = null; }
     this.hold += (this.holdGoal - this.hold) * Math.min(1, dt * 5);
     if (this.held && this.hold > 0.002) { const k = this.hold * this.hold * (3 - 2 * this.hold); this.offer += (this.offerGoal - this.offer) * Math.min(1, dt * 4); const o = this.offer; // offer: hold the mic out to somebody else
       this.reach(B.rA, B.rF, B.rH, new T.Vector3(-0.105 + 0.07 * o + 0.004 * sway, 1.275 + 0.055 * o + 0.006 * br, 0.215 + 0.25 * o), new T.Vector3(-0.55, -1, -0.25), k); this.orient(B.rF, B.rH, this.held.axis, new T.Vector3(0.42 - 0.34 * o, 1, -0.16 + 0.85 * o), k); }

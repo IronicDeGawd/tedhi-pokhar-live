@@ -123,8 +123,9 @@ export function createManner(id, root) {
     think(A, dt) {
       const seated = A.seat !== null, was = state; state = A.act && A.on > 0.3 ? 'act' : A.gestureGoal > 0.05 ? 'talk' : A.speed > 0.3 ? 'walk' : A.hears ? 'listen' : 'idle';
       if (state !== was) { for (const m of moves) if (!(was === 'walk' && state === 'talk')) m.long = Math.min(m.long, m.u); wait = state === 'talk' ? 0.05 + 0.3 * roll() : state === 'listen' ? 0.4 + 1.4 * roll() : between(me.pause) * 0.7; if (state === 'walk') { next = me.walk.hands && dice() < me.walk.often ? me.walk.hands : 'hang'; restFor = 1e9; } else if (was === 'walk') restFor = 0.4 + dice(); if (was === 'talk') roll = dice; }
+      const full = !!A.load; if (full) { for (const m of moves) if (MOVES[m.name].arms) m.long = Math.min(m.long, m.u); next = rest.name === 'hang' ? null : 'hang'; restFor = Math.max(restFor, 0.5); } // hands that hold something do nothing else
       const busy = moves.some(m => m.u < m.long); if (!busy && state !== 'act' && state !== 'walk' && (wait -= dt) <= 0) {
-        const list = me[state], name = state === 'talk' && hint.length ? hint.find(n => !taken().has(n) && !last.includes(n)) : null; hint = []; const move = name || pick(list, A, last, n => !seated || !['tug', 'stretch', 'hipTalk'].includes(n)); // hands stay above the lap while seated
+        const list = me[state], name = state === 'talk' && hint.length && !full ? hint.find(n => !taken().has(n) && !last.includes(n)) : null; hint = []; const move = name || pick(list, A, last, n => (!seated || !['tug', 'stretch', 'hipTalk'].includes(n)) && !(full && MOVES[n].arms)); // hands stay above the lap while seated
         if (move) start(move, (state === 'talk' ? 1.3 + 1.7 * roll() : ['nod', 'doubt'].includes(move) ? 1.1 + 0.8 * roll() : 1.7 + 1.6 * roll()) / me.tempo); wait = state === 'talk' ? (0.15 + 0.75 * roll()) / me.tempo : state === 'listen' ? 0.8 + 2.4 * roll() : between(me.pause);
       }
       if (state !== 'walk' && !next && rest.name !== 'hang' && (look -= dt) <= 0) { look = 0.4; if (taken().has(rest.name)) restFor = 0; } // somebody who stands the same way has come near
