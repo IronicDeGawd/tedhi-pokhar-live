@@ -18,42 +18,26 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
 | Voices | Every written line, made with Bulbul. Live replies to what you said, worded by Sarvam 105B and checked by code | Live lines during events, not only in conversation |
 | Village | A wide village of 40 houses with a bazaar, the panchayat office by the road, the pradhan's street and a pond you can wade into. Six villagers, a buffalo, a dog, goats and hens on daily routines, three more people who come when the story needs them, things to use (seats, the vegetable cart, tea, the pump, the stove, the bell), and rain | Tempers, news that passes from person to person, and chance |
 
-![How the parts fit together: the game in the browser, our server, and Sarvam's four products](specs/img/architecture-1.png)
+| | |
+|---|---|
+| ![The bazaar in the morning: the grocery, a villager and the vegetable cart with its "take tomatoes" prompt](specs/img/game/bazaar.jpg) | ![The panchayat office with the yellow marker of the next chapter](specs/img/game/office.jpg) |
+| The bazaar. Things you can use show a prompt | The panchayat office, and the marker where the next chapter starts |
+| ![Nikhil wading into the pond, the buffalo on the bank](specs/img/game/pond.jpg) | ![The tea stall with its benches, Raju cycling past](specs/img/game/teastall.jpg) |
+| The pond you can wade into | The tea stall, where the village talks about what you decided |
 
-Solid boxes are built, dashed boxes are planned. How an answer is understood and how a decision spreads: [specs/architecture.md](specs/architecture.md).
+![Beside Pintu at the office after the first chapter, with the hold-to-talk prompt](specs/img/game/talk.jpg)
+
+After the first decision, the two hundred chairs stand where you said, and you can hold Space and talk to the person beside you.
+
+Play it: https://tedhi-pokhar.lowoniron.dev. More on how an answer is understood and how a decision spreads: [specs/architecture.md](specs/architecture.md).
 
 ## Architecture
 
 Three programs and one set of files. Only the server ever holds the Sarvam key.
 
-```mermaid
-flowchart LR
-  subgraph Browser["Player's browser"]
-    Game["Game (src/)<br/>three.js village, story,<br/>villagers, microphone"]
-    Files["Shipped files (public/)<br/>model, chapters,<br/>503 recorded lines"]
-    Files --> Game
-  end
-  subgraph Server["Our server (server/)"]
-    Answer["/api/answer"]
-    Tell["/api/tell"]
-    Speak["/api/speak"]
-    Direct["/api/direct"]
-    Brain["Village brain (village/)<br/>facts, rules, events"]
-  end
-  subgraph Sarvam["Sarvam"]
-    Saaras["Saaras<br/>speech to text"]
-    Prism["Prism<br/>which choice was meant"]
-    LLM["Sarvam 105B<br/>words a line"]
-    Bulbul["Bulbul<br/>text to speech"]
-  end
-  Game -- "a recording" --> Answer
-  Game -- "who, and fact ids" --> Tell
-  Answer --> Saaras --> Prism
-  Tell --> LLM --> Bulbul
-  Speak --> Bulbul
-  Direct --> LLM
-  Tell -. "sentences behind the ids" .-> Brain
-```
+![The player's browser, our server and Sarvam's four products, and what passes between them](specs/img/architecture-overview.png)
+
+Solid arrows are calls made while you play. Dashed arrows are lookups inside the server, the rare call for a line with no recording, and the one-time recording of written lines.
 
 ### The four parts
 
@@ -77,22 +61,7 @@ flowchart LR
 
 ### One spoken answer, from microphone to village
 
-```mermaid
-sequenceDiagram
-  participant P as Player
-  participant G as Game
-  participant S as Server
-  participant V as Sarvam
-  P->>G: holds Space and speaks
-  G->>S: POST /api/answer (recording, chapter id)
-  S->>V: Saaras: what was said?
-  V-->>S: the words
-  S->>V: Prism: which of this chapter's choices is meant?
-  V-->>S: a score for each choice, and for "no answer"
-  S-->>G: the words, a choice, or a "you mean this?" option
-  G->>P: Pintu reacts, or asks back, or asks again
-  G->>G: scores, the save, the scene, and what comes back on a later day
-```
+![One spoken answer: the recording goes to our server, Saaras writes down the words, Prism scores the choices, and the game shows the result](specs/img/architecture-answer.png)
 
 The game gives up after 8 seconds and asks again; nothing in the story waits on a model.
 
