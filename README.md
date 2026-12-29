@@ -109,6 +109,8 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/acts.js` | Bigger movements: scrubbing, cycling, falling, sitting dazed, arguing |
 | `src/props.js` | The shed, the bucket, Raju's milk cycle, the broken glasses, water and dust |
 | `src/crash.js` | The morning Mallika bolts and Raju ends up in the tea stall |
+| `world/layout.py` | Where everything stands: the lanes, the road, the pond, every house, tree and field. One table for the Blender scripts, written into `village.json` for the game |
+| `src/layout.js` | The same plan on the game's side: the three groups of story buildings (bazaar, office, the pradhan's street) and the helpers that move a position with its group |
 | `world/village.py` | Builds the whole village as geometry in Blender |
 | `world/bake.py` | Bakes sky light and bounced sunlight into the village |
 | `world/nav.py` | Works out where people can walk |
@@ -125,8 +127,11 @@ The game measures the machine while it loads and draws as sharply as it can hold
     node world/signs.mjs && $B/blender/5.3/python/bin/python3.13 world/textures.py
     $B/blender/blender -b --python world/village.py -- $B/build/village.blend
     $B/blender/blender -b $B/build/village.blend --python world/nav.py
-    $B/blender/blender -b $B/build/village.blend --python world/bake.py -- $B/build 2048 28 36
+    $B/blender/blender -b $B/build/village.blend --python world/bake.py -- $B/build 3072 28 36
     npx gltf-transform optimize $B/build/village_big.glb public/models/village.glb --compress meshopt --simplify false --join false --flatten false --palette false --instance false --prune-attributes false
+    npm run dev & node tools/mappic.mjs
+
+To move or add a house, a lane or a tree, change `world/layout.py` and run these again. `ONLY=school,bus node world/signs.mjs` paints just the named signs. The last line takes the picture for the corner map. For a quick look, bake with `2048 10 10`: about three minutes instead of half an hour.
 
 The TV is switched off in the current story. Its old news picture comes from `world/tvface.jpg`, a still rendered with `tools/views.mjs`.
 
