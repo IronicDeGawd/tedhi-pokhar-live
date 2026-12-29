@@ -1,0 +1,29 @@
+{
+  "id": "no",
+  "day": 4,
+  "hour": 11,
+  "lasts": 2,
+  "calendar": true,
+  "context": "Savitri Devi says no to Gupta ji's poles in Nikhil's name. Nikhil only has to stand behind her and look serious.",
+  "problem": [
+    "सावित्री जी आज आपके नाम से ना कह रही हैं।",
+    "आप बस पीछे खड़े होकर गंभीर दिखिए।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_kept": true,
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "panchayat",
+  "who": [
+    "savitri",
+    "gupta"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "सावित्री जी आज आपके नाम से ना कह रही हैं। आप बस पीछे खड़े होकर गंभीर दिखिए।"
+}

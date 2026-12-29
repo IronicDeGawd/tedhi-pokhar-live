@@ -1,0 +1,29 @@
+{
+  "id": "poles",
+  "day": 2,
+  "hour": 10,
+  "lasts": 2,
+  "calendar": true,
+  "context": "Nikhil said yes to the chairs, so Gupta ji now stores his tent poles in the panchayat too. Savitri Devi minds.",
+  "problem": [
+    "आपने कुर्सियों पर हाँ कहा था।",
+    "अब गुप्ता जी तंबू के बाँस भी पंचायत में रख रहे हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_kept": true,
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "panchayat",
+  "who": [
+    "gupta",
+    "savitri"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "आपने कुर्सियों पर हाँ कहा था। अब गुप्ता जी तंबू के बाँस भी पंचायत में रख रहे हैं।"
+}

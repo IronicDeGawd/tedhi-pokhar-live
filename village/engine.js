@@ -95,7 +95,9 @@ export function createVillage({ seed = 1, saved } = {}) {
   }
 
   // What is fixed for this hour: a big day, or what an earlier choice brings back. Its people come to its place for its hours: everyone on a big day, otherwise its `who`.
-  const fixedNow = () => FIXED.find(e => e.day === s.day && s.hour >= e.hour && s.hour < e.hour + e.lasts && holds(e.needs, { s, who: {} }));
+  // A fixed event's needs today, or null if it is not fixed for today. One with `days` comes on each of those days, with that day's facts added.
+  const fixedToday = e => e.days ? (e.days[s.day] ? { ...e.needs, facts: { ...e.needs?.facts, ...e.days[s.day].facts } } : null) : e.day === s.day ? (e.needs || {}) : null;
+  const fixedNow = () => FIXED.find(e => s.hour >= e.hour && s.hour < e.hour + e.lasts && fixedToday(e) && holds(fixedToday(e), { s, who: {} }));
   const gathering = () => !!fixedNow()?.big;
 
   function orders() {
@@ -151,19 +153,20 @@ export function createVillage({ seed = 1, saved } = {}) {
       if (s.happened.some(h => h.event === e.id) && !e.repeat) continue;
       if (!(e.who || []).every(id => who[id]?.place === e.place && who[id].doing !== 'sleep')) continue;
       if (e.hours && (s.hour < e.hours[0] || s.hour > e.hours[1])) continue;
-      if (e.day && (s.day !== e.day || s.hour !== e.hour)) continue;
+      const fixed = FIXED.includes(e), needs = fixed ? fixedToday(e) : e.needs;
+      if (fixed && (!needs || s.hour !== e.hour)) continue;
       if (!e.big && gathering()) continue; // nothing else happens while the village is gathered
-      if (!holds(e.needs, ctx)) continue;
+      if (!holds(needs, ctx)) continue;
       const c = chanceOf(e, ctx);
       if (c.chance <= 0) continue;
-      s.chances[e.id] = { chance: c.chance, because: [...causesOf(e.needs, s), ...c.because] };
+      s.chances[e.id] = { chance: c.chance, because: [...causesOf(needs, s), ...c.because] };
       out.push(e.id);
     }
     return out.sort();
   }
 
   function roll(possible) {
-    const fixed = possible.find(id => EVENTS[id].day);
+    const fixed = possible.find(id => FIXED.includes(EVENTS[id]));
     if (fixed) return fixed;
     const r = nextRandom(s), total = possible.reduce((t, id) => t + s.chances[id].chance, 0), scale = Math.max(1, total);
     let at = 0;

@@ -7,7 +7,7 @@ import { DECISIONS, PRESENT, LAST_DAY } from '../rules.js';
 import { EVENTS, FIXED } from '../events/index.js';
 import { PEOPLE } from '../routines.js';
 import { AFTER, CHAPTERS, mallikaGone, pintuQuiet, weddingFor } from '../../src/story.js';
-import { EVENTS as SHOWN, WEDDING } from '../../src/events.js';
+import { EVENTS as SHOWN, WEDDING, eventAt } from '../../src/events.js';
 
 const eps = Object.fromEntries(CHAPTERS.map(id => [id, JSON.parse(readFileSync(new URL(`../../public/episodes/${id}.json`, import.meta.url), 'utf8'))]));
 const people = who => Object.keys(who).filter(id => PEOPLE.includes(id)).sort();
@@ -41,7 +41,7 @@ test('whoever stands in the scene after a choice knows of it at once', () => {
 
 test('what a choice brings back comes on the same day, in the same hours, to the same people', () => {
   const back = Object.entries(AFTER).flatMap(([key, days]) => Object.entries(days).flatMap(([day, names]) => names.map(name => ({ key, day: Number(day), name }))));
-  assert.deepEqual(FIXED.filter(e => !e.big).map(e => e.id).sort(), back.map(b => b.name).sort());
+  assert.deepEqual(FIXED.filter(e => !e.big && !e.calendar).map(e => e.id).sort(), back.map(b => b.name).sort());
   for (const { key, day, name } of back) {
     const e = EVENTS[name], [from, to] = SHOWN[name].hours, [ep, id] = key.split(':');
     assert.equal(e.day, day, name);
@@ -51,6 +51,26 @@ test('what a choice brings back comes on the same day, in the same hours, to the
       const s = play({ ...FIRST, [ep]: choice }).save();
       assert.equal(s.happened.some(h => h.event === name && h.day === day && h.hour === e.hour), choice === id, `${name} after ${ep}:${choice}`);
     }
+  }
+});
+
+test('the ordinary days are the game calendar: same hours and people, and on the days eventAt in src/events.js gives them', () => {
+  const calendar = FIXED.filter(e => e.calendar);
+  for (const e of calendar) {
+    const [from, to] = SHOWN[e.id].hours;
+    assert.ok(e.hour >= from && e.hour + e.lasts <= Math.ceil(to), `${e.id}: ${e.hour} + ${e.lasts} in ${from} to ${to}`);
+    assert.deepEqual([...e.who].sort(), people(SHOWN[e.id].who), e.id);
+  }
+  // Every way the chairs went, with and without a complaint on paper (no pakoras on day 4), over a few weathers.
+  for (const ep1 of Object.keys(eps.ep1.choices)) for (const ep3 of Object.keys(eps.ep3.choices)) for (const seed of [1, 2, 3, 4]) {
+    const layout = eps.ep1.choices[ep1].layout;
+    play({ ...FIRST, ep1, ep3 }, { seed, each: (now, s, made) => {
+      for (const e of calendar.filter(e => e.hour === now.hour)) {
+        const want = now.weather !== 'rain' && eventAt(now.day, e.hour + 0.5, layout, { choices: made }) === e.id;
+        const got = s.happened.some(h => h.event === e.id && h.day === now.day);
+        assert.equal(got, want, `${e.id} on day ${now.day}, chairs ${ep1}, ep3 ${ep3}, seed ${seed}, ${now.weather}`);
+      }
+    } });
   }
 });
 
@@ -112,5 +132,5 @@ test('every later event walks back to the choice that caused it', () => {
 
 test('a village where no chapter was answered still reaches the ninth day', () => {
   const s = play({}).save();
-  assert.deepEqual(FIXED.filter(e => s.happened.some(h => h.event === e.id)).map(e => e.id), ['wedding', 'mla_visit', 'verdict']);
+  assert.deepEqual(FIXED.filter(e => !e.calendar && s.happened.some(h => h.event === e.id)).map(e => e.id), ['wedding', 'mla_visit', 'verdict']);
 });

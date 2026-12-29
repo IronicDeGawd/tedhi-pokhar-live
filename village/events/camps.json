@@ -1,0 +1,31 @@
+{
+  "id": "camps",
+  "day": 2,
+  "hour": 17,
+  "lasts": 2,
+  "calendar": true,
+  "context": "Two camps form at the tea stall. Both talk about the new secretary, and both get it wrong.",
+  "problem": [
+    "चाय की दुकान पर दो टोलियाँ बन गई हैं।",
+    "दोनों आपकी बात कर रही हैं, और दोनों ग़लत बता रही हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_kept": false,
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "stall",
+  "who": [
+    "shivnath",
+    "gupta",
+    "girdhari",
+    "raju"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "चाय की दुकान पर दो टोलियाँ बन गई हैं। दोनों आपकी बात कर रही हैं, और दोनों ग़लत बता रही हैं।"
+}

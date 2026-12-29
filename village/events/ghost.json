@@ -1,0 +1,37 @@
+{
+  "id": "ghost",
+  "days": {
+    "5": {
+      "facts": {}
+    },
+    "7": {
+      "facts": {}
+    }
+  },
+  "repeat": true,
+  "hour": 20,
+  "lasts": 1,
+  "calendar": true,
+  "context": "The power goes. Girdhari lights a lantern and tells the story of the bride in the pond.",
+  "problem": [
+    "बिजली गई है।",
+    "गिरधारी जी लालटेन जलाकर तालाब वाली दुल्हन की कहानी सुना रहे हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "stall",
+  "who": [
+    "girdhari",
+    "raju",
+    "gupta"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "बिजली गई है। गिरधारी जी लालटेन जलाकर तालाब वाली दुल्हन की कहानी सुना रहे हैं।"
+}
