@@ -67,7 +67,7 @@
     },
     "own": {
       "label": "मैं अपनी जेब से देता हूँ",
-      "means": "Nikhil pays Pintu from his own pocket, with his own money or salary.",
+      "means": "Nikhil himself pays Pintu, out of his own pocket, account or salary (my money, from my side, it is on me), and the panchayat's money is not used for Pintu.",
       "sure": "मतलब आप अपनी जेब से मुझे पैसे देंगे, यही ना?",
       "act": "pay",
       "react": "अपनी जेब से! धीरे बोलिए सचिव जी, गाँव में ऐसी बात कोई सुन न ले।",

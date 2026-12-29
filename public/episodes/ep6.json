@@ -27,7 +27,7 @@
   "choices": {
     "pond": {
       "label": "तालाब में सिक्का ढूँढिए",
-      "means": "Search the pond, find the coin and see which side it shows.",
+      "means": "Get the coin back: search or drain the pond, send people into the water, find the coin and see which side it shows.",
       "sure": "मतलब तालाब में उतरकर वही सिक्का ढूँढें, यही ना?",
       "react": "तालाब में! मैं पैंट मोड़ रहा हूँ सचिव जी। देखिए, पूरा गाँव मोड़ रहा है।",
       "scores": { "trust": 0, "money": -5, "peace": 5 },
