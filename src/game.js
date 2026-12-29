@@ -28,6 +28,11 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   const eps = Object.fromEntries(await Promise.all(CHAPTERS.map(async id => [id, await (await fetch(`episodes/${id}.json`)).json()])));
   const fresh = () => ({ at: 'ROAM', ep: CHAPTERS[0], scores: { trust: 50, money: 50, peace: 50 }, file: [], choices: {}, layout: eps.ep1.startLayout, bulletin: null, late: 0 }); // layout: the chairs. late: whole days a chapter has been kept waiting
   let S = fresh(); try { const old = JSON.parse(localStorage.getItem(KEY)); if (old?.at === 'CHANGE' || old?.at === 'FREE') S = { ...fresh(), ...old }; } catch { /* no save, or saving is blocked */ }
+  // A link for filming and for trying a chapter by hand: ?start=ep4&did=meeting,pump,search opens the game on the morning of that chapter with those answers given before it
+  // (the first choice of a chapter where none is named). It takes the place of the save.
+  { const q = new URLSearchParams(location.search), to = q.get('start'), k = CHAPTERS.indexOf(to); if (k > 0) { const did = (q.get('did') || '').split(','), s = { ...fresh(), at: 'FREE' };
+    CHAPTERS.slice(0, k).forEach((id, i) => { const pick = eps[id].choices[did[i]] ? did[i] : Object.keys(eps[id].choices)[0], c = eps[id].choices[pick]; for (const n in s.scores) s.scores[n] = Math.min(100, Math.max(0, s.scores[n] + (c.scores[n] || 0))); s.file.push({ record: c.record, mark: c.file }); s.choices[id] = pick; s.layout = c.layout || s.layout; s.ep = id; });
+    S = { ...s, day: eps[to].when.day, hour: Math.max(6, eps[to].when.hours[0] - 0.3) }; } }
   let ep = eps[S.ep] || eps.ep1, seen = false; prepare(lines(ep)); // every written line is ready before anyone speaks
   const save = () => { const { day, hour } = clock(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, at: S.at === 'CHANGE' ? 'CHANGE' : 'FREE', ...(alive() ? { day, hour } : {}) })); } catch { /* play on without saving */ } }; // a chapter that has only been offered is offered again
   const alive = () => S.at === 'FREE' || S.ep !== 'ep1', today = () => clock().day - (S.late || 0); // alive: the first chapter is over and the village lives its days. today: the story's day, which waits for a chapter nobody has picked up
