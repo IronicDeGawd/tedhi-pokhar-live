@@ -1,0 +1,12 @@
+// node tools/posesheet.mjs out.jpg '[{"me":"shivnath","move":"behind"},{"me":"raju","walk":1.4,"phase":1}]' [cols] [w] [h]  -> one picture with a pose in every cell, to look at body language (needs `npx vite --port 5185`, or URL)
+// Each cell: what still_() in src/main.js takes, plus me (whose body), far (metres from the camera), from and at (camera).
+import { chromium } from 'playwright'; import { execFileSync } from 'node:child_process'; import { mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import ffi from '@ffmpeg-installer/ffmpeg';
+const [out, json, cols = '4', w = '360', h = '520'] = process.argv.slice(2), jobs = JSON.parse(json), dir = mkdtempSync(join(tmpdir(), 'pose-'));
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', '--enable-gpu', '--ignore-gpu-blocklist'], env: { ...process.env, MESA_VK_DEVICE_SELECT: '10de:2d04', MESA_VK_DEVICE_SELECT_FORCE_DEFAULT_DEVICE: '1' } });
+const all = [...jobs.entries()], groups = [...new Set(jobs.map(j => j.me))].map(id => all.filter(([, j]) => j.me === id)), work = async () => { for (let g; (g = groups.shift());) await person(g); }; // everybody has a page of their own, three pages at a time
+async function person(list) { let pg = null; const who = list[0][1].me; for (const [i, j] of list) {
+  if (!pg) { pg = await b.newPage({ viewport: { width: +w, height: +h } }); pg.on('pageerror', e => console.log('pageerror', e.message)); await pg.goto(`${process.env.URL || 'http://localhost:5185/'}?still=1&q=1&me=${who || 'nikhil'}`); await pg.waitForFunction(() => document.title === 'done', null, { timeout: 80000 }); await pg.addStyleTag({ content: 'body>*:not(canvas):not(script){display:none!important}' }); }
+  await pg.evaluate(o => { const p = o.p || [0.6, 3.6], y = o.yaw ?? 0.35, d = o.far ?? 3.1; const full = { fov: 40, from: [p[0], 1.25, p[1] + d], at: [p[0], 0.92, p[1]], ...o, p, yaw: y, l: { hide: true, p: [-6, 12] } }; __render(full); __render(full); }, j);
+  await pg.screenshot({ path: join(dir, `${String(i).padStart(3, '0')}.png`) });
+} await pg.close(); }
+await Promise.all([work(), work(), work()]); await b.close(); const rows = Math.ceil(jobs.length / cols); execFileSync(ffi.path, ['-y', '-loglevel', 'error', '-i', join(dir, '%03d.png'), '-vf', `tile=${cols}x${rows}`, '-frames:v', '1', '-q:v', '3', out]); rmSync(dir, { recursive: true }); console.log('saved', out);

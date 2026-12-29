@@ -44,7 +44,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   sub.addEventListener('click', () => skip?.());
   async function say(who, text, mood) {
     const [voice, pace, name] = VOICE[who], face = who === 'pintu' ? pintu.face : null; let gone = false, live = null;
-    sub.replaceChildren(text, el('small', name)); sub.hidden = false; if (face) { pal.mood = mood; pal.ask = 'wait'; }
+    sub.replaceChildren(text, el('small', name)); sub.hidden = false; if (face) { pal.mood = mood; pal.ask = 'wait'; pal.manner.says(text); }
     const skipped = new Promise(ok => { skip = ok; });
     const voiced = speak(text, voice, pace).then(v => {
       if (gone) return v.stop(); live = v; if (face) { pal.ask = 'say'; face.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; } return v.done;
@@ -142,7 +142,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   return {
     saved: S.at !== 'ROAM',
     begin(over) { if (over) { S = fresh(); ep = eps.ep1; prepare(lines(ep)); onDay(1, 6); try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } } play().catch(e => console.error('episode', e)); }, // from the title screen
-    get state() { return S.at; }, get save() { return S; },
+    get state() { return S.at; }, get save() { return S; }, keep() { if (S.at === 'CHANGE' || (alive() && ['FREE', 'ROAM'].includes(S.at))) save(); }, // keep: something small changed, like the purse. Before the first decision nothing is saved
     get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' ? 'tv' : ['GOSSIP', 'SUMMARY', 'CARD'].includes(S.at) ? 'tea' : null; }, // the fixed camera for this moment, if any
     get joined() { return alive() || S.at !== 'ROAM'; }, // once you have met, Pintu walks with you
     get alive() { return alive(); }, get day() { return today(); },
