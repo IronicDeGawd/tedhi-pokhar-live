@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir, rename, unlink, stat } from 'node:fs/promis
 import { createHash } from 'node:crypto';
 import { join, normalize, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadEpisode, validEpisode, decisionRequest, confirmRequest, pickChoice, maybeChoice, pickConfirmed, allLines } from './episodes.js';
+import { loadEpisode, validEpisode, decisionRequest, confirmRequest, pickChoice, maybeChoice, pickConfirmed, ordersNotAnswer, allLines } from './episodes.js';
 import { hasKey, health, models, transcribe, decide, voice, chat, SarvamError } from './sarvam.js';
 import { badTell, lineRequest, badLine, clean, writtenLine, VOICES } from './tell.js';
 import { badDirect, directRequest, pickDirected } from './direct.js';
@@ -53,6 +53,7 @@ async function answer(req, res, url) {
 
   const text = await transcribe(audio, type, lang, deadline), t1 = Date.now();
   if (!text) { console.log(`[answer] ${id} nothing heard stt=${t1 - t0}ms`); return json(res, 200, { text: '', choice: null, maybe: null }); }
+  if (ordersNotAnswer(text)) { console.log(`[answer] ${id} orders, not an answer stt=${t1 - t0}ms`); return json(res, 200, { text, choice: null, maybe: null }); }
   const request = confirm ? confirmRequest(ep, text, models().match, confirm) : decisionRequest(ep, text, models().match);
   const probabilities = await decide(request, deadline);
   const choice = confirm ? pickConfirmed(probabilities, ids, confirm) : pickChoice(probabilities, ids);

@@ -4,7 +4,7 @@
 //      node server/test/match.js ep3 ep7  only these
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadEpisode, decisionRequest, pickChoice } from '../episodes.js';
+import { loadEpisode, decisionRequest, pickChoice, ordersNotAnswer } from '../episodes.js';
 import { decide, models, hasKey } from '../sarvam.js';
 
 const envFile = fileURLToPath(new URL('../../.env', import.meta.url));
@@ -27,6 +27,7 @@ const top = p => p ? Object.entries(p).sort((a, b) => b[1] - a[1]).slice(0, 2).m
 async function check(id) {
   const ep = await loadEpisode(id), ids = Object.keys(ep.choices);
   async function ask(words) {
+    if (ordersNotAnswer(words)) return { got: null }; // the server never sends these to Prism
     try {
       const p = await decide(decisionRequest(ep, words, models().match), Date.now() + 15_000);
       return { got: pickChoice(p, ids), p };
