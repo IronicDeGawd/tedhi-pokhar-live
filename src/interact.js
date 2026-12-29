@@ -5,6 +5,7 @@ import { ACTS, LOADS } from './acts.js';
 import { SPOTS } from './spots.js';
 import { VEG, grip } from './items.js';
 import { notices } from './notices.js';
+import { noTea } from './story.js';
 
 const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), gap = (a, b, x, z) => Math.hypot(a - x, b - z), soft = k => k * k * (3 - 2 * k), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), $ = id => document.getElementById(id);
 export const DAILY = 100, TEA = 10, SIPS = 6, BUY = ['tomato', 'potato', 'aubergine', 'okra', 'carrot', 'radish']; // rupees every morning, the price of a glass, sips in a glass, and the names of the lines he says for each basket
@@ -126,7 +127,7 @@ export function createInteract({ floor, folk, chairs, items, sounds, spray, wate
     const S = SPOTS.sweeps[name], h = items.heap[name]; if (!(yield* walk(S.at))) return; yield* face(S.yaw); yield* pose('sweep'); let last = 0; for (let u = 0; !cur.stopping && h.done < 1;) { const dt = yield; u += dt; h.done = Math.min(1, h.done + dt / 9); you.yaw = S.yaw + 0.55 * Math.sin(u * 0.7); const s = Math.sign(Math.cos(A.clock * 2.6)); if (s !== last) { last = s; sounds.swish(1); const p = ahead(0.95); spray.dust(p[0], floor(...p) ?? pos.y, p[1], 1); } } yield* rest(); if (h.done >= 1) { if (name === 'stall') { gift = 'sweep'; if (!tell('sweep_stall', true)) tell('sweep_done'); } else tell('sweep_done'); }
   }
 
-  const tea_ = () => { const b = person('girdhari'); return b && b.arrived && busyWith(b) && b.doing === 'make_tea' && folk.water !== 'dry' ? b : null; }, seller = () => { const b = person('phool'); return b && b.arrived && b.doing === 'sell' && busyWith(b) && b.pos.x > 1.6 ? b : null; }, cooks = () => { const b = person('savitri'); return b && b.arrived && b.doing === 'cook' && busyWith(b) ? b : null; }, stays = 'उठिए', ends = 'बस';
+  const tea_ = () => { const b = person('girdhari'); return b && b.arrived && busyWith(b) && b.doing === 'make_tea' && folk.water !== 'dry' && !noTea(now().day, now().choices) ? b : null; }, seller = () => { const b = person('phool'); return b && b.arrived && b.doing === 'sell' && busyWith(b) && b.pos.x > 1.6 ? b : null; }, cooks = () => { const b = person('savitri'); return b && b.arrived && b.doing === 'cook' && busyWith(b) ? b : null; }, stays = 'उठिए', ends = 'बस';
   const O = [ // say: the button. at: where it is. reach: from how far, metres. keeps: what may stay in your hands meanwhile. soft: when you stop, the script finishes by itself (standing up, stepping back)
     ...Object.entries(SPOTS.seats).map(([id, S]) => ({ id, say: S.say, stop: stays, at: () => [(S.up[0] + S.at[0]) / 2, (S.up[1] + S.at[1]) / 2], reach: 1.35, ok: () => clear(S.up, 0.4) && solid().every(b => gap(...S.at, b.x, b.z) > b.r + 0.1), keeps: ['tea', 'bag'], soft: true, run: () => seat(S, id) })),
     { id: 'cart', say: () => `${VEG[veg][0]} लीजिए · ₹${VEG[veg][1]}`, at: () => SPOTS.cart.at, reach: 1.7, ok: () => seller() && clear(SPOTS.cart.at, 0.5), run: buy, keeps: [] },
@@ -136,7 +137,7 @@ export function createInteract({ floor, folk, chairs, items, sounds, spray, wate
     { id: 'cook', say: 'खाना बनाइए', at: () => SPOTS.chulha.at, reach: 2.0, ok: () => items.carried === 'bag' && !cooks() && clear(SPOTS.chulha.at, 0.5), run: cook, keeps: ['bag'] },
     { id: 'roti', say: 'रोटी खाइए', at: () => SPOTS.chulha.guest, reach: 1.6, ok: () => cooks() && clear(SPOTS.chulha.guest, 0.4), run: roti, keeps: [] },
     { id: 'bell', say: 'घंटी बजाइए', at: () => SPOTS.bell.at, reach: 1.4, ok: () => clear(SPOTS.bell.at, 0.6), soft: true, run: bell, keeps: ['bag'] },
-    { id: 'mallika', say: 'मल्लिका को चारा दीजिए', at: () => noseOf(folk.all.get('mallika')), reach: 1.9, ok: () => { const b = folk.all.get('mallika'); return b?.out && b.person && b.arrived && !b.script && b.speed < 0.1 && b.mood !== 'annoyed' && b.doing !== 'sleep'; }, run: mallika, keeps: [] },
+    { id: 'mallika', say: 'मल्लिका को चारा दीजिए', at: () => noseOf(folk.all.get('mallika')), reach: 1.9, ok: () => { const b = folk.all.get('mallika'); return b?.out && b.person && b.arrived && !b.script && !b.dip && /* not while she stands in the pond */ b.speed < 0.1 && b.mood !== 'annoyed' && b.doing !== 'sleep'; }, run: mallika, keeps: [] },
     { id: 'moti', say: 'मोती को सहलाइए', at: () => { const d = strays.all.find(b => b.model === 'dog'); return [d.pos.x, d.pos.z]; }, reach: 1.6, ok: () => { const d = strays.all.find(b => b.model === 'dog'); return d?.a && d.speed < 0.3 && !strays.chasing; }, soft: true, run: moti, keeps: [] },
     { id: 'hens', say: 'दाना डालिए', at: () => SPOTS.hens.at, reach: SPOTS.hens.reach, ok: () => strays.fed <= 0 && strays.all.filter(b => b.model === 'hen' && b.a && gap(b.pos.x, b.pos.z, ...SPOTS.hens.at) < 5).length > 1, run: hens, keeps: ['bag'] },
     { id: 'pond', say: 'पत्थर फेंकिए', at: () => SPOTS.pond.at, reach: 1.8, ok: () => clear(SPOTS.pond.at, 0.4), run: pond, keeps: ['bag'] },

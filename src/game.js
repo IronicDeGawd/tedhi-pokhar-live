@@ -114,6 +114,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
       go('FREE');
     }
   }
+  let deed = null; // what Nikhil's own hands do while Pintu takes in the answer: "act" of a choice, one of ACTS
   async function play() {
     for (onLayout(S.layout); S.at === 'CHANGE' || next();) {
       if (S.at !== 'CHANGE') {
@@ -121,7 +122,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
         go('PROBLEM'); goal(''); if (ep.marker === 'pintu') stand(pos.x, pos.z); else stand(...at); for (const l of problemOf(ep, S)) await say('pintu', l, 'warm');
         go('ASK'); await say('pintu', ep.ask, 'doubtful');
         const id = await hear(), c = ep.choices[id]; turns.close(); choices.hidden = true;
-        go('REACT'); await say('pintu', c.react, 'surprised'); note(''); if (ep.after) await say('pintu', ep.after, 'warm'); pal.mood = null;
+        go('REACT'); deed = c.act || null; await say('pintu', c.react, 'surprised'); deed = null; note(''); if (ep.after) await say('pintu', ep.after, 'warm'); pal.mood = null;
         for (const k of Object.keys(S.scores)) S.scores[k] = Math.min(100, Math.max(0, S.scores[k] + (c.scores[k] || 0)));
         S.file.push({ record: c.record, mark: c.file }); S.choices[ep.id] = id; if (ep.startLayout) S.layout = c.layout; S.bulletin = c.bulletin; go('CHANGE'); seen = false; save();
       }
@@ -145,7 +146,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
     get state() { return S.at; }, get save() { return S; }, keep() { if (S.at === 'CHANGE' || (alive() && ['FREE', 'ROAM'].includes(S.at))) save(); }, // keep: something small changed, like the purse. Before the first decision nothing is saved
     get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' ? 'tv' : ['GOSSIP', 'SUMMARY', 'CARD'].includes(S.at) ? 'tea' : null; }, // the fixed camera for this moment, if any
     get joined() { return alive() || S.at !== 'ROAM'; }, // once you have met, Pintu walks with you
-    get alive() { return alive(); }, get day() { return today(); },
+    get alive() { return alive(); }, get day() { return today(); }, get deed() { return deed; },
     get strike() { return alive() && !S.choices.ep4 && !!S.choices.ep3 && (S.at === 'FREE' ? due(eps.ep4) : S.ep === 'ep4'); }, // Pintu stands with folded arms until chapter 4 has its answer
     // A night has gone by. While a chapter that was due has no answer, the story stays on its day: the weather moves on, the wedding and the letter do not.
     night() { if (!alive()) return; const e = next(); if (e && today() - 1 >= e.when.day) S.late = (S.late || 0) + 1; if (S.at === 'FREE' || S.at === 'ROAM' || S.at === 'CHANGE') save(); },

@@ -11,7 +11,8 @@ import { createSounds } from './sounds.js';
 import { createWater } from './water.js';
 import { createPlaces, placeBlocks } from './places.js';
 import { createEvents } from './events.js';
-import { pumpFor } from './story.js';
+import { INTO, pintuQuiet, pumpFor } from './story.js';
+import { createTraces } from './traces.js';
 import { createWedding } from './wedding.js';
 import { createVisit } from './mla.js';
 import { createStrays } from './strays.js';
@@ -81,7 +82,7 @@ async function morning(kept = () => {}) { // kept: called once it is the new day
   pal.place(-2.45, 2.95, 1.8, -1); pos.set(-1.5, floor(-1.5, 3.3) ?? 0.05, 3.3); camYaw = -0.72; yaw = camYaw + Math.PI; camPitch = 0.13; vel = 0; // west of the lane, clear of the vegetable cart: the shed is on the left, the tea stall straight ahead
   crash.clean(); folk.day++; const second = folk.day === 2; night(); folk.jump(7.55); if (folk.upset && second) crash.plan(); kept(); stage.still(); await wait(1100); veil.classList.remove('on'); setTimeout(() => { veil.hidden = true; if (!folk.upset && second) setTimeout(() => chatter.scene('quiet'), 2500); }, 800);
 }
-function night() { today = folk.day; if (crash.over) crash.clean(); game?.night(); } // a new day has begun
+function night() { today = folk.day; if (crash.over) crash.clean(); game?.night(); traces.fresh(); } // a new day has begun
 let today = 1; const sounds = createSounds(), places = createPlaces({ scene, props, floor, folk, sounds, you: { pos } }), sky = createSky({ stage, world: world.group, solid: scene.children.filter(o => ['shed', 'mandir', 'repair'].includes(o.name)), lamps: [[4.4, 2.2, -2.7, 9, 11], [5.35, 2.4, -5.6, 7, 9]] }); sky.thunder = sounds.thunder; let shot = null;
 const heavens = dt => { // until the first story is over it stays daytime: evening and rain belong to the days after
   if (!sky.fixed && game && !game.alive) folk.hour = Math.min(folk.hour, 16.5); const hour = sky.fixed?.hour ?? folk.hour, rain = sky.fixed?.rain ?? (game?.alive ? rainAt(folk.day, hour) : 0); sky.update(dt, hour, rain); folk.rain = sky.state.rain > 0.35;
@@ -93,10 +94,11 @@ const strays = createStrays({ scene, folk, floor, blocks: () => [...chairs.block
 const wedding = createWedding({ scene, props, floor, folk, sky, sounds, spray, settle: () => stage.still(), you: { pos }, pal });
 const visit = createVisit({ scene, props, floor, folk, sounds, settle: () => stage.still(), you: { pos }, pal });
 const items = createItems({ scene, props, floor, folk, sounds, spray, you: { pos } });
-const events = createEvents({ props, scene, floor, folk, sky, you: { pos }, wedding, visit }); pintu.actor.act = null;
+const events = createEvents({ props, scene, floor, folk, sky, you: { pos }, wedding, visit }); pintu.actor.act = null; folk.into = INTO;
+const traces = createTraces({ scene, props, items, floor, folk, chairs, strays, camera, settle: () => stage.still(), you: { pos } }); // what your decisions have left in the village
 const village = (t, dt) => {
   heavens(dt); const free = !!game?.alive, busy = crash.on || crash.due, choices = game?.save.choices || {}, h = folk.hour, still = folk.running && free && game.shot; if (still) folk.running = false; // while a chapter is being told, the clock waits
-  events.update(dt, { free, busy, layout: laid, speaking: !!chatter?.speaker, day: storyDay(), choices, peace: game?.save.scores.peace, hush: !!game && !quietNow(), strike: !!game?.strike }); water.update(dt, { free, busy, mended: pumpFor(choices) }); places.update(dt); strays.update(t, dt, { free: !!chatter && !chatter.speaker && !crash.on }); crash.update(dt); folk.update(t, dt, camera); spray.update(dt); if (still) folk.running = true;
+  events.update(dt, { free, busy, layout: laid, speaking: !!chatter?.speaker, day: storyDay(), choices, peace: game?.save.scores.peace, hush: !!game && !quietNow(), strike: !!game?.strike }); water.update(dt, { free, busy, mended: pumpFor(choices) }); places.update(dt); strays.update(t, dt, { free: !!chatter && !chatter.speaker && !crash.on }); crash.update(dt); folk.update(t, dt, camera); spray.update(dt); traces.update(dt, { day: storyDay(), hour: folk.hour, choices, story: events.story, said: events.said }); if (still) folk.running = true;
   if (folk.day !== today) { const natural = folk.day === today + 1 && h > 21; if (natural) night(); else { today = folk.day; if (crash.over) crash.clean(); } } // a test that sets the day by hand does not count as a night
 };
 const storyDay = () => folk.day - (game?.save.late || 0);
@@ -114,8 +116,8 @@ async function villagers() {
   if (game?.alive && folk.upset && folk.day === 2 && folk.hour < 8.6 && !crash.on && !crash.over) crash.plan(); // someone coming back to a saved game finds the village on the morning after
 }
 function company(dt) { // Pintu, and Nikhil's glance at him while they stand and talk
-  const joined = !!game?.joined && !game.shot && !events.strike, A = pintu.actor, sulks = events.strike && !pal.ask, bops = !sulks && !pal.ask && vel < 0.2 && wedding.pal(); if (sulks || bops) { A.act = sulks ? ACTS.sulk : ACTS.dance; A.with = 1.1; } pal.back = !!sulks; A.on += ((sulks || bops ? 1 : 0) - A.on) * Math.min(1, dt * 4);
-  const M = me.actor; if (!use?.body(dt)) { const does = !use?.busy && wedding.join(dt, vel < 0.2 && !joined && !game?.shot); if (does) { M.act = ACTS[does.act]; M.with = 0; yaw += angTo(yaw, does.yaw) * Math.min(1, dt * 5); } M.on += ((does ? 1 : 0) - M.on) * Math.min(1, dt * 5); if (M.on < 0.01) M.act = null; } // at the wedding you dance, or push. Everything else you do with your hands is in interact.js
+  const joined = !!game?.joined && !game.shot && !events.strike, A = pintu.actor, sulks = events.strike && !pal.ask, bops = !sulks && !pal.ask && vel < 0.2 && wedding.pal(), cold = !sulks && !bops && !pal.ask && !!game?.alive && !game.shot && vel < 0.2 && A.speed < 0.1 && !use?.busy && !A.sat && pintuQuiet(storyDay(), game.save.choices); /* unpaid, he waits with folded arms, and says nothing */ if (sulks || bops || cold) { A.act = bops ? ACTS.dance : ACTS.sulk; A.with = 1.1; } pal.back = !!sulks; A.on += ((sulks || bops || cold ? 1 : 0) - A.on) * Math.min(1, dt * 4);
+  const M = me.actor, deed = ACTS[game?.deed]; if (deed) { M.act = deed; M.with = 0; M.on += (1 - M.on) * Math.min(1, dt * 4); } else if (!use?.body(dt)) { const does = !use?.busy && wedding.join(dt, vel < 0.2 && !joined && !game?.shot); if (does) { M.act = ACTS[does.act]; M.with = 0; yaw += angTo(yaw, does.yaw) * Math.min(1, dt * 5); } M.on += ((does ? 1 : 0) - M.on) * Math.min(1, dt * 5); if (M.on < 0.01) M.act = null; } // at the wedding you dance, or push. Everything else you do with your hands is in interact.js
   if (A.on < 0.01) A.act = null; // on strike he stands where he is, arms folded
   const { close, toHim } = pal.update(dt, { yaw, vel, joined, game: !!game });
   const speaks = chatting || !!game?.turns.recording, heard = folk.speaker && folk.all.get(folk.speaker), by = p => heard && Math.hypot(heard.pos.x - p.x, heard.pos.z - p.z) < 5; me.face.talking = speaks; M.gestureGoal = speaks ? 0.8 : 0; M.hears = !speaks && (pal.ask === 'say' || !!by(pos)); M.manner.mood = me.face.mood; A.hears = !pal.ask && (speaks || !!by(pal.pos)); A.manner.mood = pintu.face.mood; // Nikhil's hands talk while you do
@@ -184,7 +186,7 @@ function guide(shot) {
   const k = 1 / Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.84, 1e-3); if (behind || k < 1) { x *= k; y *= k; }
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
-const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout, onMorning: morning, clock: () => ({ day: folk.day, hour: folk.hour, ready: !crash.on && !crash.due && document.getElementById('veil').hidden }), onScene: name => events.play(name), onDay: (day, hour) => { folk.day = today = day; folk.hour = hour; } }), map = game && createMap();
+const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout, onMorning: morning, clock: () => ({ day: folk.day, hour: folk.hour, ready: !crash.on && !crash.due && document.getElementById('veil').hidden }), onScene: name => events.play(name), onDay: (day, hour) => { folk.day = today = day; folk.hour = hour; traces.fresh(); } }), map = game && createMap();
 let use = null; // what you are doing with the things around you: set once the village can talk
 window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; use?.update(t, dt); if (shot) hold(shot); else { if (cut) release(); if (use?.busy) use.move(dt); else walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); chatter?.update(dt); converse?.update(dt); village(t, dt); if (use) use.after(t, dt); else items.update(t, dt, me); composer.render(); };
 // The villagers may speak whenever the story itself is not talking.
@@ -203,7 +205,7 @@ window.__clip = (t, dt) => {
   const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
   time.value = t + 2; company(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render();
 };
-const handle = { use, items, game, sky, water, places, events, wedding, visit, strays, chatter, converse, folk, villagers, village, crash, props, spray, morning, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
+const handle = { use, items, traces, game, sky, water, places, events, wedding, visit, strays, chatter, converse, folk, villagers, village, crash, props, spray, morning, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 // ---- behind the loading screen: wait for every picture, build the shaders, draw the first frames, and choose how sharp to draw ----------------
 await loading.textures(); await loading.step(0.86, 'धूप और परछाईं उतर रही है'); stage.still(); props.spill.show(1); props.cycle.root.visible = true; // drawn once now, so the crash itself does not stutter
 renderer.setRenderTarget(composer.inputBuffer); const built = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await built; // built for the buffer the game really draws into
