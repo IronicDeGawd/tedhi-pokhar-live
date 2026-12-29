@@ -68,7 +68,9 @@ def kharanja(chunk, ya, yb):  # x0, y are in the chunk's own space, as the lane'
             if e > 1.38 + .10 * noise.noise(Vector((x0 * 2, y * 2, 1))): continue
             if noise.noise(Vector((x0 * .8, y * .8, 12))) > .46: continue
             z = height(x0 + dx, y + dy) + .022 + R.uniform(-.006, .006) - .018 * sm(.9, 1.4, e); k = R.uniform(.72, 1.1); t = R.choice([(.44, .20, .13), (.50, .25, .16), (.38, .18, .13), (.47, .27, .19)])
-            m = bmesh.new(); bmesh.ops.create_cube(m, size=1); bmesh.ops.scale(m, vec=(B, T, .09), verts=m.verts); bmesh.ops.bevel(m, geom=[e_ for e_ in m.edges if (e_.verts[0].co.z + e_.verts[1].co.z) > 0], offset=.009, segments=1, affect='EDGES')
+            m = bmesh.new(); bmesh.ops.create_cube(m, size=1); bmesh.ops.scale(m, vec=(B, T, .09), verts=m.verts)
+            # DISABLED (2026-12-29): the 9 mm bevel on every brick's top made the paving half of the model's weight (22 triangles a brick instead of 10) and cannot be seen from standing height
+            # bmesh.ops.bevel(m, geom=[e_ for e_ in m.edges if (e_.verts[0].co.z + e_.verts[1].co.z) > 0], offset=.009, segments=1, affect='EDGES')
             bmesh.ops.delete(m, geom=[f for f in m.faces if f.normal.z < -.5], context='FACES'); M = mtx((x0 + dx, y + dy, z - .047), (R.uniform(-.03, .03), R.uniform(-.03, .03), R.uniform(-.035, .035))); vs = {}
             for v in m.verts: vs[v] = bm.verts.new(M @ v.co)
             for f in m.faces:
