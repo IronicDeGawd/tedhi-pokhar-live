@@ -1,18 +1,19 @@
-// A voiced line. Written lines are files that are loaded and unpacked before the story starts, so they play at once.
+// A voiced line. Written lines are files, fetched before they are needed and unpacked when they are played.
 // Only a line nobody wrote in advance goes to the server for Sarvam's Bulbul. `level()` is the loudness right now, for the lips.
 import { voiceFile } from './voices.js';
 let ctx; const after = ms => new Promise(ok => setTimeout(ok, ms)), kept = new Map();
 export const wake = () => { ctx ||= new AudioContext(); ctx.resume().catch(() => {}); }; // called from a press: phones allow sound only then
 export const audio = () => ctx; // for sounds that are not speech
 const unpack = data => new OfflineAudioContext(1, 1, 48000).decodeAudioData(data); // works before the player has pressed anything
-function fromFile(name) { // the sound, or null when there is no such file
+function packed(name) { // the file as it came, or null when there is no such file. Kept small: a recording is unpacked only when it is played, or hundreds of them fill a phone's memory
   if (!kept.has(name)) kept.set(name, (async () => {
     const r = await fetch(name, { signal: AbortSignal.timeout(15000) }); if (!r.ok || !(r.headers.get('content-type') || '').startsWith('audio/')) return null; // some servers answer a missing file with the page itself
-    return unpack(await r.arrayBuffer());
+    return r.arrayBuffer();
   })().catch(() => { kept.delete(name); return null; }));
   return kept.get(name);
 }
-export const prepare = list => { for (const l of list) fromFile(voiceFile(...l)); };
+const fromFile = async name => { const data = await packed(name); return data ? unpack(data.slice(0)) : null; }; // unpacking takes the bytes away, so it gets a copy
+export const prepare = list => { for (const l of list) packed(voiceFile(...l)); };
 
 async function fromServer(text, speaker, pace) {
   const r = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, speaker, pace }), signal: AbortSignal.timeout(6000) });

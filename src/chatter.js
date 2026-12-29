@@ -1,7 +1,7 @@
 // What the villagers say aloud when you are near: a word as you pass, two people talking at the stall, and the lines of an event.
 // Only one person speaks at a time. Every line is a stored recording (public/voice/), and it gets quieter with distance.
 import { speak, speakThis, prepare } from './speak.js';
-import { VOICE, talkLines } from './voices.js';
+import { VOICE, smallTalk, voiceOf } from './voices.js';
 import { holds } from './story.js';
 
 export const HEAR = 13, NEAR = 3; // metres: silent beyond the first, full loudness within the second
@@ -24,7 +24,7 @@ export async function createChatter({ folk, you, pal, visit, face: his, free, ev
     try { const v = await (live105 === undefined ? speak(text, voice, pace, true) : speakThis(live105)); if (mine !== turn) return v.stop(); live = v; if (id === 'mla' && !visit.outside) v.horn(); ears(); if (face) face.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; await v.done; } catch { if (mine === turn) await wait(900 + text.length * 70); }
     if (mine === turn) quiet();
   }
-  async function run(lines, gap = 250) { busy = true; const own = {}; run.own = own; for (let i = 0; i < 40 && (held || !free()) && run.own === own; i += held ? 0.1 : 1) await wait(100); /* it lets you finish talking to someone */ for (const [id, text] of lines) { if (run.own !== own || !free()) break; await say(id, text); await wait(gap); } if (run.own === own) { busy = false; rest = 7; } }
+  async function run(lines, gap = 250) { busy = true; const own = {}; run.own = own; prepare(voiceOf(lines)); /* a scene's recordings are fetched when it starts, all at once */ for (let i = 0; i < 40 && (held || !free()) && run.own === own; i += held ? 0.1 : 1) await wait(100); /* it lets you finish talking to someone */ for (const [id, text] of lines) { if (run.own !== own || !free()) break; await say(id, text); await wait(gap); } if (run.own === own) { busy = false; rest = 7; } }
 
   const list = (o, key) => o.filter(l => fits(l, now().layout, now().day, now().rain, now().dry, now().choices)).sort((a, b) => (used.get(key(a)) || 0) - (used.get(key(b)) || 0))[0], mark = k => used.set(k, (used.get(k) || 0) + 1);
   return {
@@ -34,7 +34,7 @@ export async function createChatter({ folk, you, pal, visit, face: his, free, ev
     hold(on) { if (on === held) return; if (on && !scene) this.stop(); held = on; if (!on) rest = Math.max(rest, 5); }, // you are talking to someone: small talk waits
     stop() { run.own = null; busy = false; quiet(); },
     update(dt) {
-      if (!ready) { ready = true; setTimeout(() => prepare(talkLines(talk)), 2500); } // fetched once the game is running, not before
+      if (!ready) { ready = true; setTimeout(() => prepare(smallTalk(talk)), 2500); } // small talk is fetched once the game is running, not before. It used to be every line of the game: 21 MB on a phone's data
       if (who) ears(); if (!free()) { if (who) this.stop(); return; } if (busy || held || event() || (rest -= dt) > 0) return; rest = 0.4;
       const here = [...folk.all.values()].filter(b => b.person?.face && b.out && !b.script && !b.held);
       const chat = list(talk.chats.filter(c => c.lines.every(([id]) => here.some(b => b.id === id && b.arrived && b.place === c.at)) && far(c.lines[0][0]) < 7), c => c.lines[0][1]);
