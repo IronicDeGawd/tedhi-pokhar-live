@@ -40,12 +40,23 @@ export function createPal({ person, pos, floor, blocks, home }) {
     at.y += ((floor(at.x, at.z) ?? at.y) - at.y) * Math.min(1, dt * 12); return moved && me.speed > 0.15;
   }
 
+  function toSeat(dt) { // true while he is still walking there
+    const g = me.guide, A = person.actor;
+    if (g.path.length) { const [x, z] = g.path[0], dx = x - at.x, dz = z - at.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.35 * dt); if (d < 0.06) { g.path.shift(); return true; } at.x += dx / d * s; at.z += dz / d * s; at.y += ((floor(at.x, at.z) ?? at.y) - at.y) * Math.min(1, dt * 12); me.yaw += turn(me.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 8); me.speed = 1.35; return true; }
+    me.seated = true; me.speed = 0; const off = turn(me.yaw, g.yaw), base = floor(...g.up) ?? at.y, h = Math.min(0.45, g.top - base); me.yaw += Math.sign(off) * Math.min(Math.abs(off), dt * 4); if (Math.abs(off) > 0.3 && !g.sat && !g.off) return false;
+    g.sat = clamp(g.sat + (g.off ? -dt : dt) * 1.6, 0, 1); const k = g.sat * g.sat * (3 - 2 * g.sat); if (g.off) A.stand(); else A.sit(h); at.set(g.up[0] + (g.at[0] - g.up[0]) * k, base + (g.top - h - base) * k, g.up[1] + (g.at[1] - g.up[1]) * k); if (g.off && g.sat === 0) { me.guide = null; me.seated = false; } return false;
+  }
+
   return Object.assign(me, {
-    place(x, z, faceX, faceZ) { at.set(x, floor(x, z) ?? 0.05, z); me.yaw = Math.atan2(faceX - x, faceZ - z); me.speed = 0; steps = []; going = false; held = 0; me.seated = false; },
-    sit(x, y, z, yaw) { at.set(x, y, z); me.yaw = yaw; me.speed = 0; steps = []; going = false; me.seated = true; },
+    place(x, z, faceX, faceZ) { me.guide = null; at.set(x, floor(x, z) ?? 0.05, z); me.yaw = Math.atan2(faceX - x, faceZ - z); me.speed = 0; steps = []; going = false; held = 0; me.seated = false; },
+    // Sitting down beside you, by himself: he walks along `path` to `up`, turns, and sits. null: he gets up again. See interact.js
+    beside(S) { if (S) { me.guide = { ...S, path: [...S.path], sat: 0, up: S.path.at(-1), off: false }; me.speed = 0; steps = []; } else if (me.guide) { if (me.guide.sat > 0) me.guide.off = true; else { me.guide = null; me.seated = false; } } },
+    leave() { const g = me.guide; if (!g) return; me.guide = null; me.seated = false; person.actor.stand(true); at.set(g.up[0], floor(...g.up) ?? at.y, g.up[1]); steps = []; me.speed = 0; }, // at once: the story wants him
+    sit(x, y, z, yaw) { me.guide = null; at.set(x, y, z); me.yaw = yaw; me.speed = 0; steps = []; going = false; me.seated = true; },
     // `joined`: he walks with you. `game`: the story decides when he speaks; the review film has no story and times it itself.
     update(dt, { yaw, vel, joined, game }) {
-      const A = person.actor, f = person.face, walking = joined && along(dt, yaw, vel); if (!joined) me.speed = 0;
+      if (me.guide) joined = false;
+      const guided = me.guide ? toSeat(dt) : false, A = person.actor, f = person.face, walking = guided || (joined && along(dt, yaw, vel)); if (!joined && !guided) me.speed = 0;
       const dx = pos.x - at.x, dz = pos.z - at.z, d = Math.hypot(dx, dz), near = d < 6, close = d < 2.7, toYou = Math.atan2(dx, dz);
       if (walking || me.seated) { me.turning = false; A.speed = walking ? me.speed : 0; } else {
         const diff = turn(me.yaw, near ? toYou : me.home); me.turning = Math.abs(diff) > (me.turning ? 0.06 : 0.45); if (me.turning) me.yaw += Math.sign(diff) * Math.min(Math.abs(diff), dt * 2.4); A.speed = me.turning ? 0.5 : 0;

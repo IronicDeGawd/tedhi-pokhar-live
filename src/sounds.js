@@ -4,7 +4,7 @@ import { audio } from './speak.js';
 const _ = null, STEP = 0.175, TUNE = [0, _, 1, _, 4, _, 5, 4, 7, _, _, _, 8, 7, 5, _, 4, _, 5, 7, 5, 4, 1, _, 0, _, _, _, _, _, 4, 5, 7, _, 7, 8, 10, _, 8, 7, 8, _, _, _, 7, 5, 4, _, 5, 4, 1, _, 4, 1, 0, _, 0, _, _, _, _, _, _, _].map((v, i) => (i && i % 8 === 0 && v === null ? 0 : v)); // half tones above the key note; empty: the note before goes on
 
 export function createSounds() {
-  let motor = null, band = null, beat = 0, step = 0, ctx = null, rain, roof, bugs, tap, noise, next = 0;
+  let fry = null, motor = null, band = null, beat = 0, step = 0, ctx = null, rain, roof, bugs, tap, noise, next = 0;
   function build(c) {
     ctx = c; noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const bed = (type, hz, q) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; s.connect(f).connect(g).connect(c.destination); s.start(0, Math.random() * 2); return g.gain; };
@@ -15,7 +15,17 @@ export function createSounds() {
     f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.015); g.gain.setValueAtTime(loud, t + long * 0.6); g.gain.linearRampToValueAtTime(0, t + long); o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + long + 0.02);
     if (shake) { const w = ctx.createOscillator(), d = ctx.createGain(); w.frequency.value = shake; d.gain.value = loud * 0.45; w.connect(d).connect(g.gain); w.start(t); w.stop(t + long * 0.8); }
   }
+  function hiss(loud, type, from, to, q, long, wait = 0) { // a breath of noise through one filter that slides from one pitch to another
+    if (!ctx || ctx.state !== 'running' || loud < 0.002) return; const t = ctx.currentTime + wait, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + long); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + long * 0.3); g.gain.linearRampToValueAtTime(0, t + long); s.connect(f).connect(g).connect(ctx.destination); s.start(t, Math.random() * 2); s.stop(t + long + 0.02);
+  }
+  const ting = (loud, hz, long, wait = 0) => { if (!ctx || ctx.state !== 'running' || loud < 0.002) return; const t = ctx.currentTime + wait; for (const [m, l] of [[1, 1], [2.76, 0.5], [5.4, 0.25]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz * m; g.gain.setValueAtTime(loud * l, t); g.gain.exponentialRampToValueAtTime(0.0001, t + long / m ** 0.5); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + long); } }; // a small piece of metal
   return {
+    // things people use, see interact.js. k: how loud, 0 to 1
+    clink(k) { ting(0.05 * k, 1150 + 120 * Math.random(), 0.5); }, coins(k) { for (const [i, hz] of [2100, 2480, 1960].entries()) ting(0.035 * k, hz, 0.22, i * 0.07); }, sip(k) { hiss(0.05 * k, 'bandpass', 900, 2600, 2.5, 0.34); }, munch(k) { hiss(0.03 * k, 'lowpass', 900, 500, 0.7, 0.10); hiss(0.024 * k, 'lowpass', 800, 450, 0.7, 0.10, 0.22); },
+    swish(k) { hiss(0.075 * k, 'bandpass', 1500, 3400, 0.8, 0.34); }, plop(k, high = 1) { cry(0.22 * k, 'sine', [[0, 210 * high], [0.09, 560 * high]], 0, 0.13, 420 * high, 0.7); hiss(0.05 * k, 'bandpass', 1400, 500, 0.8, 0.22, 0.02); }, rustle(k) { hiss(0.05 * k, 'highpass', 2600, 3800, 0.4, 0.22); }, set(k) { cry(0.16 * k, 'triangle', [[0, 170], [0.05, 95]], 0, 0.08, 180, 0.8); }, match(k) { hiss(0.09 * k, 'bandpass', 2500, 5200, 0.9, 0.42); },
+    fry(k) { // a pan over a wood fire: a steady hiss, and now and then a crack. Called every frame
+      if (!ctx || ctx.state !== 'running') return; if (!fry) { if (k < 0.01) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 4300; f.Q.value = 0.6; g.gain.value = 0; s.connect(f).connect(g).connect(ctx.destination); s.start(); fry = g.gain; } fry.setTargetAtTime(0.030 * k, ctx.currentTime, 0.2); if (k > 0.05 && Math.random() < 0.05) hiss(0.10 * k * Math.random(), 'bandpass', 1900, 1300, 1.5, 0.03);
+    },
     update({ rain: k, night, covered }) { // covered: 1 under a roof, where the drops are duller and louder
       const c = audio(); if (!c || c.state !== 'running') return; if (c !== ctx) build(c); const t = c.currentTime;
       rain.setTargetAtTime(0.055 * k * (1 - 0.55 * covered), t, 0.3); roof.setTargetAtTime(k * (0.02 + 0.10 * covered), t, 0.3); bugs.gain.setTargetAtTime(0.014 * night * (1 - k), t, 0.8);

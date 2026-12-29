@@ -121,7 +121,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   return {
     saved: S.at !== 'ROAM',
     begin(over) { if (over) { S = fresh(); try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } } play().catch(e => console.error('episode', e)); }, // from the title screen
-    get state() { return S.at; }, get save() { return S; },
+    get state() { return S.at; }, get save() { return S; }, keep() { if (S.at === 'CHANGE' || S.at === 'FREE') save(); }, // keep: something small changed, like the purse. Before the first decision nothing is saved
     get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' ? 'tv' : ['GOSSIP', 'SUMMARY', 'CARD'].includes(S.at) ? 'tea' : null; }, // the fixed camera for this moment, if any
     get joined() { return S.at !== 'ROAM'; }, // once you have met, Pintu walks with you
     turns, note, episode: ep.id, // the same button and microphone serve free talk, see converse.js
