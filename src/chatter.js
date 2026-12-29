@@ -17,9 +17,10 @@ export async function createChatter({ folk, you, pal, visit, face: his, free, ev
   const ears = () => { const p = at(who), dx = p.x - you.pos.x, dz = p.z - you.pos.z, d = Math.hypot(dx, dz) || 1, a = cam(); live?.place(loud(d), Math.max(-0.7, Math.min(0.7, (dx * Math.cos(a) - dz * Math.sin(a)) / d)) * Math.min(1, d / 2)); box.hidden = loud(d) < 0.06; };
   const quiet = () => { turn++; live?.stop(); live = null; if (who) { const f = who === 'pintu' ? his : folk.all.get(who)?.person?.face; if (f) f.voice = null; if (who === 'pintu') pal.ask = null; } who = folk.speaker = null; box.hidden = true; };
 
+  const hands = id => (id === 'pintu' ? pal.manner : folk.all.get(id)?.person?.actor?.manner); // the body that goes with the voice
   async function say(id, text, live105) { // live105: the voice of a line made just now, or null when it has none. Resolves when it has been said, or at once if someone else has taken over
     quiet(); const mine = turn, face = id === 'pintu' ? his : folk.all.get(id)?.person?.face; if (!at(id)) return; const [voice, pace, name] = VOICE[id]; who = folk.speaker = id;
-    const small = document.createElement('small'); small.textContent = id === 'mla' && !visit.outside ? `${name}, गाड़ी के अंदर से` : name; box.replaceChildren(text, small); ears(); if (id === 'pintu') pal.ask = 'say';
+    const small = document.createElement('small'); small.textContent = id === 'mla' && !visit.outside ? `${name}, गाड़ी के अंदर से` : name; box.replaceChildren(text, small); ears(); hands(id)?.says(text); if (id === 'pintu') pal.ask = 'say';
     try { const v = await (live105 === undefined ? speak(text, voice, pace, true) : speakThis(live105)); if (mine !== turn) return v.stop(); live = v; if (id === 'mla' && !visit.outside) v.horn(); ears(); if (face) face.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; await v.done; } catch { if (mine === turn) await wait(900 + text.length * 70); }
     if (mine === turn) quiet();
   }

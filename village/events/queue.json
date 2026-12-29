@@ -8,7 +8,7 @@
   "needs": { "facts": { "visit_pradhan": true } },
   "chance": { "base": 1 },
   "place": "panchayat",
-  "who": ["savitri", "shivnath", "girdhari"],
+  "who": ["savitri", "shivnath", "girdhari", "gupta", "raju"],
   "sets": {},
   "show": [],
   "tell": "सावित्री देवी के सामने लाइन लगी है, और शिवनाथ उसे सीधी करवा रहे हैं।"

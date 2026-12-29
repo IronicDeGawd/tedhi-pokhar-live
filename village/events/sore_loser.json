@@ -8,7 +8,7 @@
   "needs": { "facts": { "revoted": true } },
   "chance": { "base": 1 },
   "place": "stall",
-  "who": ["gupta", "raju"],
+  "who": ["gupta", "raju", "girdhari", "shivnath"],
   "sets": { "gupta_anger": 0.3 },
   "show": [],
   "tell": "गुप्ता जी सबसे पूछ रहे हैं कि वो एक वोट किसका था।"

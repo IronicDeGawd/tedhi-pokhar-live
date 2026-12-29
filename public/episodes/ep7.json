@@ -52,6 +52,7 @@
       "label": "चिट्ठी फाड़ दीजिए",
       "means": "Tear up the letter, refuse the transfer and stay in the village.",
       "sure": "मतलब चिट्ठी फाड़कर आप यहीं रहेंगे, यही ना?",
+      "act": "tear",
       "react": "फाड़ दी! सचिव जी, यह सरकारी काग़ज़ था। बाक़ी टुकड़े मैं बकरी को दे आता हूँ।",
       "scores": { "trust": 0, "money": 0, "peace": 0 },
       "file": "bad",

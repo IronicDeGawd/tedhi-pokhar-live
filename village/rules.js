@@ -25,9 +25,9 @@ export const WITNESS = ['pintu'];
 // From chapter 2 on you go and see at once what your answer has done. These people are there (the event of the choice's `then`, in src/events.js).
 // Nobody is listed for the letter: who comes to that depends on the ending.
 export const PRESENT = {
-  ep2: { pump: ['girdhari', 'savitri'], road: ['raju', 'shivnath'], split: ['raju'] },
+  ep2: { pump: ['girdhari', 'savitri', 'gupta', 'raju'], road: ['raju', 'shivnath', 'girdhari'], split: ['raju'] },
   ep3: { girdhari: ['gupta', 'girdhari', 'shivnath'], gupta: ['girdhari', 'gupta', 'shivnath'], search: ['shivnath', 'raju'] },
-  ep4: { pay: ['gupta', 'savitri'], bill: ['gupta', 'savitri'], own: ['girdhari', 'savitri', 'raju', 'shivnath'] },
+  ep4: { pay: ['gupta', 'savitri', 'shivnath'], bill: ['gupta', 'savitri', 'shivnath'], own: ['girdhari', 'savitri', 'raju', 'shivnath'] },
   ep5: { hide: ['shivnath', 'gupta', 'savitri', 'raju', 'girdhari'], show: ['raju', 'savitri', 'shivnath', 'girdhari'], savitri: ['savitri', 'girdhari', 'raju', 'shivnath'] },
   ep6: { pond: ['gupta', 'raju', 'shivnath', 'savitri', 'girdhari'], revote: ['savitri', 'gupta', 'shivnath', 'girdhari', 'raju'], share: ['savitri', 'gupta', 'shivnath', 'raju'] },
 };

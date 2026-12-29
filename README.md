@@ -60,12 +60,14 @@ The game measures the machine while it loads and draws as sharply as it can hold
     npm run dev                  # in one terminal
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
     NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
-    node tools/chaptertest.mjs   # every choice of every chapter, against `npm run dev`. NODRAW=1 as above
+    node tools/chaptertest.mjs   # every choice of every chapter, against `npm run dev`. NODRAW=1 as above. On a busy machine run PART=1, 2 and 3 one after another
     node tools/storytest.mjs     # the chapters' files and rules, and every way through them, no browser needed
     node tools/speedtest.mjs     # how the picture level is picked, no browser needed
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
     node tools/paltest.mjs       # Pintu keeping up with you on the real map, no browser needed
     node tools/folktest.mjs      # the villagers through two days on the real map, no browser needed
+    node tools/movetest.mjs      # everybody's body language on their real skeletons, no browser needed
+    node tools/interacttest.mjs  # sitting, buying, cooking, carrying water and the rest, against `npm run dev`
     node tools/conversetest.mjs  # talking to a villager, with stand-in replies, against `npm run dev`
     node tools/straytest.mjs     # the dog, goats and hens on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
@@ -80,6 +82,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/main.js` | Walking, cameras, review pictures and the scripted film |
 | `src/game.js` | The chapters one after another, each from arrival to closing card, and saving. The TV news is here too, switched off by `NEWS` |
 | `src/story.js` | When each chapter starts, where its marker stands, and what each choice does later |
+| `src/traces.js` | What your decisions leave in the village: holes filled or open, slates, the prize clock, a chalk ring, the packed bag |
 | `src/pal.js` | Pintu: waiting for you, turning to you, walking beside you |
 | `src/folk.js` | The villagers' day: who is where at each hour, and how they walk there. Set `folk.orders` to `village.step().who` and it replaces the built-in timetable |
 | `src/chairs.js` | The 200 chairs and the four places they can stand |
@@ -109,7 +112,10 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/wedding.js` | Kiran's wedding on the third evening: the canopy, the dancing you are pulled into, and the groom's car that you can help push out of the mud |
 | `src/mla.js` | The MLA's car on the fifth morning: it comes up the lane, waits for whoever stands in the way, and reverses out again. The MLA climbs out and waves, or stays inside and talks through the loudspeaker |
 | `src/strays.js` | What the small animals do: Moti the dog sleeps at the tea stall, chases the cycle and follows whoever stops beside him; goats and hens wander, scatter and run from the rain |
-| `src/acts.js` | Bigger movements: scrubbing, cycling, falling, sitting dazed, arguing |
+| `src/acts.js` | Bigger movements: scrubbing, cycling, falling, sitting dazed, arguing, cooking, sweeping, wading |
+| `src/manner.js` | Everybody's own gestures, ways of standing and walking |
+| `src/spots.js` | Every place where something can be used. When the village is rearranged, change it here |
+| `src/interact.js`, `src/items.js`, `src/notices.js` | Using things: the action button, the things held in the hand, the notice board. See [specs/interaction.md](specs/interaction.md) |
 | `src/props.js` | The shed, the bucket, Raju's milk cycle, the broken glasses, water and dust |
 | `src/crash.js` | The morning Mallika bolts and Raju ends up in the tea stall |
 | `world/layout.py` | Where everything stands: the lanes, the road, the pond, every house, tree and field. One table for the Blender scripts, written into `village.json` for the game |
@@ -120,6 +126,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `world/props.py` | Exports the chair and charpai the story moves around: `blender -b --python world/props.py -- public/models/props.glb` |
 | `world/places.py` | Builds the temple and the repair corner, the same way, into `public/models/places.glb` |
 | `world/shed.py` | Builds the shed and the cycle: `blender -b --python world/shed.py -- public/models/shed.glb`, then `npx gltf-transform meshopt` on the result |
+| `world/items.py` | Builds the things people use and the things of the story: `blender -b --python world/items.py -- public/models/items.glb`, then `npx gltf-transform meshopt` on the result |
 | `world/signs.mjs`, `world/textures.py` | Painted Hindi signs and surface textures |
 | `tools/prep_char.py` | Makes a generated character game-ready |
 | `tools/prep_animal.py` | Gives a generated animal, four-legged or a bird, its size and skeleton |

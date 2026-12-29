@@ -98,6 +98,7 @@ export const CAST = {
 // DISABLED (2026-12-27): Lallan himself, with the news channel. The owner wants problems to come from someone who works for the secretary.
 // DISABLED (2026-12-28): Pintu as Lallan's model in other clothes. He has his own body now.
 // CAST.pintu ={ ...CAST.lallan, name: 'Pintu', model: 'lallan', mic: false, clothes: { shirt: '#a9c39a', check: '#3f6b52', trousers: '#6b5a49' } };
+CAST.phool = { ...CAST.lallan, name: 'Phoolchand', model: 'lallan', mic: false, clothes: { shirt: '#c9b98a', check: '#7a5a34', trousers: '#5a5148' } }; // the vegetable seller: Lallan's body, which nobody else uses, in his own clothes
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new T.TextureLoader();
 
@@ -128,11 +129,11 @@ export async function loadCharacter(id, onBytes) {
   for (const k of ['map', 'normalMap', 'roughnessMap']) if (mesh.material[k]) mesh.material[k].anisotropy = 16;
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   const rig = dressCharacter(mesh, head, { ...meta, tex }, { ...L, root });
-  const actor = new Actor(root, { palm: L.palm }), face = new Face(rig);
-  if (meta.grip && L.mic) { // the hand knows where a held thing sits and which way it points
-    const H = actor.b.rH, i = mesh.skeleton.bones.indexOf(H), toBone = mesh.skeleton.boneInverses[i].clone().multiply(rig.uniforms.uDeqInv.value); const at = new T.Vector3(...meta.grip.at).applyMatrix4(toBone), axis = new T.Vector3(...meta.grip.axis).transformDirection(toBone), s = new T.Vector3().setFromMatrixScale(toBone).x;
-    const mic = makeMic(), holder = new T.Group(); mic.position.y = -0.062; holder.add(mic); holder.position.copy(at); holder.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis); holder.scale.setScalar(s); H.add(holder); holder.visible = false; actor.held = { axis, holder };
+  const actor = new Actor(root, { id, palm: L.palm }), face = new Face(rig);
+  if (meta.grip) { // the hand knows where a held thing sits and which way it points
+    const H = actor.b.rH, i = mesh.skeleton.bones.indexOf(H), toBone = mesh.skeleton.boneInverses[i].clone().multiply(rig.uniforms.uDeqInv.value); const at = new T.Vector3(...meta.grip.at).applyMatrix4(toBone), axis = new T.Vector3(...meta.grip.axis).transformDirection(toBone), s = new T.Vector3().setFromMatrixScale(toBone).x; actor.palm = { at, axis };
+    if (L.mic) { const mic = makeMic(), holder = new T.Group(); mic.position.y = -0.062; holder.add(mic); holder.position.copy(at); holder.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis); holder.scale.setScalar(s); H.add(holder); holder.visible = false; actor.held = { axis, holder }; }
   }
-  const gi = mesh.morphTargetDictionary?.grip; const grip = () => { if (gi !== undefined) mesh.morphTargetInfluences[gi] = Math.min(1, actor.hold * 1.6); if (actor.held) actor.held.holder.visible = actor.hold > 0.35; };
+  const gi = mesh.morphTargetDictionary?.grip; const grip = () => { if (gi !== undefined) mesh.morphTargetInfluences[gi] = Math.min(1, Math.max(actor.hold * 1.6, actor.fist)); if (actor.held) actor.held.holder.visible = actor.hold > 0.35; };
   return { grip, id, root, mesh, head, rig, actor, face, info: L, update(t, dt, camera) { face.update(t, dt); actor.update(t, dt); root.updateMatrixWorld(true); grip(); rig.sync(camera); } };
 }

@@ -33,7 +33,8 @@ Positions are the centre of each place, as `(x, z)`. The village is about 160 m 
 | TV screen | (5.93, -6.36), 1.97 high | Switched off |
 | Tea stall marker | (5.0, -2.8) | Stepping in seats the player and Pintu on the blue bench for the talk. They get up here, with Pintu at (3.7, -2.8). The stall's own floor cannot be walked onto |
 | Peepal tree and platform | (0.9, -71.9) | Open meetings, beside the office |
-| Vegetable cart | (2.6, 3.35) | Dressing |
+| Vegetable cart | (2.6, 3.35) | Phoolchand sells here from 7 to 19. Buyers stand at its west end |
+| Courtyard with the chulha | (-8.55, 2.35) | Savitri Devi cooks here at noon. You can cook too |
 | The pradhan's house | (-41.3, 42.9) | Shivnath's tiled house in the mohalla, 55 m south-west of the chowk. The wedding is held in its street |
 | Mallika's shed | (-45.2, 36.05), open to the east | Her home, beside his house. She is bathed in front of it, at (-42.4, 36.4) |
 | Temple | (11, -1), open to the west | Savitri Devi prays here in the afternoon and rings the bell |
@@ -54,6 +55,7 @@ Positions are the centre of each place, as `(x, z)`. The village is about 160 m 
 | Savitri Devi, 50s | Elected pradhan | Lives her day in the village. Speaks Hindi lines recorded with Bulbul |
 | Girdhari, 45 | Deputy pradhan, tea stall | Lives his day in the village. Speaks Hindi lines recorded with Bulbul |
 | Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Lives his day in the village, on his cycle. Speaks Hindi lines recorded with Bulbul |
+| Phoolchand, 40s | Sells vegetables from the cart, with a rhyme for each kind | Lives his day at the cart. His lines are written, not yet recorded. He has the body made for Lallan, who is switched off |
 | Suman, 28 | Handpump mechanic | Comes to the pump after lunch when it coughs or runs dry. Speaks Hindi lines recorded with Bulbul |
 | Kiran, 23 | Shivnath's daughter, bride | Seen at her wedding. Speaks Hindi lines recorded with Bulbul |
 | The MLA, 50s | Visits before the elections | Seen in chapter 5. Speaks Hindi lines recorded with Bulbul |
@@ -86,7 +88,7 @@ The choices of chapters 3 to 6 bring one more event a day or two later, which co
 | 5, 6 | `ep4:bill` | Pintu does not tell you what is going on, until the seventh day |
 | 7 | `ep5:hide` | The village hears what the MLA was told |
 | 7 | `ep5:show` | The committee's report on the hole |
-| 7 | `ep5:savitri` | People queue for the pradhan, and Shivnath keeps order |
+| 7 | `ep5:savitri` | People queue for the pradhan. Shivnath keeps order, until she sends him to the end of the line |
 | 8 | `ep6:pond` | Raju pays for his tea with the coin |
 | 8 | `ep6:revote` | Gupta ji looks for the one who did not vote for him |
 | 8 | `ep6:share` | Two pradhans, two orders about the same road |
@@ -102,7 +104,7 @@ The choices of chapters 3 to 6 bring one more event a day or two later, which co
 
 Kiran is there at all of them: dancing beside her father, standing between the two who quarrel, or looking down the lane for the car. The groom is not seen.
 
-**Mallika is missing** in chapter 3, from the night of the wedding. Her post is empty and Shivnath waits beside it. Look for her and she is at the pond. Write a complaint instead, and she walks home by herself at four.
+**Mallika is missing** in chapter 3, from the night of the wedding. Her post is empty and Shivnath waits beside it. Look for her and she is standing in the pond, with a wedding garland on one horn. Write a complaint instead, and she walks home by herself at four.
 
 **The strike** in chapter 4. Pintu stands with folded arms and does not walk with you until he has your answer.
 
@@ -116,7 +118,40 @@ Later days repeat the good ones. Rain and the crash put an event on hold. Pintu 
 
 **Small animals** (`src/strays.js`). Moti the dog sleeps at the tea stall, chases Raju's cycle, and follows you for a while if you stop beside him. Two goats and three hens wander near home, scatter when walked into, and run for a roof in the rain.
 
-**Work** (`src/acts.js`). Girdhari pours tea between a jug and a glass, Gupta ji counts chairs with a ledger, Raju crouches over a wheel, and Savitri Devi pumps, carries water and prays. They stop working while they speak.
+**Work** (`src/acts.js`). Girdhari pours tea between a jug and a glass, Gupta ji counts chairs with a ledger, Raju crouches over a wheel, Phoolchand weighs vegetables, and Savitri Devi pumps, carries water, shops, cooks and prays. They stop working while they speak, except for work that would look odd if it stopped: cooking, sweeping, wading, voting, holding hands, waiting in a line.
+
+**Using things.** You and the villagers sit on the same benches, buy at the same cart and cook on the same chulha. See `interaction.md`. All those places are in `src/spots.js`.
+
+**Movements an event can ask for.** `folk.sendTo(id, [x, z, look at x, look at z], { doing })`, or a row in the villager's day:
+
+| `doing` | What is seen |
+|---|---|
+| `wade` | Bent over with both hands under the water, feeling the bottom. Now and then something comes up. Made for water up to the knees |
+| `fill_hole` | Fetches earth in a basin, tips it out in front, treads it down. The basin comes by itself |
+| `vote` | One hand held high, eyes counting the others |
+| `hold_hands` | Two people with this `doing`, side by side and looking the same way, 0.7 to 0.9 m apart, take each other's hand |
+| `pay` | Counts notes and holds them out. The notes come by themselves |
+| `pay_coin` | The same with one coin |
+| `queue` | Waits, a hand on the hip, and leans out to see why the line does not move |
+| `sell`, `buy`, `cook`, `sweep` | At the cart, the chulha, or with a broom |
+
+On strike, Pintu folds his arms and turns his back. Walk round him and he turns away again.
+
+**Things an event can put out.** `items.show(name, { at: [x, y, z], yaw, write })` and `items.hide(name)`: `halfpipe`, `clock` (stopped), `slips`, `slate` (the "no credit" board) and `busstop`. `write` is a list of lines painted on the slate or the bus stop. `items.garlanded = true` hangs a marigold garland on Mallika's horn.
+
+**What your decisions leave behind** (`src/traces.js`). Holes open or filled, a heap of earth, half a pipe, a chalk ring, slates, the clock, chairs with ballot slips, a bag, a torn letter. The list by choice is in `story.md`, under "What you can see of it". Every position is in `THINGS` in `src/story.js`.
+
+**Into the pond.** Nobody can walk there. Someone sent to a spot named in `INTO` (`src/story.js`) walks to the bank and is then drawn wading in, and comes out again before going anywhere else.
+
+## Body language
+
+Everyone has their own way of moving (`src/manner.js`). `tools/movetest.mjs` checks these rules on the real skeletons.
+
+- Every person has their own gestures for talking, listening and waiting, and their own walk. Two people next to each other never make the same gesture at once.
+- In a conversation one talks and the others listen: nod, look away, hold their chin.
+- The words choose the first gesture: a count on the fingers for numbers, a shrug for "I don't know", folded hands for a greeting. The same line always gets the same hands.
+- Hands never go into the body, never jump, and close round what they hold.
+- Feet stay where they are while standing, and do not slide while walking.
 
 Villagers greet you, talk to each other and argue when something happens (`public/village/talk.json`). Pintu presents the problems.
 
@@ -129,7 +164,8 @@ Each character supports: stand, walk, sit, look at a point, talk with one hand m
 - Third person, behind Nikhil's right shoulder: 4.2 m back, aimed 1.34 m above his feet. Scroll changes the distance from 1.1 m to 9 m.
 - Walk 1.45 m/s, run 2.5 m/s with Shift. WASD or arrows, drag to look. On a phone, left thumb walks and right thumb looks.
 - He can step up to 0.36 m. Walls, furniture, the pond and tree trunks block him.
-- The camera moves closer when a wall is in the way.
+- The camera moves closer when a wall is in the way. On a seat against a wall, such as the office chair, it stays in front of the wall and looks along it.
+- `E`, or the round button on a phone, uses the thing in front of you. It never answers a question of the story.
 
 ### Fixed shots
 
@@ -153,6 +189,8 @@ Cut to the conversation shot when the player is asked for a decision, and back t
 | After the first answer | Walks beside the player, 0.95 m to the nearer side |
 | Something is in the way | Follows the player's own footsteps until he can come alongside |
 | Player stops | Stops and turns to the player |
+| Player sits down | Takes the second place if the seat has one and it is free. Otherwise stands near |
+| He is on strike | Stands with folded arms and his back to the player |
 | Stuck for 2 s, or 14 m away | Turns up a few steps behind the player |
 
 He never blocks the player's way. `tools/paltest.mjs` checks this on the real map.

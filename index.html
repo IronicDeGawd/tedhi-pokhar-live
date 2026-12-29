@@ -64,6 +64,19 @@ body:has(#turn>:not([hidden])) #hear{bottom:124px}
 @media (pointer:coarse){#talk .k{display:none}}
 button{font:inherit;font-size:18px;min-height:44px;border-radius:8px;border:2px solid #1b140c;padding:0 14px}
 button{background:#f5c518;color:#1d1405;font-weight:700;cursor:pointer}
+#do{position:fixed;right:16px;bottom:max(30vh,276px);max-width:min(46vw,260px);min-height:56px;padding:6px 20px;border-radius:28px;font-size:19px;line-height:1.25;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#do kbd{display:inline-block;margin-left:10px;padding:0 7px;border-radius:5px;background:#1d140526;font:700 14px/1.6 system-ui,sans-serif}
+#do.on{background:#1b140cd9;color:#fff8e6;border-color:#fff8e680}#do.on kbd{background:#fff8e633}
+@media (pointer:coarse){#do kbd{display:none}}
+@media (max-height:500px){#do{bottom:226px}}
+#purse{position:fixed;right:16px;top:14px;padding:6px 14px;border-radius:999px;background:#1b140cd9;color:#ffd97a;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
+@media (max-width:600px){#purse{top:60px;right:12px}}
+#board{position:fixed;left:50%;top:50%;transform:translate(-50%,-58%);width:min(88vw,460px);max-height:64vh;overflow:auto;box-sizing:border-box;padding:16px 22px;border:7px solid #5a3d20;border-radius:4px;background:#f1e6c8;color:#2a1c0c;box-shadow:0 8px 32px #0008;font-size:18px;pointer-events:none}
+body:has(#board:not([hidden])) #turn{visibility:hidden}
+body:has(#board:not([hidden])) #hear{bottom:12px!important}
+#board h3{margin:0 0 8px;font-size:22px;text-align:center}
+#board p{margin:0;padding:7px 0;border-top:1px dashed #5a3d2080}
+@media (max-height:500px){#board{top:10px;transform:translateX(-50%);max-height:70vh;padding:8px 18px;font-size:16px}#board p{padding:3px 0}#board h3{margin:0;font-size:18px}}
 button.ghost{background:#1b140cd9;color:#fff8e6;border-color:#fff8e680;font-weight:400}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #summary{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,460px);max-height:88vh;overflow:auto;box-sizing:border-box;padding:18px 22px;border-radius:12px;background:#fff8e6f2;color:#1b140c;box-shadow:0 8px 40px #0008}
@@ -85,12 +98,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="veil" lang="hi" hidden>अगली सुबह</div>
 <div id="load" lang="hi" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><h1>टेढ़ी पोखर</h1><p lang="en">Tedhi Pokhar Live</p><div id="loadbar"><i id="loadfill"></i></div><div id="loadline"><span id="loadsay">गाँव का रास्ता खुल रहा है</span><span id="loadpct">0%</span></div><button id="loadagain" type="button" onclick="location.reload()" hidden>दोबारा कोशिश करें</button>
   <div id="menu" hidden><p>आप निखिल हैं, गाँव के नए पंचायत सचिव। घूमिए, लोगों से मिलिए, और अपने फ़ैसले बोलकर सुनाइए।</p><p id="warn" role="status" hidden></p><button id="play" type="button"></button><button id="anew" type="button" class="ghost" hidden>फिर से शुरू</button><small>🎤 जवाब देते समय माइक की अनुमति माँगी जाएगी</small></div></div>
-<div id="hint"><span class="k">WASD to walk, drag to look, scroll to zoom, Space skips a line</span><span class="t">Left thumb walks, right thumb looks</span></div>
+<div id="hint"><span class="k">WASD to walk, drag to look, scroll to zoom, E uses what is near, Space skips a line</span><span class="t">Left thumb walks, right thumb looks</span></div>
 <div id="goal" lang="hi" hidden><span id="goaltext"></span><span id="dist"></span></div>
 <div id="map" hidden aria-hidden="true"><img src="map.webp" alt=""></div>
 <div id="arrow" hidden>➤</div>
 <div id="sub" lang="hi" title="Skip" hidden></div>
 <div id="hear" lang="hi" hidden></div>
+<div id="purse" hidden></div>
+<div id="board" lang="hi" role="status" hidden></div>
+<button id="do" type="button" lang="hi" hidden><span></span><kbd>E</kbd></button>
 <div id="turn" lang="hi">
   <div id="note" hidden></div>
   <button id="talk" type="button" hidden><span class="idle">🎤 बोलने के लिए दबाए रखिए<span class="k"> (Space)</span></span><span class="live">सुन रहे हैं… छोड़ते ही जवाब जाएगा</span><small>आपकी आवाज़ समझने के लिए Sarvam को भेजी जाती है</small><i id="level"></i></button>

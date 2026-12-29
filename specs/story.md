@@ -21,11 +21,11 @@ The joke of the service file runs through all of it: what is good for the villag
 | Chapter | Day | Starts at | Brought by | Spine | State |
 |---|---|---|---|---|---|
 | 1 कुर्सियाँ, The chairs | 1 | Lane in front of the panchayat | Pintu | The chairs | Built |
-| 2 आख़िरी पचास हज़ार, The last fifty thousand | 2, from 9 | Handpump, panchayat compound | Pintu | The pump that coughs, and the wedding | Built. The road has no "mended" look yet |
-| 3 मल्लिका लापता, Mallika is missing | 4, from 6:48 | Mallika's shed, mohalla | Pintu, with Shivnath beside the empty post | The missing buffalo | Built. She stands beside the pond, not in it |
+| 2 आख़िरी पचास हज़ार, The last fifty thousand | 2, from 9 | Handpump, panchayat compound | Pintu | The pump that coughs, and the wedding | Built |
+| 3 मल्लिका लापता, Mallika is missing | 4, from 6:48 | Mallika's shed, mohalla | Pintu, with Shivnath beside the empty post | The missing buffalo | Built |
 | 4 पिंटू की हड़ताल, Pintu's strike | 5, from 9:30 | Wherever Pintu has sat down | Pintu | The strike and Gupta ji's bill, which used to be calendar events | Built |
 | 5 विधायक जी का दौरा, The MLA's visit | 6, from 6:48 | The road the MLA's car comes in by | Pintu | The visit in three versions | Built. It was picked by the chairs, now you pick it |
-| 6 सिक्का, The coin | 8, from 7:30 | Pond, past the houses | Pintu | New | Half-built: people search from the bank |
+| 6 सिक्का, The coin | 8, from 7:30 | Pond, past the houses | Pintu | New | Built |
 | 7 चिट्ठी, The letter | 9, from 7:30 | Panchayat office | Pintu | The letter in three versions, and two new ones | Built |
 
 A chapter waits for its day. If you let its hours go by, it is there again the next morning, and the story waits with it: the wedding does not happen before the money is spent. The weather does not wait.
@@ -49,7 +49,7 @@ Two hundred wedding chairs stand in Nikhil's room. Shivnath had them put there.
 | Choice | Seen the same day | Later |
 |---|---|---|
 | `pump` Repair the handpump | Suman has put in twenty feet of new pipe, Savitri Devi fills the first pot | The pump never fails again. Rain has the road: the groom's car sticks in the mud, and you push |
-| `road` Repair the road | Raju and Shivnath fill the holes | The car arrives. The pump runs dry, and the wedding quarrels over empty pots. If the camps are on fair terms (`peace` 50 or more), people bring water from home and the wedding is a good one |
+| `road` Repair the road | Raju and Girdhari fill the worst hole, and Shivnath tells them how | The car arrives. The pump runs dry, and the wedding quarrels over empty pots. If the camps are on fair terms (`peace` 50 or more), people bring water from home and the wedding is a good one |
 | `split` Half each | Ten feet of pipe over water at twenty, and a road that ends at a hole | The pump coughs for the rest of the game. The village eats its wedding dinner at two tables, back to back |
 
 What the MLA is shown on day 6, and what he is lied to about, depends on what is still broken.
@@ -82,7 +82,7 @@ He is on his way, for the second time in five years. The first time he missed th
 |---|---|---|
 | `hide` Say all is well | He climbs out and waves, they clap, and since nothing is wrong the repair money is saved | A prize: money and a wall clock that has stopped. The next evening the village hears what it was praised for, and one ballot in chapter 6 has only your name and a drawing of a hole |
 | `show` Show him what is broken | Raju walks him to it | A committee inspects the hole and finds it to be in its place. He has written your name down, twice |
-| `savitri` Let her speak | He stays behind dark glass until she knocks on it | She signs her own papers, and Shivnath keeps her queue in order. The women's queue on election day is so long that the men have to squeeze through it |
+| `savitri` Let her speak | He stays behind dark glass until she knocks on it | She signs her own papers, and Shivnath keeps her queue in order until she sends him to the end of it. The women's queue on election day is so long that the men have to squeeze through it |
 
 ### 6. The coin
 
@@ -119,6 +119,36 @@ Nobody is thrown out of the village. The game goes on after all of them.
 | All of it | The three scores and the file: the letter, and which ending |
 
 Greetings change as well: a line in `talk.json` with `"if": "ep3:search"` is only said to someone who looked for her.
+
+## What you can see of it
+
+Every choice from chapter 2 on leaves something in the village, so that it can be seen without anyone explaining it. The rule for each thing is `leftBy()` in `src/story.js`, worked out from the save, so it is still there after a reload. `src/traces.js` draws it. Things change while you are not looking. Only the worst hole and the torn letter change in front of you.
+
+| Choice | What is left |
+|---|---|
+| Before chapter 2 | Five holes in the lane |
+| `ep2:pump` | The holes stay. At the pump people wait in a line, without quarrelling |
+| `ep2:road` | The holes are filled. The worst one is filled in front of you |
+| `ep2:split` | Two holes of five are filled, a heap of earth lies where the work stopped, and half a pipe lies by the pump |
+| `ep3:girdhari` | From day 5 until the election, Gupta ji's election slate stands in front of the tent house |
+| `ep3:gupta` | A second slate at the tea stall: no tea, for the secretary only. You cannot get tea there until the end of day 5 |
+| `ep3:search` | Two goats at the panchayat, that day and the next morning |
+| `ep4:pay` | A slate in front of the tent house: no credit, not for the panchayat either |
+| `ep4:bill` | Pintu waits with folded arms until the end of day 6 |
+| `ep4:own` | The borrowers wait in a line in front of the office |
+| `ep5:hide` | The prize clock on a pillar of the office. It has stopped |
+| `ep5:show` | From day 7, the committee's chalk ring round a hole, or round the pump if the road was mended |
+| `ep5:savitri` | On day 7, a line in front of the office, which Shivnath has to join |
+| `ep6:pond` | On day 8, Raju pays for his tea with the coin, and holds it up |
+| `ep6:revote` | One chair in the yard with the ballot slips on it, until the end of day 8 |
+| `ep6:share` | Two chairs side by side |
+| `ep7:leave` | Your packed bag at the bus stop |
+| `ep7:tear` | The letter in pieces on the ground, and the goats |
+| `ep7:month` | The sign at the bus stop now says: next bus next month |
+
+The notice board has a line about each of these choices too (`DECIDED` in `src/notices.js`).
+
+In the scenes themselves people do what they talk about. They fill the hole, wade through the pond, hold hands, raise their hands, count out money. Some scenes turn on one line: `cue` in `src/events.js` gives people something new to do from the moment that person speaks. When Savitri Devi has spoken, Shivnath joins the line. Nikhil uses his own hands as well: he pays Pintu, and tears up the letter (`"act"` in the episode file).
 
 ## Moments that were there before
 
@@ -238,9 +268,9 @@ Nobody new was needed. Everyone below has a model already. "Moves him" says what
 
 ## Still to come
 
-These need a place, a prop or a movement that does not exist yet. The story works without them.
+The story works without these.
 
-- **The pond:** a way into the water, so that Mallika can stand in it and the village can search it on its feet.
-- **The road:** broken, half mended and whole.
-- **Movement:** wading and feeling about with both hands, filling and stamping a hole, raising a hand to vote, holding someone's hand, handing over money, waiting in a line.
-- **Props:** half a pipe, a garland for a horn, a prize clock that has stopped, ballot slips, a second chair at the desk.
+- **The pond:** a real way into the water. Today people are drawn walking in from the bank (`INTO` in `src/story.js`), and the player cannot follow them.
+- **The road:** the holes lie on top of the lane as patches. A lane with real holes in it would look better.
+- **Movement:** carrying a chair from one place to another, handing the pen or the letter from hand to hand, two people carrying a pipe together, knocking on the car window.
+- **Voices:** the lines of chapters 2 to 7 have no recordings yet.
