@@ -60,7 +60,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
     npm run dev                  # in one terminal
     node tools/playtest.mjs      # in another: plays Episode 1 three times, once per choice
     NODRAW=1 ONLY=keep node tools/playtest.mjs   # one choice, no graphics card needed
-    node tools/chaptertest.mjs   # every choice of every chapter, against `npm run dev`. NODRAW=1 as above
+    node tools/chaptertest.mjs   # every choice of every chapter, against `npm run dev`. NODRAW=1 as above. On a busy machine run PART=1, 2 and 3 one after another
     node tools/storytest.mjs     # the chapters' files and rules, and every way through them, no browser needed
     node tools/speedtest.mjs     # how the picture level is picked, no browser needed
     node tools/touchtest.mjs     # playing by touch, phone upright and sideways, against `npm run dev`
@@ -82,6 +82,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `src/main.js` | Walking, cameras, review pictures and the scripted film |
 | `src/game.js` | The chapters one after another, each from arrival to closing card, and saving. The TV news is here too, switched off by `NEWS` |
 | `src/story.js` | When each chapter starts, where its marker stands, and what each choice does later |
+| `src/traces.js` | What your decisions leave in the village: holes filled or open, slates, the prize clock, a chalk ring, the packed bag |
 | `src/pal.js` | Pintu: waiting for you, turning to you, walking beside you |
 | `src/folk.js` | The villagers' day: who is where at each hour, and how they walk there. Set `folk.orders` to `village.step().who` and it replaces the built-in timetable |
 | `src/chairs.js` | The 200 chairs and the four places they can stand |

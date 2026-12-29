@@ -32,7 +32,7 @@ Moments that start by themselves when you stand still belong to the story of tha
 |---|---|---|---|---|
 | Sit | Tea stall benches, plastic chairs, charpais, lane bench, peepal platform, your office chair | Sit down. Pintu takes the seat beside you | Rest, and a place to listen | When you stop |
 | Vegetables | Phoolchand's cart | He picks, weighs and hands over; you pay | A bag of that vegetable. Each time he offers the next one | By itself |
-| Tea | Tea stall, while Girdhari makes tea | He pours, you take the glass | A glass to sip, walking or seated. The first is free, and so is the next one after you bring water or sweep his front. None while the pump is dry | When it is empty, or you put it down |
+| Tea | Tea stall, while Girdhari makes tea | He pours, you take the glass | A glass to sip, walking or seated. The first is free, and so is the next one after you bring water or sweep his front. None while the pump is dry, and none until the end of day 5 if you wrote down the complaint against Girdhari | When it is empty, or you put it down |
 | Water | Handpump, when nobody is at the handle | Pump until the pot is full | A full pot in your arms. Dry pump: air | By itself |
 | Pour water | The drum at the tea stall | Tip the pot | Girdhari's thanks, and your next tea is free | By itself |
 | Cook | The chulha in Shivnath and Savitri Devi's courtyard | Squat down, light it, stir the pan, eat | Uses up the vegetables | By itself |

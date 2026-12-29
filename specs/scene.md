@@ -85,7 +85,7 @@ The choices of chapters 3 to 6 bring one more event a day or two later, which co
 | 5, 6 | `ep4:bill` | Pintu does not tell you what is going on, until the seventh day |
 | 7 | `ep5:hide` | The village hears what the MLA was told |
 | 7 | `ep5:show` | The committee's report on the hole |
-| 7 | `ep5:savitri` | People queue for the pradhan, and Shivnath keeps order |
+| 7 | `ep5:savitri` | People queue for the pradhan. Shivnath keeps order, until she sends him to the end of the line |
 | 8 | `ep6:pond` | Raju pays for his tea with the coin |
 | 8 | `ep6:revote` | Gupta ji looks for the one who did not vote for him |
 | 8 | `ep6:share` | Two pradhans, two orders about the same road |
@@ -101,7 +101,7 @@ The choices of chapters 3 to 6 bring one more event a day or two later, which co
 
 Kiran is there at all of them: dancing beside her father, standing between the two who quarrel, or looking down the lane for the car. The groom is not seen.
 
-**Mallika is missing** in chapter 3, from the night of the wedding. Her post is empty and Shivnath waits beside it. Look for her and she is at the pond. Write a complaint instead, and she walks home by herself at four.
+**Mallika is missing** in chapter 3, from the night of the wedding. Her post is empty and Shivnath waits beside it. Look for her and she is standing in the pond, with a wedding garland on one horn. Write a complaint instead, and she walks home by herself at four.
 
 **The strike** in chapter 4. Pintu stands with folded arms and does not walk with you until he has your answer.
 
@@ -128,12 +128,17 @@ Later days repeat the good ones. Rain and the crash put an event on hold. Pintu 
 | `vote` | One hand held high, eyes counting the others |
 | `hold_hands` | Two people with this `doing`, side by side and looking the same way, 0.7 to 0.9 m apart, take each other's hand |
 | `pay` | Counts notes and holds them out. The notes come by themselves |
+| `pay_coin` | The same with one coin |
 | `queue` | Waits, a hand on the hip, and leans out to see why the line does not move |
 | `sell`, `buy`, `cook`, `sweep` | At the cart, the chulha, or with a broom |
 
 On strike, Pintu folds his arms and turns his back. Walk round him and he turns away again.
 
 **Things an event can put out.** `items.show(name, { at: [x, y, z], yaw, write })` and `items.hide(name)`: `halfpipe`, `clock` (stopped), `slips`, `slate` (the "no credit" board) and `busstop`. `write` is a list of lines painted on the slate or the bus stop. `items.garlanded = true` hangs a marigold garland on Mallika's horn.
+
+**What your decisions leave behind** (`src/traces.js`). Holes open or filled, a heap of earth, half a pipe, a chalk ring, slates, the clock, chairs with ballot slips, a bag, a torn letter. The list by choice is in `story.md`, under "What you can see of it". Every position is in `THINGS` in `src/story.js`.
+
+**Into the pond.** Nobody can walk there. Someone sent to a spot named in `INTO` (`src/story.js`) walks to the bank and is then drawn wading in, and comes out again before going anywhere else.
 
 ## Body language
 
