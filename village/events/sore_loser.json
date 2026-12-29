@@ -1,0 +1,15 @@
+{
+  "id": "sore_loser",
+  "day": 8,
+  "hour": 17,
+  "lasts": 2,
+  "context": "Gupta ji lost the second vote by one. At the tea stall he goes over the numbers and asks who the one was.",
+  "problem": ["गुप्ता जी चाय की दुकान पर हार का हिसाब लगा रहे हैं।", "वो सबसे पूछ रहे हैं कि वो एक वोट किसका था।"],
+  "needs": { "facts": { "revoted": true } },
+  "chance": { "base": 1 },
+  "place": "stall",
+  "who": ["gupta", "raju"],
+  "sets": { "gupta_anger": 0.3 },
+  "show": [],
+  "tell": "गुप्ता जी सबसे पूछ रहे हैं कि वो एक वोट किसका था।"
+}

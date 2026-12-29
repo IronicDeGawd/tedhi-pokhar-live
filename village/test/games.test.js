@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createVillage } from '../engine.js';
-import { EVENTS, BIG_DAYS } from '../events/index.js';
+import { readFileSync } from 'node:fs';
+import { EVENTS, FIXED, BIG_DAYS } from '../events/index.js';
+import { DECISIONS } from '../rules.js';
 import { PEOPLE } from '../routines.js';
 import { sentence } from '../../server/tell.js';
 
@@ -10,8 +12,14 @@ const GAMES = 1000, CHOICES = ['meeting', 'return', 'keep'];
 // Standing spots per place in src/folk.js PLACES. Homes are inside, so they are not counted.
 const SPOTS = { panchayat: 3, stall: 4, tent_house: 2, pump: 2, peepal: 2, mandir: 1, shed: 2, pond: 1, lane: 2, fields: 1 };
 
+// Chapters 2 to 7 are answered in the hour after they start, a different mix of choices in every game.
+const LATER = ['ep2', 'ep3', 'ep4', 'ep5', 'ep6', 'ep7'].map((ep, i) => {
+  const { when } = JSON.parse(readFileSync(new URL(`../../public/episodes/${ep}.json`, import.meta.url), 'utf8'));
+  return { ep, day: when.day, hour: Math.ceil(when.hours[0]), pick: seed => Object.keys(DECISIONS[ep])[Math.floor(seed / 3 ** (i + 1)) % 3] };
+});
+
 function playGame(seed) {
-  const v = createVillage({ seed }), choice = CHOICES[seed % 3];
+  const v = createVillage({ seed }), choice = CHOICES[seed % 3], choices = { ep1: choice };
   v.decide('ep1', choice);
   if (seed % 4 === 0) v.saw('girdhari', 'fed_dog');
   const hours = [];
@@ -20,8 +28,9 @@ function playGame(seed) {
     if (now.over) break;
     hours.push(now);
     if (now.pick) v.happen(now.pick);
+    for (const c of LATER) if (c.day === now.day && c.hour === now.hour) v.decide(c.ep, choices[c.ep] = c.pick(seed));
   }
-  return { v, choice, hours, happened: v.save().happened.map(h => h.event) };
+  return { v, choice, choices, hours, happened: v.save().happened.map(h => h.event) };
 }
 
 const games = Array.from({ length: GAMES }, (_, i) => playGame(i + 1));
@@ -32,12 +41,12 @@ test('every event happens in some of the 1,000 games', () => {
   for (const [e, n] of Object.entries(count)) assert.ok(n >= 10, `${e} happened in ${n} games`);
 });
 
-test('every game runs the whole week, 16 hours a day', () => {
-  for (const g of games) assert.equal(g.hours.length, 7 * 16);
+test('every game runs all nine days, 16 hours a day', () => {
+  for (const g of games) assert.equal(g.hours.length, 9 * 16);
 });
 
 test('no routine gets stuck: every villager goes to at least two places and does two things each day', () => {
-  for (const g of games) for (let day = 1; day <= 7; day++) {
+  for (const g of games) for (let day = 1; day <= 9; day++) {
     const hours = g.hours.filter(h => h.day === day);
     for (const id of PEOPLE) {
       assert.ok(new Set(hours.map(h => h.who[id].place)).size >= 2, `${id} day ${day}`);
@@ -46,16 +55,16 @@ test('no routine gets stuck: every villager goes to at least two places and does
   }
 });
 
-// Big-day gatherings bring everyone to one place; those places need more spots in src/folk.js (Aditya's side).
-const gathered = h => BIG_DAYS.some(e => e.day === h.day && h.hour >= e.hour && h.hour < e.hour + e.lasts);
+// Events on a fixed day bring their people to one place, and the game has its own standing spots for those (src/events.js, src/story.js).
+const gathered = h => FIXED.some(e => e.day === h.day && h.hour >= e.hour && h.hour < e.hour + e.lasts);
 
-test('the big days come on their day in every game, and the week ends with a verdict', () => {
+test('the big days come on their day in every game, and the ninth day brings a verdict', () => {
   for (const g of games) {
     for (const e of BIG_DAYS) assert.ok(g.v.save().happened.some(x => x.event === e.id && x.day === e.day && x.hour === e.hour), `${e.id} in game`);
     const f = g.v.save().facts;
     assert.ok(['good', 'mixed', 'bad'].includes(f.verdict_outcome) && Number.isInteger(f.verdict_balance));
     const wed = g.hours.find(h => h.day === 3 && h.hour === 19);
-    for (const id of PEOPLE) assert.equal(wed.who[id].place, 'tent_house');
+    for (const id of PEOPLE) assert.equal(wed.who[id].place, 'home_shivnath');
   }
   const outcomes = new Set(games.map(g => g.v.save().facts.verdict_outcome));
   assert.ok(outcomes.size >= 2, `verdicts seen: ${[...outcomes]}`);

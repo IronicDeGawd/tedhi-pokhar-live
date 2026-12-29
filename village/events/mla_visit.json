@@ -1,23 +1,23 @@
 {
   "id": "mla_visit",
   "big": true,
-  "day": 5,
-  "hour": 11,
+  "day": 6,
+  "hour": 9,
   "lasts": 2,
-  "context": "The MLA visits the village and comes to the panchayat.",
+  "context": "The MLA's car comes up the lane, and the whole village waits for him there.",
   "problem": [
-    "विधायक जी गाँव आए हैं।",
-    "वो पंचायत में सबसे मिल रहे हैं।"
+    "विधायक जी की गाड़ी गाँव में आ गई है।",
+    "सब सड़क के किनारे इकट्ठा हैं।"
   ],
   "needs": {},
   "chance": {
     "base": 1
   },
-  "place": "panchayat",
+  "place": "lane",
   "who": [],
   "sets": {
     "mla_visited": true
   },
   "show": [],
-  "tell": "विधायक जी पंचायत में आ गए हैं।"
+  "tell": "विधायक जी की गाड़ी आ गई है, सब सड़क के किनारे खड़े हैं।"
 }

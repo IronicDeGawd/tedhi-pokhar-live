@@ -1,0 +1,15 @@
+{
+  "id": "queue",
+  "day": 7,
+  "hour": 9,
+  "lasts": 2,
+  "context": "Since Savitri Devi spoke to the MLA, people bring their papers to her. Shivnath keeps her queue in order.",
+  "problem": ["सावित्री देवी के सामने काग़ज़ वालों की लाइन लगी है।", "और लाइन शिवनाथ सीधी करवा रहे हैं।"],
+  "needs": { "facts": { "visit_pradhan": true } },
+  "chance": { "base": 1 },
+  "place": "panchayat",
+  "who": ["savitri", "shivnath", "girdhari"],
+  "sets": {},
+  "show": [],
+  "tell": "सावित्री देवी के सामने लाइन लगी है, और शिवनाथ उसे सीधी करवा रहे हैं।"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "register",
+  "day": 5,
+  "hour": 8,
+  "lasts": 2,
+  "context": "The office stood open while Nikhil looked for Mallika, and the goats ate a page of the register. Savitri Devi reads what is left of it.",
+  "problem": ["दफ़्तर खुला रह गया था और बकरियाँ रजिस्टर का एक पन्ना खा गईं।", "सावित्री देवी बचे हुए पन्ने पढ़ रही हैं।"],
+  "needs": { "facts": { "register_eaten": true } },
+  "chance": { "base": 1 },
+  "place": "panchayat",
+  "who": ["savitri", "shivnath"],
+  "sets": {},
+  "show": [],
+  "tell": "सावित्री देवी रजिस्टर पढ़ रही हैं, और उसका एक पन्ना बकरियाँ खा गई हैं।"
+}

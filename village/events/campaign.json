@@ -1,0 +1,15 @@
+{
+  "id": "campaign",
+  "day": 5,
+  "hour": 17,
+  "lasts": 2,
+  "context": "Since the complaint against him, Gupta ji wants to be pradhan himself. He buys Raju a tea at the stall and asks for his vote.",
+  "problem": ["गुप्ता जी ने राजू को अपने पैसे से चाय पिलाई।", "अब वो घर-घर जाकर वोट माँग रहे हैं।"],
+  "needs": { "facts": { "complaint_girdhari": true } },
+  "chance": { "base": 1 },
+  "place": "stall",
+  "who": ["gupta", "raju"],
+  "sets": {},
+  "show": [],
+  "tell": "गुप्ता जी राजू को चाय पिलाकर वोट माँग रहे हैं।"
+}

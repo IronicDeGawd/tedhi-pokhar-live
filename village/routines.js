@@ -1,14 +1,16 @@
-// Each villager's day in 2 or 3 versions. From this hour on: [hour, place, doing, mood?, with?]
+// Each villager's day in 2 to 4 versions. From this hour on: [hour, place, doing, mood?, with?]
 // The PDF's cast table gives the anchors (Shivnath 7 washes Mallika, 10 panchayat, 5 tea stall, 8 home, and so on).
 export const ROUTINES = {
   pintu: {
     normal: [[6, 'home_pintu', 'sleep'], [7, 'panchayat', 'walk', 'warm'], [11, 'stall', 'talk', 'warm'], [12, 'panchayat', 'walk', 'warm'], [17, 'stall', 'talk', 'warm'], [18, 'panchayat', 'stand'], [20, 'home_pintu', 'sleep']],
     rain: [[6, 'home_pintu', 'sleep'], [7, 'panchayat', 'sit'], [11, 'stall', 'talk', 'warm'], [13, 'panchayat', 'sit'], [17, 'stall', 'talk'], [19, 'home_pintu', 'sleep']],
+    strike: [[6, 'home_pintu', 'sleep'], [8, 'panchayat', 'stand', 'annoyed'], [20, 'home_pintu', 'sleep']],
   },
   shivnath: {
     normal: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'calm', 'mallika'], [10, 'panchayat', 'stand'], [12, 'peepal', 'sit'], [17, 'stall', 'talk', 'warm'], [20, 'home_shivnath', 'sleep']],
     upset: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'annoyed', 'mallika'], [10, 'panchayat', 'argue', 'annoyed'], [12, 'home_shivnath', 'sit', 'annoyed'], [17, 'peepal', 'sit', 'annoyed'], [20, 'home_shivnath', 'sleep']],
     rain: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'wash_buffalo', 'calm', 'mallika'], [10, 'panchayat', 'sit'], [13, 'home_shivnath', 'sit'], [17, 'stall', 'sit'], [20, 'home_shivnath', 'sleep']],
+    waiting: [[6, 'home_shivnath', 'sleep'], [7, 'shed', 'stand', 'worried'], [20, 'home_shivnath', 'sleep']], // beside the empty post
   },
   girdhari: {
     normal: [[6, 'stall', 'make_tea', 'warm'], [21, 'home_girdhari', 'sleep']],
@@ -34,6 +36,7 @@ export const ROUTINES = {
     normal: [[6, 'shed', 'stand'], [7, 'shed', 'stand', 'calm', 'shivnath'], [9, 'pond', 'graze'], [17, 'shed', 'stand']],
     upset: [[6, 'shed', 'stand'], [7, 'shed', 'stand', 'annoyed', 'shivnath'], [8, 'lane', 'charge', 'annoyed'], [9, 'pond', 'graze', 'annoyed'], [17, 'shed', 'stand']],
     rain: [[6, 'shed', 'stand'], [7, 'shed', 'stand', 'calm', 'shivnath'], [10, 'pond', 'graze'], [15, 'shed', 'stand']],
+    gone: [[6, 'pond', 'graze']],
   },
   dog: {
     normal: [[6, 'stall', 'sleep'], [8, 'lane', 'walk'], [10, 'stall', 'sleep'], [17, 'lane', 'walk'], [18, 'stall', 'sleep']],
@@ -53,9 +56,12 @@ export const ROUTINES = {
 export const PEOPLE = ['pintu', 'shivnath', 'girdhari', 'gupta', 'savitri', 'raju'];
 export const ANIMALS = ['mallika', 'dog', 'goats', 'hens'];
 
-// Facts pick the version: rain first, then upset when anger is high (fed for the dog). Otherwise normal.
+// Facts pick the version: what a chapter does to someone's day first, then rain, then upset when anger is high (fed for the dog). Otherwise normal.
 export function versionOf(id, facts, weather) {
   const r = ROUTINES[id];
+  if (id === 'pintu' && facts.pintu_on_strike) return 'strike';
+  if (id === 'mallika' && facts.mallika_gone) return 'gone';
+  if (id === 'shivnath' && facts.mallika_gone) return 'waiting';
   if (id === 'dog' && facts.fed_dog && weather !== 'rain') return 'fed';
   if (weather === 'rain' && r.rain) return 'rain';
   if (r.upset && (facts[`${id}_anger`] || 0) >= 0.5) return 'upset';
