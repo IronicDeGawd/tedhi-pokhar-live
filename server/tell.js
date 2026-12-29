@@ -7,8 +7,8 @@ export const KINDS = ['react', 'news', 'why', 'chat', 'verdict'];
 const MOODS = ['calm', 'warm', 'worried', 'doubtful', 'surprised', 'annoyed'];
 export const MAX_HEARD = 200, MAX_LINE = 160, MAX_FACTS = 12;
 
-// One Bulbul voice per person (specs/sarvam-integration.md). Raju has none yet, so his lines come without audio.
-export const VOICES = { pintu: ['sunny', 1.1], shivnath: ['ratan', 0.95], girdhari: ['anand', 0.95], gupta: ['vijay', 1.0], savitri: ['roopa', 0.95], raju: null };
+// One Bulbul voice per person, the same as in src/voices.js.
+export const VOICES = { pintu: ['sunny', 1.1], shivnath: ['ratan', 0.95], girdhari: ['anand', 0.95], gupta: ['vijay', 1.0], savitri: ['roopa', 0.95], raju: ['mohit', 1.15] };
 const PEOPLE = {
   pintu: 'cheerful and takes shortcuts, the office assistant, a man',
   shivnath: "proud, the pradhan's husband, a man",
@@ -63,7 +63,7 @@ export function lineRequest(b, model) {
     'Use only the facts given below. Do not add anything that is not there.',
     `Name nobody who is not in the facts below or in what Nikhil said. Spell names exactly as in this list: ${names}.`,
     'Write no numbers unless they are in the facts.',
-    b.kind === 'chat' ? 'You may ask one question.' : 'Do not ask any question.',
+    b.kind === 'chat' ? 'Do not ask any question. Answer only what he asked, then stop.' : 'Do not ask any question.',
     'Reply with the line only, no quotes and no explanation.',
   ].join('\n');
   const known = causes(b.facts).map((f, i) => `${b.kind === 'why' ? `Cause ${i + 1}` : 'You know'}: ${sentence(f)}`);
@@ -80,12 +80,12 @@ export function lineRequest(b, model) {
 const NAMES = Object.values(WORDS.names).map(n => n.split(' ')[0]);
 const LINE_CHARS = /^[\u0900-\u097F\s.,!?'"\-–—…:;।॥0-9]+$/u;
 
-// Null if the line can be voiced, otherwise why not.
+// Null if the line can be voiced, otherwise why not. No kind may ask: in chat the questions were beside the point.
 export function badLine(text, b) {
   if (typeof text !== 'string' || !text) return 'empty';
   if (text.length > MAX_LINE) return 'too_long';
   if (!LINE_CHARS.test(text) || !/[\u0900-\u097F]/u.test(text)) return 'not_devanagari';
-  if (text.includes('?') && b.kind !== 'chat') return 'question';
+  if (text.includes('?')) return 'question';
   const from = material(b);
   if (NAMES.some(n => text.includes(n) && !from.includes(n))) return 'new_name';
   if ((text.match(/[0-9०-९]+/gu) || []).some(n => !from.includes(n))) return 'new_number';
