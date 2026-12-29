@@ -118,8 +118,8 @@ test('Pintu strikes until he has an answer, and paid last he goes quiet as long 
 
 test('a complaint angers the one it is about, and finding Mallika calms Shivnath', () => {
   const evening = (ep3, id) => { let a; play({ ...FIRST, ep3 }, { each: (now, s) => { if (now.day === 4 && now.hour === 21) a = s.facts[`${id}_anger`] || 0; } }); return a; };
-  assert.ok(evening('girdhari', 'gupta') >= 0.5 && evening('search', 'gupta') < 0.5);
-  assert.ok(evening('gupta', 'girdhari') >= 0.5 && evening('search', 'girdhari') < 0.5);
+  assert.ok(evening('rope', 'gupta') >= 0.5 && evening('search', 'gupta') < 0.5);
+  assert.ok(evening('jalebi', 'girdhari') >= 0.5 && evening('search', 'girdhari') < 0.5);
   assert.equal(evening('search', 'shivnath'), 0);
 });
 

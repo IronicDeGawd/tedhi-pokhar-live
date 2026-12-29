@@ -58,19 +58,21 @@
     ]
   },
   "ep3": {
-    "girdhari": [
-      "गिरधारी जी की शिकायत लिखो", "गुप्ता जी के ख़िलाफ़ लिखो", "रस्सी वाली शिकायत दर्ज करो", "गिरधारी सही कह रहे हैं, लिख लो", "गुप्ता जी के आदमी रस्सी ले गए, यही लिखो",
+    "rope": [
+      "गुप्ता जी के ख़िलाफ़ लिखो", "रस्सी वाली शिकायत दर्ज करो", "गिरधारी सही कह रहे हैं, लिख लो", "गुप्ता जी के आदमी रस्सी ले गए, यही लिखो",
       "गुप्ता जी पर शिकायत बनाओ", "रस्सी की चोरी लिखिए", "गिरधारी की बात रजिस्टर में डालो", "गुप्ता जी दोषी हैं", "टेंट हाउस के ख़िलाफ़ दर्ज करो",
-      "गिरधारी की complaint लिखो", "गुप्ता जी के against complaint दर्ज करो", "rope वाली complaint लिख लो", "गिरधारी जी is right, लिखो", "tent house वालों पर complaint करो",
-      "गुप्ता जी के नाम complaint बनाओ", "रस्सी वाला case लिखो", "गिरधारी जी का version लिख दो", "register में गुप्ता जी का नाम डालो", "Girdhari की complaint file कर दो",
-      "Write Girdhari's complaint", "File the complaint against Gupta ji", "Write down the one about the rope", "Girdhari is right, record it", "Blame Gupta's men"
+      "गुप्ता जी के against complaint दर्ज करो", "rope वाली complaint लिख लो", "गिरधारी जी is right, लिखो", "tent house वालों पर complaint करो",
+      "गुप्ता जी के नाम complaint बनाओ", "रस्सी वाला case लिखो", "गिरधारी जी का version लिख दो", "register में गुप्ता जी का नाम डालो",
+      "File the complaint against Gupta ji", "Write down the one about the rope", "Girdhari is right, record it", "Blame Gupta's men",
+      "रस्सी वाली बात लिखो, गुप्ता जी के ख़िलाफ़", "गुप्ता जी की ग़लती है, लिखो", "tent house की गलती है", "It's Gupta ji's fault, write it"
     ],
-    "gupta": [
-      "गुप्ता जी की शिकायत लिखो", "गिरधारी के ख़िलाफ़ लिखो", "जलेबी वाली शिकायत दर्ज करो", "गुप्ता जी सही कह रहे हैं", "भैंस को जलेबी खिलाई, यही लिखो",
+    "jalebi": [
+      "गिरधारी के ख़िलाफ़ लिखो", "जलेबी वाली शिकायत दर्ज करो", "गुप्ता जी सही कह रहे हैं", "भैंस को जलेबी खिलाई, यही लिखो",
       "गिरधारी जी पर शिकायत बनाओ", "चाय की दुकान के ख़िलाफ़ लिखिए", "गुप्ता जी की बात रजिस्टर में लिखो", "गलती गिरधारी की है", "जलेबी किसने खिलाई, उसका नाम लिखो",
-      "गुप्ता जी की complaint लिखो", "गिरधारी के against complaint दर्ज करो", "जलेबी वाली complaint लिख लो", "Gupta ji is right, लिखो", "tea stall वाले पर complaint करो",
-      "गिरधारी जी के नाम complaint बनाओ", "जलेबी वाला case लिखो", "गुप्ता जी का version लिख दो", "register में गिरधारी का नाम डालो", "Gupta ji की complaint file कर दो",
-      "Write Gupta ji's complaint", "File the complaint against Girdhari", "Write down the one about the jalebi", "Gupta is right, record it", "Blame the tea stall"
+      "गिरधारी के against complaint दर्ज करो", "जलेबी वाली complaint लिख लो", "Gupta ji is right, लिखो", "tea stall वाले पर complaint करो",
+      "गिरधारी जी के नाम complaint बनाओ", "जलेबी वाला case लिखो", "गुप्ता जी का version लिख दो", "register में गिरधारी का नाम डालो",
+      "File the complaint against Girdhari", "Write down the one about the jalebi", "Gupta is right, record it", "Blame the tea stall",
+      "जलेबी वाली बात लिखो, गिरधारी के ख़िलाफ़", "गिरधारी की ग़लती है, लिखो", "tea stall की गलती है", "It's Girdhari's fault, write it"
     ],
     "search": [
       "मैं ख़ुद ढूँढता हूँ", "रजिस्टर बंद करो, भैंस ढूँढो", "किसी की शिकायत मत लिखो, चलो ढूँढते हैं", "पहले मल्लिका को ढूँढो", "चलो सब मिलकर ढूँढते हैं",

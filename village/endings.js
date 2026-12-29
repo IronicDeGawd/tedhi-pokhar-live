@@ -4,7 +4,7 @@
 export const TRUST = {
   ep1: { return: 5, keep: -10, meeting: 10 },
   ep2: { pump: 10, road: -10, split: -5 },
-  ep3: { girdhari: -5, gupta: -5, search: 10 },
+  ep3: { rope: -5, jalebi: -5, search: 10 },
   ep4: { pay: 5, bill: -5, own: 10 },
   ep5: { hide: -15, show: 10, savitri: 10 },
   ep6: { pond: 0, revote: 5, share: 5 },
@@ -13,7 +13,7 @@ export const TRUST = {
 export const MARK = {
   ep1: { return: 'mixed', keep: 'bad', meeting: 'good' },
   ep2: { pump: 'good', road: 'mixed', split: 'bad' },
-  ep3: { girdhari: 'mixed', gupta: 'mixed', search: 'bad' },
+  ep3: { rope: 'mixed', jalebi: 'mixed', search: 'bad' },
   ep4: { pay: 'good', bill: 'mixed', own: 'bad' },
   ep5: { hide: 'good', show: 'bad', savitri: 'mixed' },
   ep6: { pond: 'mixed', revote: 'good', share: 'bad' },

@@ -15,7 +15,7 @@ export const LAST_DAY = 9; // the letter comes on the ninth day. These are the s
 export const DECISIONS = {
   ep1: { meeting: 'chairs_outside', return: 'chairs_returned', keep: 'chairs_kept' },
   ep2: { pump: 'pump_fixed', road: 'road_fixed', split: 'half_done' },
-  ep3: { girdhari: 'complaint_girdhari', gupta: 'complaint_gupta', search: 'mallika_found' },
+  ep3: { rope: 'complaint_girdhari', jalebi: 'complaint_gupta', search: 'mallika_found' },
   ep4: { pay: 'pintu_paid', bill: 'bill_paid', own: 'own_pocket' },
   ep5: { hide: 'visit_praise', show: 'visit_truth', savitri: 'visit_pradhan' },
   ep6: { pond: 'pond_searched', revote: 'revoted', share: 'two_pradhans' },
@@ -26,7 +26,7 @@ export const WITNESS = ['pintu'];
 // Nobody is listed for the letter: who comes to that depends on the ending.
 export const PRESENT = {
   ep2: { pump: ['girdhari', 'savitri', 'gupta', 'raju'], road: ['raju', 'shivnath', 'girdhari'], split: ['raju'] },
-  ep3: { girdhari: ['gupta', 'girdhari', 'shivnath'], gupta: ['girdhari', 'gupta', 'shivnath'], search: ['shivnath', 'raju'] },
+  ep3: { rope: ['gupta', 'girdhari', 'shivnath'], jalebi: ['girdhari', 'gupta', 'shivnath'], search: ['shivnath', 'raju'] },
   ep4: { pay: ['gupta', 'savitri', 'shivnath'], bill: ['gupta', 'savitri', 'shivnath'], own: ['girdhari', 'savitri', 'raju', 'shivnath'] },
   ep5: { hide: ['shivnath', 'gupta', 'savitri', 'raju', 'girdhari'], show: ['raju', 'savitri', 'shivnath', 'girdhari'], savitri: ['savitri', 'girdhari', 'raju', 'shivnath'] },
   ep6: { pond: ['gupta', 'raju', 'shivnath', 'savitri', 'girdhari'], revote: ['savitri', 'gupta', 'shivnath', 'girdhari', 'raju'], share: ['savitri', 'gupta', 'shivnath', 'raju'] },
