@@ -86,6 +86,11 @@ test('the crash is at least three times as likely after one of the chair choices
   assert.ok(rest.every(x => top >= 3 * x), `crash rates ${JSON.stringify(r)}`);
 });
 
+test('Mallika in the pond before chapter 3 is a sometimes thing, not every week', () => {
+  const r = games.filter(g => g.happened.includes('mallika_missing')).length / games.length;
+  assert.ok(r >= 0.1 && r <= 0.45, `mallika_missing in ${(100 * r).toFixed(0)}% of games`); // it was 61%: she went missing twice in most weeks
+});
+
 test('the three choices lead to clearly different days', () => {
   const profile = c => Object.keys(EVENTS).map(e => rate(c, e));
   const far = (a, b) => a.reduce((t, x, i) => t + Math.abs(x - b[i]), 0);

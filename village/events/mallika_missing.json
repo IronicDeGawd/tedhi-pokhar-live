@@ -18,13 +18,13 @@
         "facts": {
           "shed_open": true
         },
-        "chance": 0.4
+        "chance": 0.06
       },
       {
         "facts": {
           "mallika_anger": 0.5
         },
-        "chance": 0.3
+        "chance": 0.05
       }
     ]
   },

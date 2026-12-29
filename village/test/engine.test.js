@@ -88,6 +88,19 @@ test('anger fades over days unless something feeds it', () => {
   assert.ok(anger[4] < anger[3] && anger[5] < anger[4], `fades: ${anger.join(', ')}`);
 });
 
+test('Pintu minds being paid last, and gets over it', () => {
+  const v = createVillage({ seed: 3 });
+  v.decide('ep4', 'bill');
+  play(v, now => now.day === 2 && now.hour === 6, { happen: false });
+  assert.equal(v.save().facts.pintu_anger, 0.6, '1.5 times his temper of 0.4');
+  play(v, now => now.day === 6, { happen: false });
+  assert.ok(v.save().facts.pintu_anger < 0.6);
+  const paid = createVillage({ seed: 3 });
+  paid.decide('ep4', 'pay');
+  play(paid, now => now.hour === 8, { happen: false });
+  assert.ok(!paid.save().facts.pintu_anger, 'paid first, nothing to mind');
+});
+
 test('of the rules that fit, the most specific one in a group wins', () => {
   const s = { facts: { a: true, b: true }, known: {}, hour: 8, day: 1, weather: 'clear' };
   const rules = [{ id: 'one', group: 'g', when: { facts: { a: true } } }, { id: 'two', group: 'g', when: { facts: { a: true, b: true } } }, { id: 'other', when: { facts: { a: true } } }];

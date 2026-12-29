@@ -78,6 +78,8 @@ export const RULES = [
   { id: 'strike_over', when: { facts: { pintu_on_strike: true, ep4_choice: true } }, set: { pintu_on_strike: false } },
   { id: 'pintu_says_little', when: { facts: { bill_paid: true }, day: [5, 6] }, set: { pintu_quiet: true } },
   { id: 'pintu_speaks_again', when: { facts: { pintu_quiet: true }, day: [7, LAST_DAY] }, set: { pintu_quiet: false } },
+  // Paid last, he minds it: with his easy temper (0.4) that is 0.6, enough to look annoyed for a day or two before it fades.
+  { id: 'pintu_unpaid', when: { knows: [['pintu', 'bill_paid']] }, add: { pintu_anger: 1.5 } },
   { id: 'gupta_unpaid', when: { knows: [['gupta', 'pintu_paid']] }, add: { gupta_anger: 0.5 } },
   { id: 'gupta_content', when: { knows: [['gupta', 'bill_paid']] }, add: { gupta_anger: -1 } },
 
