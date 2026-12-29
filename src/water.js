@@ -2,9 +2,10 @@
 // The village brain will say how the pump is. Until that exists, pumpAt() below wears it out, and rain brings the water back.
 import * as T from 'three';
 import { shower } from './sky.js';
+import { O } from './layout.js';
 
-const AT = [-3.1, 0.10, -2.7], TURN = 0.5, PIVOT = [0, 1.22, -0.10], SPOUT = [0, 0.74, 0.335], END = [0, 0.83, -1.08]; // measured from pump() in world/village.py, in the pump's own space
-const HERS = [-2.5, -2.5], LINE = [[-3.0, -1.7], [-2.8, -1.35], [-2.55, -1.0], [-2.35, -0.65], [-2.1, -0.3]]; // where Savitri Devi's pot stands, and the pots in the line
+const AT = [O.x(-3.1), 0.10, O.z(-2.7)], TURN = 0.5, PIVOT = [0, 1.22, -0.10], SPOUT = [0, 0.74, 0.335], END = [0, 0.83, -1.08]; // measured from pump() in world/village.py, in the pump's own space
+const HERS = O(-2.5, -2.5), LINE = [[-3.0, -1.7], [-2.8, -1.35], [-2.55, -1.0], [-2.35, -0.65], [-2.1, -0.3]].map(p => O(...p)); // where Savitri Devi's pot stands, and the pots in the line
 
 // 'good', 'cough' or 'dry'. It gets worse every day; a shower on a dry day fills the well again.
 export function pumpAt(day, hour) {

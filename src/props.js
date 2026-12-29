@@ -3,8 +3,9 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { surface } from './world.js';
+import { H } from './layout.js';
 
-export const SHED = { x: -11.2, z: 0.05 }, BUCKET = { x: -7.75, z: -0.62 }, SPILL = { x: 3.35, z: -1.15 };
+export const SHED = H.at({ x: -11.2, z: 0.05 }), BUCKET = H.at({ x: -7.75, z: -0.62 }), SPILL = { x: 3.35, z: -1.15 }; // the shed stands beside the pradhan's house; the glasses break at the tea stall
 export const CYCLE = { rear: -0.50, front: 0.62, hub: 0.345, bb: [0.285, -0.06], saddle: 0.905, seat: -0.27, crank: 0.17, grip: [0.272, 1.005, 0.18], cans: [0.24, 0.30, -0.56] }; // metres in the rider's space, z forward; measured from frame() in world/shed.py
 // Solid parts of the shed for feet: its four posts, the back wall and the trough
 export const shedBlocks = [[1.6, 1.35, 0.08], [1.6, -1.35, 0.08], [-1.6, 1.35, 0.1], [-1.6, -1.35, 0.1], [-1.6, 0.9, 0.2], [-1.6, 0.45, 0.2], [-1.6, 0, 0.2], [-1.6, -0.45, 0.2], [-1.6, -0.9, 0.2], [-1.12, 0, 0.3]].map(([x, z, r]) => ({ x: SHED.x + x, z: SHED.z + z, r }));

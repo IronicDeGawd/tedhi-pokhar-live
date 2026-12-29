@@ -4,7 +4,7 @@ import bpy, sys, json, os, math, time, random, numpy as np
 from mathutils import Vector
 out, PX, LS, VS = sys.argv[sys.argv.index('--') + 1:][:4]; PX, LS, VS = int(PX), int(LS), int(VS); here = os.path.dirname(os.path.abspath(__file__)); t0 = time.time()
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.max_bounces = 5; cy.diffuse_bounces = 4; cy.glossy_bounces = 0; cy.caustics_reflective = False; cy.caustics_refractive = False; cy.sample_clamp_indirect = 4; cy.use_adaptive_sampling = False
-L = [o for o in bpy.data.objects if o.name.endswith('__L') and o.name != 'ground__L']; V = [o for o in bpy.data.objects if '__' in o.name and o not in L]
+L = [o for o in bpy.data.objects if o.name.split('__')[1:2] == ['L'] and o.name != 'ground__L']; V = [o for o in bpy.data.objects if '__' in o.name and o not in L]   # names are material__class__square of the map
 AVG = {'brick': (.50, .27, .20), 'ground': (.43, .335, .215), 'leaf': (.16, .24, .07)}
 tgt = bpy.data.images.new('lm', PX, PX, float_buffer=True, alpha=False)
 for o in L + V:

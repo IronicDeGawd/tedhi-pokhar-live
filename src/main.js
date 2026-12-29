@@ -3,7 +3,8 @@ import { createStage } from './stage.js';
 import { buildWorld, time } from './world.js';
 import { loadCharacter } from './cast.js';
 import { loadAnimal } from './animal.js';
-import { createFolk, DAY, GUESTS } from './folk.js';
+import { createFolk, DAY, GUESTS, START } from './folk.js';
+import { O, H, POND } from './layout.js';
 import { createProps, createSpray, shedBlocks } from './props.js';
 import { createCrash } from './crash.js';
 import { createSky, rainAt } from './sky.js';
@@ -42,7 +43,7 @@ function floor(x, z) { // height in metres, or null where something is in the wa
 }
 let laid = 'blocked'; const INSULT = ['returned', 'meeting']; // Shivnath had the chairs put in your room: moving them without asking him is the insult
 const [chairs, props] = await Promise.all([createChairs(scene, floor), createProps(scene, world.group, floor)]), spray = createSpray(scene), layout = name => { laid = name; chairs.set(name); folk.upset = INSULT.includes(name); stage.still(); };
-const pos = new T.Vector3(num('x', 0.75), 0, num('z', 9.2)); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
+const pos = new T.Vector3(num('x', START[0]), 0, num('z', START[1])); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
 const keys = new Set(), stick = new T.Vector2();
 addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });
 addEventListener('keyup', ev => keys.delete(ev.code)); addEventListener('blur', () => keys.clear());
@@ -64,16 +65,22 @@ function walk(dt) {
   pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel; me.root.position.copy(pos); me.root.rotation.y = yaw;
 }
 const inTheWay = { every: f => chairs.blocks.every(f) && folk.blocks.every(f) }; // chairs and villagers stop both of you
-const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: { x: -0.55, z: 4.7, yaw: 0.35 } });
+const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: O.at({ x: -0.55, z: 4.7, yaw: 0.35 }) }); // he waits on the lane up to the office
 // ---- the villagers: they come out of their own doors once their models have arrived, after the game has started ----
 const folk = createFolk({ nav, floor, blocks: chairs.blocks, solid: [...shedBlocks, ...placeBlocks], you: [{ pos }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
 folk.cycle = props.cycle; folk.spray = spray; layout('blocked');
 const crash = createCrash({ folk, floor, you: [{ pos }, pal], cycle: props.cycle, spill: props.spill, spray });
+// The pradhan's street is a long way from the chowk now, so the morning she bolts is first seen from there: the rough bath, then her run up the lane out of the mohalla.
+// The view is back with you at the chowk a few seconds before she arrives. If the bath never starts (nobody there yet), the first camera lets go after a while.
+const dawn = { at: 0 }, WITNESS = [
+  { from: [H.x(-3.3), 1.55, H.z(3.1)], at: [H.x(-8.3), 1.05, H.z(0.3)], fov: 40, until: () => crash.since > 2.4 || (!crash.due && !crash.on) || performance.now() - dawn.at > 60000 },
+  { from: [-24.3, 1.35, 1.9], at: [-31.6, 1.1, 16], fov: 44, ear: [-27, 1, 6], until: () => crash.leg > 9 || !crash.on },
+];
 // The next morning, a little before eight. The village brain will decide what a day brings; until then an insulted Shivnath always means the crash.
 async function morning() {
   const veil = document.getElementById('veil'), wait = ms => new Promise(ok => setTimeout(ok, ms)); veil.hidden = false; void veil.offsetWidth; veil.classList.add('on'); await wait(700);
   pal.place(-2.45, 2.95, 1.8, -1); pos.set(-1.5, floor(-1.5, 3.3) ?? 0.05, 3.3); camYaw = -0.72; yaw = camYaw + Math.PI; camPitch = 0.13; vel = 0; // west of the lane, clear of the vegetable cart: the shed is on the left, the tea stall straight ahead
-  crash.clean(); folk.day++; folk.jump(7.55); if (folk.upset) crash.plan(); stage.still(); await wait(1100); veil.classList.remove('on'); setTimeout(() => { veil.hidden = true; if (!folk.upset) setTimeout(() => chatter.scene('quiet'), 2500); }, 800);
+  crash.clean(); folk.day++; folk.jump(7.55); if (folk.upset) { crash.plan(); dawn.at = performance.now(); watch = [...WITNESS]; } stage.still(); await wait(1100); veil.classList.remove('on'); setTimeout(() => { veil.hidden = true; if (!folk.upset) setTimeout(() => chatter.scene('quiet'), 2500); }, 800);
 }
 let today = 1; const sounds = createSounds(), places = createPlaces({ scene, props, floor, folk, sounds, you: { pos } }), sky = createSky({ stage, world: world.group, solid: scene.children.filter(o => ['shed', 'mandir', 'repair'].includes(o.name)), lamps: [[4.4, 2.2, -2.7, 9, 11], [5.35, 2.4, -5.6, 7, 9]] }); sky.thunder = sounds.thunder; let shot = null;
 const heavens = dt => { // until the first story is over it stays daytime: evening and rain belong to the days after
@@ -116,9 +123,13 @@ function follow(dt) {
 let camNow = camDist;
 
 // ---- fixed views, for review pictures ------------------------------------------------------------------------------------
+const seenFrom = (to, v) => ({ ...v, from: [to.x(v.from[0]), v.from[1], to.z(v.from[2])], at: [to.x(v.at[0]), v.at[1], to.z(v.at[2])] }); // a camera measured round the old crossing, moved with its part of the village
 export const VIEWS = {
-  crossing: { from: [1.0, 1.9, 13.2], at: [0.3, 1.75, -2], fov: 46 }, tea: { from: [2.2, 1.6, -0.2], at: [5.1, 1.35, -5.2], fov: 46 }, panchayat: { from: [-1.6, 1.75, 2.0], at: [-6.6, 1.75, -5.6], fov: 48 }, house: { from: [-2.6, 1.8, -0.6], at: [-7.6, 1.5, 6.6], fov: 48 }, tent: { from: [2.0, 1.9, -0.4], at: [7.4, 2.5, 6.2], fov: 52 },
-  pond: { from: [-11.2, 1.7, -11.8], at: [-18.5, -0.3, -8.2], fov: 52 }, tree: { from: [-1.6, 1.7, -3.0], at: [1.0, 3.0, -10], fov: 50 }, air: { from: [15, 15, 22], at: [0, 0, -1.5], fov: 42 }, fields: { from: [17.5, 2.6, 2.5], at: [34, 0.8, 24], fov: 44 }, tv: { from: [5.75, 1.80, -4.75], at: [6.04, 1.86, -6.55], fov: 33 },
+  crossing: { from: [1.0, 1.9, 13.2], at: [0.3, 1.75, -2], fov: 46 }, tea: { from: [2.2, 1.6, -0.2], at: [5.1, 1.35, -5.2], fov: 46 }, panchayat: seenFrom(O, { from: [-1.6, 1.75, 2.0], at: [-6.6, 1.75, -5.6], fov: 48 }), house: seenFrom(H, { from: [-2.6, 1.8, -0.6], at: [-7.6, 1.5, 6.6], fov: 48 }), tent: { from: [2.0, 1.9, -0.4], at: [7.4, 2.5, 6.2], fov: 52 },
+  pond: { from: [POND[0] + 9.5, 1.7, POND[1] - 3.2], at: [POND[0] - 1, -0.3, POND[1] + 0.8], fov: 52 }, tree: seenFrom(O, { from: [-1.6, 1.7, -3.0], at: [1.0, 3.0, -10], fov: 50 }), air: { from: [15, 15, 22], at: [0, 0, -1.5], fov: 42 }, fields: { from: [17.5, 2.6, 2.5], at: [34, 0.8, 24], fov: 44 }, tv: { from: [5.75, 1.80, -4.75], at: [6.04, 1.86, -6.55], fov: 33 },
+  // the bigger village: from the road, down the lane to the mohalla, the pradhan's street, and all of it from above
+  road: { from: [-9, 2.2, -43.5], at: [-3, 1.8, -62], fov: 50 }, lane: { from: [0.6, 1.8, -44], at: [0.6, 1.4, -10], fov: 46 }, mohalla: { from: [-24, 2.0, 12], at: [-34, 1.5, 34], fov: 50 }, street: { from: [-30.5, 1.8, 35.2], at: [-44, 1.4, 36.4], fov: 48 }, school: { from: [1.4, 1.8, -27], at: [12, 1.6, -33], fov: 50 },
+  above: { from: [30, 75, 60], at: [-14, 0, -4], fov: 50 }, top: { from: [-17, 150, -5.9], at: [-17, 0, -6], fov: 58 },
 };
 function setView(o) {
   const v = typeof o.view === 'string' ? VIEWS[o.view] : o; if (v?.from) { camera.position.set(...v.from); if (v.fov) { camera.fov = v.fov; camera.updateProjectionMatrix(); } camera.lookAt(new T.Vector3(...v.at)); aimSun(new T.Vector3(v.at[0], 0, v.at[2])); } }
@@ -132,7 +143,7 @@ window.__render = o => { // o: you, o.l: Pintu
   setView(o); time.value = o.t ?? 3; camera.updateMatrixWorld(); still_(me, o, pos, yaw); still_(pintu, l, pal.pos, pal.yaw); composer.render();
 };
 // Fixed cameras for the conversations. While one is held, Nikhil stands still. `tv` is only for the news, which is switched off.
-const SHOTS = { talk: { from: [-2.75, 1.55, 7.35], at: [0.1, 1.22, 5.55], fov: 40 }, tea: { from: [3.75, 1.5, 0.35], at: [3.35, 0.98, -3.3], fov: 34, wide: 0.27 }, tv: { from: [5.673, 1.982, -5.45], at: [5.934, 1.87, -6.363], fov: 33 } }; let cut = null; // the tv shot faces the screen, measured from the model, aimed low so the subtitle sits under the set
+const SHOTS = { talk: seenFrom(O, { from: [-2.75, 1.55, 7.35], at: [0.1, 1.22, 5.55], fov: 40 }), tea: { from: [3.75, 1.5, 0.35], at: [3.35, 0.98, -3.3], fov: 34, wide: 0.27 }, tv: { from: [5.673, 1.982, -5.45], at: [5.934, 1.87, -6.363], fov: 33 } }; let cut = null; // the tv shot faces the screen, measured from the model, aimed low so the subtitle sits under the set
 const upright = () => camera.aspect < 1, lens = fov => { if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } }; // a phone held upright; checked every frame, because it can be turned at any moment
 function hold(name) {
   const v = SHOTS[name]; if (cut !== name) { cut = name; keys.clear(); stick.set(0, 0); }
@@ -143,6 +154,13 @@ function hold(name) {
   lens(v.wide ? Math.max(v.fov, 2 * Math.atan(v.wide / camera.aspect) * 180 / Math.PI) : v.fov); camera.position.set(...v.from); camera.lookAt(at.set(...v.at));
 }
 function release() { cut = null; me.root.visible = true; }
+// Something that happens far from you, seen from where it happens: a list of cameras, each held until its `until()` is true. Then the view comes back to you.
+// from, at: the camera. `ear`: where the listening is done, so the people in the shot can be heard. The first use is the morning Mallika bolts (see morning()).
+let watch = null; const heard = new T.Vector3(), ears = { get pos() { return watch ? heard : pos; } };
+function witness() {
+  const v = watch[0]; if (cut !== v) { cut = v; keys.clear(); stick.set(0, 0); heard.set(...(v.ear || v.at)); }
+  vel = 0; me.actor.speed = 0; me.root.position.copy(pos); me.root.rotation.y = yaw; lens(v.fov); camera.position.set(...v.from); camera.lookAt(at.set(...v.at)); if (v.until()) { watch.shift(); if (!watch.length) watch = null; }
+}
 // The blue bench at the tea stall, facing the low table. Measured from tea() in world/village.py: both sit on it, turned a little towards each other.
 const BENCH = { y: 0.09, top: 0.4525, yaw: -0.17, me: [3.67, -3.32], pal: [2.86, -3.46], turn: 0.22 };
 const sit = () => {
@@ -159,20 +177,20 @@ function guide(shot) {
   arrowEl.style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(-y * 0.5 + 0.5) * innerHeight}px) rotate(${Math.atan2(-y, x)}rad)`;
 }
 const game = still ? null : await createGame({ pintu, pal, pos, tv: world.group.userData.tv, stand, sit, marker: { radius: marker.radius, set: (x, z) => marker.set(x, floor(x, z) ?? 0.05, z), hide: () => marker.hide() }, onLayout: layout, onMorning: morning }), map = game && createMap();
-window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot; if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(pos); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); chatter?.update(dt); converse?.update(dt); village(t, dt); composer.render(); };
+window.__step = (t, dt) => { time.value = t; game?.update(); const shot = game?.shot || (watch ? 'watch' : null); if (watch && !game?.shot) witness(); else if (shot) hold(shot); else { if (cut) release(); walk(dt); follow(dt); } hintEl?.classList.toggle('off', !!shot); marker.update(t); guide(shot); company(dt); map?.update({ pos, yaw: camYaw, friend: pal.pos, marker, shown: !shot, t }); aimSun(watch ? at : pos); /* the sun's shadows are drawn round whatever is being looked at */ me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); chatter?.update(dt); converse?.update(dt); village(t, dt); composer.render(); };
 //The villagers may speak whenever the story itself is not talking.
 const quietNow = () => !game.shot && !['PROBLEM', 'ASK', 'REACT', 'CLARIFY'].includes(game.state) && document.getElementById('veil').hidden;
-const chatter = game && await createChatter({ folk, you: { pos }, pal, visit, face: pintu.face, free: quietNow, event: () => crash.on || crash.due, now: () => ({ layout: laid, day: folk.day, rain: folk.rain, dry: folk.water === 'dry' }), cam: () => camYaw });
+const chatter = game && await createChatter({ folk, you: ears, pal, visit, face: pintu.face, free: quietNow, event: () => crash.on || crash.due, now: () => ({ layout: laid, day: folk.day, rain: folk.rain, dry: folk.water === 'dry' }), cam: () => camYaw });
 const converse = chatter && createConverse({ folk, pal, you: { pos }, game, chatter, free: quietNow, calm: () => !crash.on && !events.strike, now: () => ({ choice: game.save.choices[game.episode], layout: laid, day: folk.day, hour: folk.hour, crashed: !!crash.hit, dry: folk.water === 'dry', rain: folk.rain }) });
 if (chatter) crash.tell = water.tell = events.tell = strays.tell = name => chatter.scene(name);
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
 window.__clip = (t, dt) => {
-  if (!clipOn) { clipOn = true; pos.set(0.62, 0, 10.6); yaw = Math.PI; }
+  if (!clipOn) { clipOn = true; pos.set(O.x(0.62), 0, O.z(10.6)); yaw = Math.PI; }
   const go = 1.38 * (1 - ez(2.7, 3.2, t)); vel = go; pos.z -= go * dt; yaw = Math.PI + 0.62 * ez(2.5, 3.4, t); pos.y = floor(pos.x, pos.z) ?? 0.08; me.actor.speed = go > 0.05 ? go : 0; me.root.position.copy(pos); me.root.rotation.y = yaw; me.face.mood = t < 3.2 ? 'calm' : t < 4.6 ? 'surprised' : 'worried';
-  const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, 6.9], [-2.75, 1.55, 7.35], k), look = mixv([0.62, 1.15, Math.max(pos.z, 7.4)], [0.1, 1.22, 5.55], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
-  time.value = t + 2; company(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, 5)); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render();
+  const k = ez(1.9, 3.7, t), from = mixv([-1.7, 1.45, O.z(6.9)], [-2.75, 1.55, O.z(7.35)], k), look = mixv([0.62, 1.15, Math.max(pos.z, O.z(7.4))], [0.1, 1.22, O.z(5.55)], k); camera.position.set(...from); camera.fov = 42 - 2 * k; camera.updateProjectionMatrix(); camera.lookAt(new T.Vector3(...look)); camera.updateMatrixWorld();
+  time.value = t + 2; company(dt); if (t < 2.6) me.actor.aimLook.set(0.35 * Math.sin(t * 1.3), 0); aimSun(new T.Vector3(0, 0, O.z(5))); me.update(t, dt, camera); pintu.update(t + 3.1, dt, camera); composer.render();
 };
 const handle = { game, sky, water, places, events, wedding, visit, strays, chatter, converse, folk, villagers, village, crash, props, spray, morning, chairs, marker, layout, speed, me, pintu, pal, pos, camera, scene, stage, world, set: o => { if (o.yaw !== undefined) yaw = o.yaw; if (o.camYaw !== undefined) camYaw = o.camYaw; if (o.camDist) camDist = o.camDist; if (o.camPitch !== undefined) camPitch = o.camPitch; }, keys, floor };
 // ---- behind the loading screen: wait for every picture, build the shaders, draw the first frames, and choose how sharp to draw ----------------

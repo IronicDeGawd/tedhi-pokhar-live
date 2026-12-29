@@ -1,9 +1,10 @@
 // Kiran's wedding, on the evening of the third day: the canopy in front of Shivnath's house, the dancing, and the groom's car when it is stuck in the mud.
 // Which wedding it is, is decided in events.js: wed_good, wed_dry (no water), wed_split (two sides that will not eat together), wed_mud, and wed_late once the car is out.
 import * as T from 'three';
+import { H } from './layout.js';
 
-export const TENT = { x: -5.4, z: 0.95 }, CAR = { x: 1.2, from: 6.2, to: 3.1 }, HELP = { x: 1.85, z: 8.65 }; // where the car sticks and where it stops afterwards; HELP: the empty place behind it, yours
-const TABLE = { x: -5.3, z: 2.0 }, OTHER = { x: -5.3, z: -0.1 }, POTS = [[-3.5, -0.75], [-3.85, -0.8], [-4.2, -0.75], [-3.7, -1.08], [-4.05, -1.1]], EFFORT = 4; // seconds of your pushing that it takes
+export const TENT = H.at({ x: -5.4, z: 0.95 }), CAR = { x: H.x(1.2), from: H.z(6.2), to: H.z(3.1) }, HELP = H.at({ x: 1.85, z: 8.65 }); // where the car sticks and where it stops afterwards; HELP: the empty place behind it, yours
+const TABLE = H.at({ x: -5.3, z: 2.0 }), OTHER = H.at({ x: -5.3, z: -0.1 }), POTS = [[-3.5, -0.75], [-3.85, -0.8], [-4.2, -0.75], [-3.7, -1.08], [-4.05, -1.1]].map(p => H(...p)), EFFORT = 4; // seconds of your pushing that it takes
 const round = (x, z, r) => ({ x, z, r }), along = ({ x, z }) => [-0.36, 0, 0.36].map(d => round(x + d, z, 0.3));
 export const tentBlocks = [...[-2.1, 0, 2.1].flatMap(x => [-1.4, 1.4].map(z => round(TENT.x + x, TENT.z + z, 0.07))), ...[-0.95, 0.95].map(z => round(TENT.x + 2.72, TENT.z + z, 0.09)), ...[-0.6, 0, 0.6].map(z => round(TENT.x - 1.6, TENT.z + z, 0.48)), ...along(TABLE), ...POTS.map(([x, z]) => round(x, z, 0.17))];
 export const carBlocks = z => [-1.4, -0.7, 0, 0.65, 1.25].map(d => round(CAR.x, z + d, 0.72));

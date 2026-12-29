@@ -3,8 +3,9 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tex } from './world.js';
+import { O } from './layout.js';
 
-const COT = [-9.8, -4.6], RED =new T.Color('#b3261e'), BLUE = new T.Color('#1d4c9c'), M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(1, 1, 1), UP = new T.Vector3(0, 1, 0);
+const COT = O(-9.8, -4.6), RED =new T.Color('#b3261e'), BLUE = new T.Color('#1d4c9c'), M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(1, 1, 1), UP = new T.Vector3(0, 1, 0);
 
 // Every free spot on a grid whose ground height is in [lo, hi] metres, in reading order.
 function spots(floor, x0, x1, z0, z1, step, lo, hi) { const out = []; for (let z = z0; z <= z1 + 1e-6; z += step) for (let x = x0; x <= x1 + 1e-6; x += step) { const h = floor(x, z); if (h !== null && h >= lo && h <= hi) out.push([x, h, z]); } return out; }
@@ -18,7 +19,8 @@ export async function createChairs(scene, floor) {
   const cot = new T.Group(); cot.add(new T.Mesh(nodes.cot, new T.MeshStandardMaterial({ map: wood, color: new T.Color(0.20, 0.15, 0.10), roughness: 0.78 })), new T.Mesh(nodes.weave, new T.MeshStandardMaterial({ map: weave, color: new T.Color(0.46, 0.37, 0.24), roughness: 0.9, alphaTest: 0.5, side: T.DoubleSide })));
   for (const m of cot.children) m.castShadow = m.receiveShadow = true; scene.add(cot);
   const put = (m, i, [x, y, z], yaw) => { m.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(UP, yaw), S)); m.setColorAt(i, (i + Math.floor(i / 5)) % 2 ? BLUE : RED); blocks.push({ x, z, r: m === stacks ? 0.36 : 0.27 }); };
-  const verandah = () => [...spots(floor, -10.7, -8.6, -6.0, -4.4, 0.5, 0.45, 0.65), ...spots(floor, -8.1, -5.0, -6.0, -4.4, 0.5, 0.45, 0.65)]; // west end first, then along the front of the office
+  const office = (x0, x1, z0, z1, ...rest) => spots(floor, O.x(x0), O.x(x1), O.z(z0), O.z(z1), ...rest); // measured round the old crossing: see src/layout.js
+  const verandah = () => [...office(-10.7, -8.6, -6.0, -4.4, 0.5, 0.45, 0.65), ...office(-8.1, -5.0, -6.0, -4.4, 0.5, 0.45, 0.65)]; // west end first, then along the front of the office
   const LAYOUTS = {
     blocked: () => verandah().slice(0, 20).forEach((p, i) => put(stacks, i, p, 0.1 * Math.sin(i * 2.3))),
     slept: () => { // the same stacks, with a charpai squeezed in: west end, on the open floor in front of the office desk
@@ -30,9 +32,9 @@ export async function createChairs(scene, floor) {
       [...spots(floor, 3.4, 6.4, 2.9, 3.5, 0.55, -0.2, 0.2), ...spots(floor, 3.4, 4.5, 4.1, 7.9, 0.55, -0.2, 0.2)].sort((a, b) => near(a) - near(b)).slice(0, 20).forEach((p, i) => put(stacks, i, p, Math.PI + 0.1 * Math.sin(i * 1.7)));
     },
     meeting: () => { // rows facing the peepal platform, with the stacks nobody needed left at the side
-      spots(floor, -0.5, 2.5, -7.0, -2.2, 0.6, -0.2, 0.2).filter(p => Math.round((p[2] + 7.0) / 0.6) % 3 !== 2) // every third row left empty as an aisle
+      office(-0.5, 2.5, -7.0, -2.2, 0.6, -0.2, 0.2).filter(p => Math.round((p[2] - O.z(-7.0)) / 0.6) % 3 !== 2) // every third row left empty as an aisle
 .slice(0, 80).forEach((p, i) => put(singles, i, p, Math.PI + 0.12 * Math.sin(i * 3.1)));
-      spots(floor, -1.9, -1.3, -6.0, -4.2, 0.6, -0.2, 0.2).slice(0, 4).forEach((p, i) => put(stacks, i, p, 0.3 * i));
+      office(-1.9, -1.3, -6.0, -4.2, 0.6, -0.2, 0.2).slice(0, 4).forEach((p, i) => put(stacks, i, p, 0.3 * i));
     },
   };
   return {

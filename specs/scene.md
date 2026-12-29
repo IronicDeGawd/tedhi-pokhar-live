@@ -17,27 +17,30 @@ Metres. `x` is east, `y` is up, `z` is south. Ground is close to `y = 0`. A pers
 
 ## Places
 
-Positions are the centre of each place, as `(x, z)`.
+Positions are the centre of each place, as `(x, z)`. The village is about 160 m across. Its story buildings stand in three groups that are moved as blocks (`src/layout.js`): the bazaar at the chowk, the office 62 m to the north, and the pradhan's street to the south-west.
 
 | Place | Position | Used for |
 |---|---|---|
-| Crossing | (0, 0) | Middle of the village, brick lane runs north to south |
-| Player start | (0.75, 9.2), facing north | Nikhil walks in from the south |
-| Pintu's spot | (-0.55, 4.7) | First meeting |
-| Panchayat ghar | (-7.0, -6.6) | Office, verandah, notice board |
-| Nikhil's room | about (-9.5, -5.6) | West door of the verandah, the open one |
-| Handpump | (-3.1, -2.7) | Morning water, the line of pots, Episode 2 |
+| Chowk | (0, 0) | The crossing in the middle of the village: tea stall, tent house, temple, shops. The brick lane runs north to south through it |
+| Road | along z = -47 | The tarred road past the village, with the bus stop at (7.5, -50.6) |
+| Player start | (0.75, -52.8), facing north | Nikhil steps off the road in front of the office |
+| Pintu's spot | (-0.55, -57.3) | First meeting |
+| Panchayat ghar | (-7.0, -68.6) | Office, verandah, notice board. It stands on the village's edge, north of the road, with the water tank at (15.5, -66) |
+| Nikhil's room | about (-9.5, -67.6) | West door of the verandah, the open one |
+| Handpump | (-3.1, -64.7) | Morning water, the line of pots, Episode 2 |
+| School | (13.5, -33), faces west onto the lane | Primary school between the road and the chowk |
 | Tea stall | (5.1, -5.6) | Where the village's opinion is heard |
 | TV screen | (5.93, -6.36), 1.97 high | Switched off |
 | Tea stall marker | (5.0, -2.8) | Stepping in seats the player and Pintu on the blue bench for the talk. They get up here, with Pintu at (3.7, -2.8). The stall's own floor cannot be walked onto |
-| Peepal tree and platform | (0.9, -9.9) | Open meetings |
+| Peepal tree and platform | (0.9, -71.9) | Open meetings, beside the office |
 | Vegetable cart | (2.6, 3.35) | Dressing |
-| Tiled house | (-7.3, 6.9) | Neighbour |
-| Mallika's shed | (-11.2, 0.05), open to the east | Her home. She is bathed in front of it, at (-8.4, 0.4) |
+| The pradhan's house | (-41.3, 42.9) | Shivnath's tiled house in the mohalla, 55 m south-west of the chowk. The wedding is held in its street |
+| Mallika's shed | (-45.2, 36.05), open to the east | Her home, beside his house. She is bathed in front of it, at (-42.4, 36.4) |
 | Temple | (11, -1), open to the west | Savitri Devi prays here in the afternoon and rings the bell |
 | Repair corner | (-2.55, 10.9), against the lane wall | Raju mends a wheel here from 11 |
 | Gupta Tent House | (7.9, 7.0) | Rival's shop, chairs |
-| Pond | (-17.5, -9.0) | Episodes 3 and 5 |
+| Pond | (-66, 28) | Tedhi Pokhar itself, past the last houses on the west. Mallika grazes on its bank. Episodes 3 and 5 |
+| Houses | 40, along the lanes | Listed in `world/layout.py` with the lanes, trees and fields |
 | Fields | Edges of the map | Mustard, wheat, sugarcane |
 
 ## People
@@ -124,7 +127,7 @@ Cut to the conversation shot when the player is asked for a decision, and back t
 | When | What he does |
 |---|---|
 | Before they have met, under 6 m | Turns to face the player, who cannot come closer than 0.95 m |
-| Player steps into his marker at (0.62, 6.53) | Introduces himself, explains the problem, asks, and waits |
+| Player steps into his marker at (0.62, -55.47) | Introduces himself, explains the problem, asks, and waits |
 | After the first answer | Walks beside the player, 0.95 m to the nearer side |
 | Something is in the way | Follows the player's own footsteps until he can come alongside |
 | Player stops | Stops and turns to the player |
