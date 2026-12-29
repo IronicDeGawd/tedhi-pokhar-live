@@ -1,0 +1,196 @@
+{
+  "_note": "Example replies, per chapter and choice: 10 Hindi, 10 mixed, 5 English. null: replies that must stay unclear.",
+  "ep1": {
+    "return": [
+      "गुप्ता जी को वापस भेज दो", "कुर्सियाँ लौटा दो", "सब कुर्सियाँ टेंट हाउस वापस करवा दो", "इन्हें वापस ले जाओ", "गुप्ता जी से कहो अपनी कुर्सियाँ ले जाएँ",
+      "लौटा दीजिए सब", "ठेला बुलाओ और वापस भेजो", "कमरा खाली करो, कुर्सियाँ गुप्ता जी के यहाँ भेज दो", "वापस कर दो भाई", "ये कुर्सियाँ जिसकी हैं उसे लौटा दो",
+      "return कर दो गुप्ता जी को", "chairs वापस भेज दो", "tent house में वापस करवा दो", "इनको return कर दीजिए please", "सब chairs गुप्ता जी को back कर दो",
+      "room खाली करो, chairs लौटा दो", "send them back गुप्ता जी के पास", "वापस भेजो yaar, जगह नहीं है", "Gupta ji को call करो, chairs ले जाएँ", "return them, मुझे कमरा चाहिए",
+      "Send them back to Gupta ji", "Return the chairs", "Give them back to the tent house", "Please return all the chairs", "Get them out, send them back where they came from"
+    ],
+    "keep": [
+      "रहने दो", "रहने दीजिए, मैं सो जाऊँगा", "कोई बात नहीं, यहीं रखी रहें", "मैं एडजस्ट कर लूँगा", "छोड़ो, पड़ी रहने दो",
+      "जैसी हैं वैसी रहने दो", "मैं कुर्सियों के बीच सो जाऊँगा", "कुछ मत करो, चलेगा", "इन्हें मत हटाओ", "ठीक है, रहने दो, कोई दिक्कत नहीं",
+      "रहने दो, I will adjust", "no problem, यहीं रहने दो", "chairs को रहने दो", "leave it, मैं सो जाऊँगा", "कोई issue नहीं, रखी रहें",
+      "मैं manage कर लूँगा", "don't move them, चलेगा", "रहने दो yaar, कौन झंझट करे", "just leave them यहीं", "मुझे कोई problem नहीं, रहने दो",
+      "Leave them where they are", "It's fine, I'll sleep in the room", "Don't move them", "Let them stay, I'll manage", "No need to do anything, keep them here"
+    ],
+    "meeting": [
+      "बाहर लगा दो, सबको बुलाओ", "कुर्सियाँ बाहर लगाओ, बैठक करेंगे", "गाँव वालों को बुलाओ, खुली बैठक होगी", "पीपल के नीचे कुर्सियाँ लगवा दो", "सबको बिठाओ, बात करेंगे",
+      "बाहर सजा दो, पंचायत बुलाते हैं", "चौपाल लगाओ", "कुर्सियाँ बाहर निकालो और लोगों को बुलाओ", "आज ही सभा करते हैं", "बाहर रखो, गाँव वाले बैठेंगे",
+      "chairs बाहर लगाओ, meeting करते हैं", "open meeting रखो, सबको बुलाओ", "बाहर set कर दो, villagers को invite करो", "गाँव की meeting बुला लो", "let's use them for a meeting बाहर",
+      "सबको call करो, बैठक होगी", "बाहर arrange कर दो, सब आएँ", "meeting के लिए बाहर लगाओ", "public meeting करते हैं, chairs काम आएँगी", "बाहर लगाओ और announce कर दो",
+      "Put them outside and call everyone", "Let's hold an open meeting", "Set them up outside for the villagers", "Use the chairs for a village meeting", "Arrange them outside, we'll have a gathering"
+    ],
+    "null": [
+      "मौसम अच्छा है", "आप कौन हैं?", "कितनी कुर्सियाँ हैं?", "मुझे नहीं पता", "हा हा, क्या मज़ाक है",
+      "चाय मिलेगी?", "बाद में सोचते हैं", "what is your name?", "ये गुप्ता जी कौन हैं?", "hello hello, mic चल रहा है?",
+      "सोचने दो", "pizza order करो", "कल बताता हूँ", "What time is it?", "मुझे घर जाना है",
+      "अभी नहीं, बाद में देखेंगे", "थोड़ा टाइम दो", "कल सुबह तय करेंगे", "let me think about it", "I'll decide tomorrow",
+      "पहले शिवनाथ जी से पूछता हूँ"
+    ]
+  },
+  "ep2": {
+    "pump": [
+      "हैंडपंप ठीक करवाओ", "पहले पानी, फिर बाक़ी सब", "नल बनवा दो", "सारा पैसा हैंडपंप में लगा दो", "सुमन जी को काम दे दो",
+      "पानी सबसे ज़रूरी है", "मेहमान आएँगे तो पानी माँगेंगे, नल ठीक करो", "हैंडपंप में नया पाइप डलवाओ", "सड़क बाद में, पहले पानी", "सुमन से कहो अपना काम शुरू करे",
+      "handpump ठीक करवा दो", "पहले pump बनवाओ", "सारा money पानी पे लगाओ", "water ज़रूरी है, नल repair करो", "pump को priority दो",
+      "सुमन को call करो, pump ठीक करे", "road बाद में देखेंगे, पहले पानी", "नया pipe डलवा दो please", "पचास हज़ार pump में डाल दो", "हैंडपंप repair करवाइए",
+      "Fix the handpump", "Repair the pump first", "Spend it all on water", "Give the money to Suman for the pump", "Water comes first"
+    ],
+    "road": [
+      "सड़क बनवाओ", "सड़क ठीक करवा दीजिए", "गड्ढे भरवा दो", "बारात सड़क से आएगी, पहले सड़क", "राजू सही कह रहा है, सड़क बनाओ",
+      "सारा पैसा सड़क पर लगा दो", "रास्ता ठीक करो, गाड़ी फँस जाएगी", "पहले रास्ता, नल बाद में", "गाँव की सड़क बनवा दीजिए", "सड़क पर मिट्टी और गिट्टी डलवाओ",
+      "road बनवा दो", "पहले road ठीक करो", "road repair करवाओ, बारात आ रही है", "गड्ढे fill करवा दो", "सारा paisa road में लगाओ",
+      "guests road से आएँगे, वही बनाओ", "राजू वाला काम करो, road", "पचास हज़ार road पर खर्च करो", "रास्ता fix करो please", "pump छोड़ो, road बनाओ",
+      "Fix the road", "Repair the road first", "Spend the money on the road", "Fill the potholes", "The guests come by road, so do the road"
+    ],
+    "split": [
+      "आधा-आधा कर दो", "दोनों में बाँट दो", "पच्चीस-पच्चीस हज़ार दे दो", "थोड़ा नल पर, थोड़ा सड़क पर", "दोनों काम करवाओ",
+      "बराबर बाँट दीजिए", "आधा पानी को, आधा सड़क को", "दोनों को बराबर दे दो, झगड़ा नहीं होगा", "दोनों थोड़ा-थोड़ा कर दो", "पैसा दो हिस्सों में कर दो",
+      "fifty fifty कर दो", "half pump, half road", "दोनों में divide कर दो", "split कर दो दोनों में", "दोनों को equal दे दो",
+      "आधा road आधा pump", "both कर दो, आधा-आधा", "पैसा share कर दो दोनों काम में", "twenty five twenty five कर दो", "दोनों का काम start करवा दो",
+      "Split it", "Half and half", "Divide it between both", "Give each of them half", "Do both, share the money"
+    ],
+    "null": [
+      "कितना पैसा बचा है?", "शादी किसकी है?", "कल देखेंगे", "मुझे सोचने दो", "सुमन कौन है?",
+      "पानी पिला दो भाई", "let me think", "what do you suggest?", "पैसा लौटने दो", "तुम बताओ पिंटू"
+    ]
+  },
+  "ep3": {
+    "girdhari": [
+      "गिरधारी जी की शिकायत लिखो", "गुप्ता जी के ख़िलाफ़ लिखो", "रस्सी वाली शिकायत दर्ज करो", "गिरधारी सही कह रहे हैं, लिख लो", "गुप्ता जी के आदमी रस्सी ले गए, यही लिखो",
+      "गुप्ता जी पर शिकायत बनाओ", "रस्सी की चोरी लिखिए", "गिरधारी की बात रजिस्टर में डालो", "गुप्ता जी दोषी हैं", "टेंट हाउस के ख़िलाफ़ दर्ज करो",
+      "गिरधारी की complaint लिखो", "गुप्ता जी के against complaint दर्ज करो", "rope वाली complaint लिख लो", "गिरधारी जी is right, लिखो", "tent house वालों पर complaint करो",
+      "गुप्ता जी के नाम complaint बनाओ", "रस्सी वाला case लिखो", "गिरधारी जी का version लिख दो", "register में गुप्ता जी का नाम डालो", "Girdhari की complaint file कर दो",
+      "Write Girdhari's complaint", "File the complaint against Gupta ji", "Write down the one about the rope", "Girdhari is right, record it", "Blame Gupta's men"
+    ],
+    "gupta": [
+      "गुप्ता जी की शिकायत लिखो", "गिरधारी के ख़िलाफ़ लिखो", "जलेबी वाली शिकायत दर्ज करो", "गुप्ता जी सही कह रहे हैं", "भैंस को जलेबी खिलाई, यही लिखो",
+      "गिरधारी जी पर शिकायत बनाओ", "चाय की दुकान के ख़िलाफ़ लिखिए", "गुप्ता जी की बात रजिस्टर में लिखो", "गलती गिरधारी की है", "जलेबी किसने खिलाई, उसका नाम लिखो",
+      "गुप्ता जी की complaint लिखो", "गिरधारी के against complaint दर्ज करो", "जलेबी वाली complaint लिख लो", "Gupta ji is right, लिखो", "tea stall वाले पर complaint करो",
+      "गिरधारी जी के नाम complaint बनाओ", "जलेबी वाला case लिखो", "गुप्ता जी का version लिख दो", "register में गिरधारी का नाम डालो", "Gupta ji की complaint file कर दो",
+      "Write Gupta ji's complaint", "File the complaint against Girdhari", "Write down the one about the jalebi", "Gupta is right, record it", "Blame the tea stall"
+    ],
+    "search": [
+      "मैं ख़ुद ढूँढता हूँ", "रजिस्टर बंद करो, भैंस ढूँढो", "किसी की शिकायत मत लिखो, चलो ढूँढते हैं", "पहले मल्लिका को ढूँढो", "चलो सब मिलकर ढूँढते हैं",
+      "काग़ज़ छोड़ो, भैंस कहाँ है वो देखो", "मैं उसे लेने जा रहा हूँ", "तालाब की तरफ़ देखते हैं", "झगड़ा बाद में, पहले मल्लिका", "दोनों चुप रहो, मैं ढूँढने जाता हूँ",
+      "complaint छोड़ो, मैं search करता हूँ", "register बंद करो, चलो ढूँढें", "no complaint, पहले भैंस", "मैं खुद जाकर find करता हूँ", "चलो search party बनाते हैं",
+      "मल्लिका को ढूँढना important है", "paper work बाद में, चलो ढूँढते हैं", "किसी के against नहीं लिखूँगा, ढूँढो उसे", "let's go, मल्लिका को ढूँढते हैं", "buffalo को ढूँढो पहले",
+      "I'll look for her myself", "Close the register, let's find her", "No complaints, find the buffalo first", "Let's go and search for Mallika", "Forget the paper, where is she? Let's look"
+    ],
+    "null": [
+      "भैंस कितने साल की है?", "जलेबी मुझे भी चाहिए", "दोनों झूठ बोल रहे हैं", "बाद में आना", "मुझे क्या पता",
+      "who is Mallika?", "पुलिस को बुलाओ", "सोचने दो", "दोनों की लिख लो", "यह मेरा काम नहीं है"
+    ]
+  },
+  "ep4": {
+    "pay": [
+      "पहले तुम्हारी तनख़्वाह", "पिंटू को पैसे दो", "तुम अपने नौ हज़ार ले लो", "तनख़्वाह पहले, बिल बाद में", "गुप्ता जी रुक सकते हैं, तुम नहीं",
+      "पंचायत के पैसे से तुम्हारी तनख़्वाह दे देता हूँ", "तुमने काम किया है, पैसा तुम्हारा", "तुम्हारा बक़ाया आज ही दे दो", "पहले पिंटू", "बिल को छोड़ो, तुम पैसे रखो",
+      "तुम्हारी salary पहले", "पहले salary दो, bill बाद में", "Pintu को pay करो", "nine thousand तुम रख लो", "गुप्ता जी wait करेंगे, तुम लो",
+      "तुम्हारी payment पहले होगी", "salary clear कर दो आज", "पंचायत के पैसे से तुम्हें pay कर देते हैं", "bill later, पहले तुम", "तीन महीने की salary ले लो",
+      "Pay you first", "Your salary comes first", "Give Pintu his wages", "Gupta ji can wait, take your pay", "Use the panchayat's money for your salary"
+    ],
+    "bill": [
+      "पहले गुप्ता जी का बिल भरो", "गुप्ता जी को पैसे दे दो", "बिल चुका दो", "तनख़्वाह बाद में, पहले बिल", "गुप्ता जी का हिसाब ख़त्म करो",
+      "टेंट हाउस का उधार चुका दो", "नौ हज़ार गुप्ता जी को दे दो", "तुम थोड़ा रुक जाओ, बिल भरना है", "बिल भर दो, झगड़ा ख़त्म", "पहले उधारी चुकाओ",
+      "bill पहले भरो", "गुप्ता जी को pay कर दो", "पहले bill, salary बाद में", "tent house का bill clear करो", "Gupta ji का payment कर दो",
+      "nine thousand गुप्ता जी को दो", "तुम next month ले लेना, पहले bill", "bill settle कर दो", "Pintu थोड़ा wait करो, bill भरना है", "उनका hisaab clear कर दो",
+      "Pay Gupta ji's bill first", "Settle the bill", "Give the money to Gupta ji", "Your salary can wait, pay the bill", "Clear the tent house bill"
+    ],
+    "own": [
+      "मैं अपनी जेब से देता हूँ", "मेरे पैसे ले लो", "मैं दे देता हूँ, पंचायत का पैसा रहने दो", "यह लो, मेरी तरफ़ से", "अपनी तनख़्वाह से दे दूँगा",
+      "मैं ख़ुद दूँगा तुम्हें", "मेरे बटुए से ले लो", "पंचायत को छोड़ो, मैं देता हूँ", "मैं अपने पास से नौ हज़ार देता हूँ", "तुम्हारे पैसे मैं भर दूँगा",
+      "मैं अपनी pocket से देता हूँ", "मेरे personal पैसे ले लो", "मैं खुद pay कर देता हूँ", "from my side ले लो", "मेरी salary से ले लो",
+      "मैं अपने account से देता हूँ", "don't worry, मैं दे रहा हूँ", "अपने wallet से दे देता हूँ", "UPI करता हूँ अपने खाते से", "I will pay, मेरे पैसे से",
+      "I'll pay you myself", "Take it from my own pocket", "I'll give you my own money", "Let me pay you personally", "It's on me"
+    ],
+    "null": [
+      "हड़ताल ग़लत बात है", "कितने महीने हुए?", "काम पर वापस आ जाओ", "कल बात करते हैं", "मुझे क्यों नहीं बताया?",
+      "how much is left?", "माँ कैसी हैं?", "सोचकर बताता हूँ", "ज़िले से पैसा माँगो", "चलो चाय पीते हैं"
+    ]
+  },
+  "ep5": {
+    "hide": [
+      "सब बढ़िया बता दो", "बोल दो कोई दिक़्क़त नहीं है", "ताली बजाओ और जाने दो", "समस्या मत बताओ", "इज़्ज़त का सवाल है, सब ठीक बोलो",
+      "कह दो गाँव में सब अच्छा है", "टूटी चीज़ें छिपा दो", "शिवनाथ जी सही कह रहे हैं, तारीफ़ करो", "इनाम ले लेते हैं, चुप रहो", "उन्हें ख़ुश करके भेज दो",
+      "सब ठीक है बोल दो", "everything fine बता दो", "problems मत दिखाओ", "good impression बनाओ", "सब perfect बोल दो",
+      "prize चाहिए तो तारीफ़ करो", "problems hide कर दो", "उनको happy करके भेजो", "बोलो no problem", "सब badhiya है, यही बोलना है",
+      "Tell him everything is fine", "Hide the problems", "Say we have no problems", "Let's get the prize, praise the village", "Just make him happy and send him off"
+    ],
+    "show": [
+      "जो टूटा है वो दिखा दो", "सच बता दो", "सड़क और नल दिखाओ", "राजू सही कह रहा है, सब दिखाओ", "छिपाना नहीं है",
+      "गड्ढे दिखाओ उन्हें", "विधायक जी को असली हालत दिखाओ", "झूठ नहीं बोलेंगे", "उन्हें गाँव घुमाओ और दिक़्क़तें दिखाओ", "ख़राब चीज़ें सामने रख दो",
+      "truth बता दो", "problems दिखाओ उनको", "real condition दिखा दो", "राजू वाला idea ठीक है, दिखा दो", "broken चीज़ें दिखाओ",
+      "सब कुछ openly दिखा दो", "उनको road दिखाओ", "hide मत करो, दिखाओ", "honest रहो, सब दिखा दो", "MLA को गड्ढे show करो",
+      "Show him what's broken", "Tell him the truth", "Show him the problems", "Don't hide anything", "Take him to see the potholes"
+    ],
+    "savitri": [
+      "सावित्री जी को बोलने दो", "प्रधान जी ख़ुद बात करेंगी", "सावित्री जी बोलें", "वो प्रधान हैं, वही बोलेंगी", "उन्हें आगे करो",
+      "सावित्री देवी से कहो बात करें", "मैं नहीं, प्रधान जी बोलेंगी", "आज सावित्री जी की बारी है", "सावित्री जी को मौक़ा दो", "प्रधान जी को आगे आने दो",
+      "Savitri जी को बोलने दो", "pradhan जी को speak करने दो", "उनको chance दो", "सावित्री जी handle करेंगी", "she is the pradhan, वही बोलेंगी",
+      "सावित्री जी को lead करने दो", "let सावित्री जी talk", "प्रधान जी से बात कराओ directly", "mic सावित्री जी को दो", "वो decide करेंगी, वही बोलेंगी",
+      "Let Savitri Devi speak", "The pradhan should talk to him", "Let her do the talking", "Give Savitri ji the floor", "She's the pradhan, she should speak"
+    ],
+    "null": [
+      "विधायक जी कितने बजे आएँगे?", "मैं छुट्टी पर हूँ", "उनका नाम क्या है?", "गाड़ी कौन सी है?", "तुम ही बोल देना",
+      "I don't know", "सोचता हूँ", "नाश्ता तैयार है?", "उन्हें आने ही मत दो", "wait, let me think"
+    ]
+  },
+  "ep6": {
+    "pond": [
+      "सिक्का ढूँढो", "तालाब में उतरो", "सब मिलकर सिक्का निकालो", "सिक्का निकालो, फिर देखेंगे", "पानी में देखो, मिल जाएगा",
+      "पूरे गाँव को तालाब पर बुलाओ और ढूँढो", "वही सिक्का चाहिए, निकालो", "तालाब छान मारो", "चलो सब तालाब में", "सिक्का जैसे गिरा है वैसे ही ढूँढो",
+      "coin ढूँढो", "तालाब में search करो", "coin निकालो पानी से", "सब लोग pond में उतरो", "पहले coin find करो",
+      "same coin चाहिए, ढूँढो", "pond में देखो कहाँ गिरा", "सबको बुलाओ, coin ढूँढते हैं", "चलो तालाब में jump करो", "coin मिलेगा तो decide होगा",
+      "Find the coin", "Search the pond", "Get everyone into the water and look", "Look for the coin", "We need that coin, go in"
+    ],
+    "revote": [
+      "दोबारा वोट करवाओ", "फिर से मतदान करो", "वोट फिर से होगा", "चुनाव दोबारा कराओ", "एक बार और वोट डलवाओ",
+      "सिक्का छोड़ो, फिर से वोट", "सब दोबारा पर्ची डालें", "नया मतदान कराइए", "लोग फिर से चुनें", "गिनती नहीं, वोट ही दोबारा",
+      "फिर से voting करवाओ", "revote करो", "election दोबारा करो", "again vote करवा दो", "सिक्का छोड़ो, vote again",
+      "एक और round करो voting का", "fresh voting करवाओ", "सबसे फिर vote डलवाओ", "re-election कर दो", "public को फिर decide करने दो",
+      "Hold the vote again", "Do a revote", "Let them vote once more", "Run the election again", "Forget the coin, vote again"
+    ],
+    "share": [
+      "दोनों मिलकर काम करें", "दोनों को प्रधान बना दो", "आधा-आधा काम बाँट लें", "दोनों साथ में प्रधानी करें", "बराबर वोट हैं तो दोनों प्रधान",
+      "दोनों से कहो साथ काम करें", "एक दिन वो, एक दिन वो", "काम बाँट दो दोनों में", "झगड़ा नहीं, दोनों मिलकर", "दोनों की पंचायत बना दो",
+      "दोनों together काम करें", "दोनों को pradhan बना दो, share करें", "काम share कर लें", "both को बना दो", "power divide कर दो दोनों में",
+      "joint प्रधानी कर दो", "दोनों team बनकर काम करें", "fifty fifty प्रधान", "दोनों को साथ बैठाओ, share करेंगे", "co-pradhan बना दो",
+      "Let them share the job", "Make them both pradhan", "They should work together", "Split the work between them", "Two pradhans, why not"
+    ],
+    "null": [
+      "सिक्का किसका था?", "तुमने क्यों उछाला?", "मछली से पूछो", "मुझे तैरना नहीं आता", "कल देखते हैं",
+      "who won?", "नियम क्या कहता है?", "सोचने दो", "तुम पागल हो", "let me have my tea"
+    ]
+  },
+  "ep7": {
+    "leave": [
+      "मैं जाऊँगा", "तबादला मंज़ूर है", "मान लेता हूँ, चला जाता हूँ", "दस्तख़त कर देता हूँ, जा रहा हूँ", "मुझे जाना है",
+      "सामान बाँधो, मैं चलता हूँ", "ठीक है, मैं तबादला ले लेता हूँ", "अब जाने का समय है", "मैंने ही माँगा था, जाऊँगा", "अलविदा पिंटू, मैं जा रहा हूँ",
+      "मैं transfer accept करता हूँ", "transfer ले लेता हूँ", "ok मैं जा रहा हूँ", "sign कर देता हूँ, जाऊँगा", "मुझे city जाना है",
+      "I'm leaving, सामान pack करो", "transfer मंज़ूर है मुझे", "मैं leave कर रहा हूँ गाँव", "accept कर लो letter", "जाना ही better है",
+      "I accept the transfer", "I'll go", "I'm leaving", "I asked for it, so I'll take it", "Pack my things, I'm going"
+    ],
+    "tear": [
+      "चिट्ठी फाड़ दो", "मैं कहीं नहीं जा रहा", "फाड़ कर फेंक दो", "मैं यहीं रहूँगा", "इसे जला दो",
+      "चिट्ठी आई ही नहीं", "मुझे नहीं जाना, फाड़ो इसे", "यह गाँव मेरा है, मैं नहीं जाऊँगा", "चिट्ठी बकरी को खिला दो", "टुकड़े कर दो इसके",
+      "letter फाड़ दो", "मैं यहीं stay करूँगा", "transfer cancel, फाड़ दो", "मैं नहीं जा रहा, tear it", "letter को dustbin में डालो",
+      "भूल जाओ transfer, मैं यहीं हूँ", "letter मिला ही नहीं, ok?", "फाड़ दो यार, I'm staying", "no transfer, यहीं रहूँगा", "letter बकरी को दे दो",
+      "Tear it up", "I'm staying", "Throw the letter away", "I'm not going anywhere", "Rip it, I belong here"
+    ],
+    "month": [
+      "एक महीना और माँग लो", "एक महीने का समय चाहिए", "अभी नहीं, एक महीने बाद जाऊँगा", "लिख दो, काम बाक़ी है", "ज़िले से थोड़ा और समय माँगो",
+      "एक महीना रुक जाता हूँ", "जवाब लिखो, अगले महीने", "कुछ काम पूरे करने हैं, महीना भर दो", "एक महीने की मोहलत माँगो", "अभी एक महीना और रहूँगा",
+      "one month और माँगो", "एक month का time चाहिए", "extension माँग लो एक महीने का", "letter लिखो, one month more", "next month जाऊँगा, अभी नहीं",
+      "थोड़ा time और माँगो district से", "काम pending है, एक महीना दो", "एक महीने का extension", "reply कर दो, एक month बाद", "अभी एक महीना stay करूँगा",
+      "Ask for one more month", "I need another month", "Request a month's extension", "Tell them I'll go next month, there's work left", "Give me one more month here"
+    ],
+    "null": [
+      "चिट्ठी फिर से पढ़ो", "तुमने खोली क्यों?", "सीधी पोखर कहाँ है?", "मुझे सोचने दो", "कल बताऊँगा",
+      "what should I do?", "तुम क्या चाहते हो?", "कूलर चलता है वहाँ?", "मैंने कब लिखी थी?", "हा हा",
+      "थोड़ा रुको, सोचता हूँ", "अभी नहीं पता, कल पूछना", "let me sleep on it"
+    ]
+  }
+}
