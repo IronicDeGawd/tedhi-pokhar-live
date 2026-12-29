@@ -90,7 +90,8 @@ Speaking is the only way to answer, so nothing skips `/api/answer`.
 ```
 
 - Read `answers.decision.probabilities`, not `confidence`. Sarvam's `confidence` is rescaled and is lower than the real probability.
-- Accept when the top choice is at least 0.60 and leads by at least 0.20. Otherwise ask again. These two numbers need tuning on real replies.
+- Accept when the top choice is at least 0.80 and leads by at least 0.20. If it is a real choice at 0.30 or more, send it as `maybe` and Pintu asks whether that is what the player meant. Otherwise ask again.
+- The reply to Pintu's question is accepted at 0.60, because the player has already been asked twice.
 - `criteria` comes from the `means` field in the episode file.
 - The player's words go in `state` as quoted text. They are never added to `instructions`.
 - Each question accepts only `type`, `instructions` and `criteria`. Fields such as `temperature` return an error.
@@ -130,6 +131,7 @@ The response holds base64 audio in `audios`.
 | Pintu | `sunny` | 1.1 |
 | Gupta ji | `vijay` | 1.0 |
 | Girdhari | `anand` | 0.95 |
+| Raju | `mohit` | 1.15 |
 | Suman | `shreya` | 1.05 |
 | Kiran | `ishita` | 1.05 |
 

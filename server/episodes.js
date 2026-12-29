@@ -4,7 +4,8 @@ import { readFile, readdir } from 'node:fs/promises';
 const DIR = new URL('../public/episodes/', import.meta.url);
 const INSTRUCTIONS = 'Which decision did Nikhil make? The reply may be in Hindi, English or a mix. Choose unclear if he did not decide.';
 const UNCLEAR = 'He put the decision off until later, asked for time to think, asked a question, joked, refused, or said something else.';
-export const MIN_TOP = 0.6, MIN_LEAD = 0.2;
+// A first answer must score MIN_TOP. The reply to "is this what you meant?" needs less: he has already been asked twice.
+export const MIN_TOP = 0.8, MIN_CONFIRM = 0.6, MIN_LEAD = 0.2;
 
 export const validEpisode = id => typeof id === 'string' && /^ep\d+$/.test(id);
 
@@ -73,11 +74,11 @@ const rank = probabilities => !probabilities || typeof probabilities !== 'object
   : Object.entries(probabilities).filter(([, p]) => typeof p === 'number').sort((a, b) => b[1] - a[1]);
 
 // Top choice only if it is clearly ahead. Anything else, including unclear, is null.
-export function pickChoice(probabilities, ids) {
+export function pickChoice(probabilities, ids, min = MIN_TOP) {
   const ranked = rank(probabilities);
   if (!ranked.length) return null;
   const [[top, p], next] = ranked;
-  if (!ids.includes(top) || p < MIN_TOP || p - (next?.[1] ?? 0) < MIN_LEAD) return null;
+  if (!ids.includes(top) || p < min || p -(next?.[1] ?? 0) < MIN_LEAD) return null;
   return top;
 }
 
@@ -91,6 +92,6 @@ export function maybeChoice(probabilities, ids) {
 
 // The answer to a confirm question: yes gives that choice, no gives nothing, another option named clearly gives that one.
 export function pickConfirmed(probabilities, ids, id) {
-  const got = pickChoice(probabilities, [YES, NO, ...ids.filter(k => k !== id)]);
+  const got = pickChoice(probabilities, [YES, NO, ...ids.filter(k => k !== id)], MIN_CONFIRM);
   return got === YES ? id : got === NO ? null : got;
 }

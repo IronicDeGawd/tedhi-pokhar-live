@@ -50,13 +50,17 @@ test('a line must be short Hindi with no new names, numbers or questions', () =>
   assert.equal(badLine('क'.repeat(161), crash), 'too_long');
   assert.equal(badLine('Mallika भड़क गई।', crash), 'not_devanagari');
   assert.equal(badLine('ये कैसे हुआ?', crash), 'question');
-  assert.equal(badLine('ये कैसे हुआ?', { ...crash, kind: 'chat' }), null, 'chat may ask');
+  assert.equal(badLine('ये कैसे हुआ?', { ...crash, kind: 'chat' }), 'question', 'not in chat either');
   assert.equal(badLine('सावित्री देवी ने सब देखा।', crash), 'new_name');
   assert.equal(badLine('गिरधारी का बहुत नुकसान हुआ।', crash), null, 'the speaker may name himself');
   assert.equal(badLine('पाँच गिलास टूटे, 5 नहीं ३ थे।', crash), 'new_number');
   const chat = { who: 'pintu', kind: 'chat', heard: 'tell me about Raju' };
   assert.equal(badLine('राजू के बारे में मुझे नहीं पता।', chat), null, 'a name the player said in English');
   assert.equal(badLine('शिवनाथ से पूछिए।', chat), 'new_name');
+});
+
+test('everyone who can talk has a voice', () => {
+  for (const [who, voice] of Object.entries(VOICES)) assert.ok(voice?.[0] && voice[1] > 0, who);
 });
 
 test('quotes around the reply are taken off', () => {
