@@ -26,7 +26,7 @@ Positions are the centre of each place, as `(x, z)`.
 | Pintu's spot | (-0.55, 4.7) | First meeting |
 | Panchayat ghar | (-7.0, -6.6) | Office, verandah, notice board |
 | Nikhil's room | about (-9.5, -5.6) | West door of the verandah, the open one |
-| Handpump | (-3.1, -2.7) | Morning water, the line of pots, Episode 2 |
+| Handpump | (-3.1, -2.7) | Morning water, the line of pots, chapter 2 |
 | Tea stall | (5.1, -5.6) | Where the village's opinion is heard |
 | TV screen | (5.93, -6.36), 1.97 high | Switched off |
 | Tea stall marker | (5.0, -2.8) | Stepping in seats the player and Pintu on the blue bench for the talk. They get up here, with Pintu at (3.7, -2.8). The stall's own floor cannot be walked onto |
@@ -37,7 +37,7 @@ Positions are the centre of each place, as `(x, z)`.
 | Temple | (11, -1), open to the west | Savitri Devi prays here in the afternoon and rings the bell |
 | Repair corner | (-2.55, 10.9), against the lane wall | Raju mends a wheel here from 11 |
 | Gupta Tent House | (7.9, 7.0) | Rival's shop, chairs |
-| Pond | (-17.5, -9.0) | Episodes 3 and 5 |
+| Pond | (-17.5, -9.0) | Chapters 3 and 6 |
 | Fields | Edges of the map | Mustard, wheat, sugarcane |
 
 ## People
@@ -53,40 +53,61 @@ Positions are the centre of each place, as `(x, z)`.
 | Raju, 30s | Cyclist, carries the milk. Hot-headed, always late | Lives his day in the village, on his cycle. Speaks Hindi lines recorded with Bulbul |
 | Suman, 28 | Handpump mechanic | Comes to the pump after lunch when it coughs or runs dry. Speaks Hindi lines recorded with Bulbul |
 | Kiran, 23 | Shivnath's daughter, bride | Seen at her wedding. Speaks Hindi lines recorded with Bulbul |
-| The MLA, 50s | Visits before the elections | Seen on the fifth morning. Speaks Hindi lines recorded with Bulbul |
+| The MLA, 50s | Visits before the elections | Seen in chapter 5. Speaks Hindi lines recorded with Bulbul |
 | Mallika | Buffalo | Built, rigged. Bath, pond and back home each day. Can also charge |
 
 **The morning after Episode 1.** When the closing card is put away it is the next morning, and you stand west of the crossing. If the chairs were sent back or used for a meeting, Shivnath has been insulted: he scrubs Mallika roughly, she bolts, Raju swerves into the tea stall, and he and Girdhari argue over the glasses. The mess stays until the next day. If the chairs stayed, it is an ordinary morning. This is fixed for now; the village brain will decide it with facts and chance.
 
 The day runs from 6 in the morning to 10 at night, 20 seconds to the hour (`src/folk.js`). It is full daylight until half past 4, then sunset, then night with the tea stall lit (`src/sky.js`). It never rains on the first day, always on the second afternoon, and by chance after that; everyone but Mallika runs for a roof. Until Episode 1 is over it stays daytime.
 
-**The handpump** (`src/water.js`). Savitri Devi pumps every morning and walks home with a full pot on her head. The pump coughs on the second day and is dry from the third: pots stand in a line, and Girdhari and Gupta ji quarrel over whose was first. Suman, the mechanic, crouches at its foot after lunch on those days and says what is wrong with it, but she has no parts. Rain on a dry day brings the water back. Paying for the repair is a decision for the village brain, and is not built.
+**The handpump** (`src/water.js`). Savitri Devi pumps every morning and walks home with a full pot on her head. The pump coughs on the second day and is dry from the third: pots stand in a line, and Girdhari and Gupta ji quarrel over whose was first. Suman, the mechanic, crouches at its foot after lunch on those days and says what is wrong with it, but she has no parts. Rain on a dry day brings the water back. Chapter 2 decides what becomes of it: with a new pipe it never fails again, with half a pipe it coughs for good, and otherwise it goes on as above.
 
-**The days after** (`src/events.js`). What you did with the chairs decides what comes next. Until the village brain exists, the calendar is fixed:
+**The days after** (`src/events.js`). What you did with the chairs decides the ordinary days. Until the village brain exists, the calendar is fixed, in the story's days:
 
 | Day | You had the chairs moved | You let them stay |
 |---|---|---|
 | 2 | Two camps gossip about you at the tea stall | Gupta ji leaves his tent poles too |
 | 3 | Gupta ji brings a bill. Girdhari speaks up for you | Shivnath signs papers with your pen |
-| 4 | Pintu goes on strike. Then everyone shares pakoras | Savitri Devi says no in your name, and the poles go. Then pakoras |
+| 4 | Everyone shares pakoras, unless you have written down a complaint | Savitri Devi says no in your name, and the poles go. Then pakoras |
 | 5 | The power goes, and Girdhari tells a ghost story by lantern | The same |
 
-**The wedding** (`src/wedding.js`). On the third evening Kiran, Shivnath's daughter, gets married in front of his house. The canopy stands all that day. Which wedding it is depends on how the village feels about you:
+The choices of chapters 3 to 6 bring one more event a day or two later, which comes before the ordinary one:
+
+| Day | After | What you see |
+|---|---|---|
+| 5 | `ep3:girdhari` | Gupta ji collects votes at the tea stall |
+| 5 | `ep3:gupta` | Girdhari has run out of tea for you |
+| 5 | `ep3:search` | Savitri Devi reads a register without page three. In the evening both sides fill your plate |
+| 6 | `ep4:pay` | Gupta ji gives the panchayat no more credit |
+| 6 | `ep4:own` | Borrowers in front of the office |
+| 5, 6 | `ep4:bill` | Pintu does not tell you what is going on, until the seventh day |
+| 7 | `ep5:hide` | The village hears what the MLA was told |
+| 7 | `ep5:show` | The committee's report on the hole |
+| 7 | `ep5:savitri` | People queue for the pradhan, and Shivnath keeps order |
+| 8 | `ep6:pond` | Raju pays for his tea with the coin |
+| 8 | `ep6:revote` | Gupta ji looks for the one who did not vote for him |
+| 8 | `ep6:share` | Two pradhans, two orders about the same road |
+
+**The wedding** (`src/wedding.js`). On the third evening Kiran, Shivnath's daughter, gets married in front of his house. The canopy stands all that day. Which wedding it is depends on where the money went in chapter 2:
 
 | Wedding | When | What you see |
 |---|---|---|
-| Good | You let the chairs stay | Shivnath dances badly, the others clap. Stop beside him and you dance too, and so does Pintu |
-| No water | You held a village meeting | Shivnath and Gupta ji quarrel over empty pots |
-| Split | You sent the chairs back | Two tables, two sides, eating back to back |
-| Mud | Only when asked for: it needs a road broken by rain, which the village brain will track | The groom's car is stuck in the lane. Take the empty place behind it, and four seconds of your pushing get it out. Then everyone dances |
+| Good | The road was mended, and `peace` is 50 or more | Shivnath dances badly, the others clap. Stop beside him and you dance too, and so does Pintu |
+| No water | The road was mended, and `peace` is under 50 | Shivnath and Gupta ji quarrel over empty pots |
+| Split | The money was split | Two tables, two sides, eating back to back |
+| Mud | The pump was mended | The groom's car is stuck in the lane. Take the empty place behind it, and four seconds of your pushing get it out. Then everyone dances |
 
 Kiran is there at all of them: dancing beside her father, standing between the two who quarrel, or looking down the lane for the car. The groom is not seen.
 
-**The MLA's visit** (`src/mla.js`), on the fifth morning. If you kept the chairs, he climbs out and waves, and everyone claps and says all is well. If you sent them back, he climbs out and Raju shows him the road. If you held a meeting, he stays behind his dark windows and talks through the loudspeaker on the roof, until Savitri Devi knocks on the glass and speaks as the pradhan. The car waits and honks when someone stands in its way.
+**Mallika is missing** in chapter 3, from the night of the wedding. Her post is empty and Shivnath waits beside it. Look for her and she is at the pond. Write a complaint instead, and she walks home by herself at four.
 
-**What comes back.** If you sent the chairs away, Shivnath has to rent the same two hundred for the wedding on the third morning, and Gupta ji enjoys it. If the MLA was told that all is well, the village finds out the next evening, and nobody at the tea stall is pleased.
+**The strike** in chapter 4. Pintu stands with folded arms and does not walk with you until he has your answer.
 
-**The letter**, on the seventh morning. Savitri Devi reads out what the district has decided about you. The village's trust decides which letter it is: 60 or more and you stay, under 45 and you are transferred, in between the decision is put off. The transfer needs her signature, and her pen cannot be found, so the game goes on after all three.
+**The MLA's visit** (`src/mla.js`) in chapter 5. Say that all is well, and he climbs out and waves while everyone claps. Show him what is broken, and he climbs out and Raju shows him. Let Savitri Devi speak, and he stays behind his dark windows and talks through the loudspeaker on the roof, until she knocks on the glass and speaks as the pradhan. The car waits and honks when someone stands in its way.
+
+**What comes back from the chairs.** If you sent them away, Shivnath has to rent the same two hundred for the wedding on the third morning, and Gupta ji enjoys it.
+
+**The letter** in chapter 7. Savitri Devi reads out what has been decided about you, from the panchayat's step. There are four versions of that, and a fifth where only Pintu has come: see "Endings" in `game-loop.md`. The transfer needs her signature, and her pen cannot be found, so the game goes on after all of them.
 
 Later days repeat the good ones. Rain and the crash put an event on hold. Pintu tells you when something starts, and people speak once you are near. From day 4 Shivnath has stopped sulking.
 
@@ -112,10 +133,11 @@ Each character supports: stand, walk, sit, look at a point, talk with one hand m
 | Shot | Camera | Aimed at | Field of view |
 |---|---|---|---|
 | First conversation | (-2.75, 1.55, 7.35) | (0.1, 1.22, 5.55) | 40 |
+| Later conversations, anywhere | From the side, up to 3.3 m from between the two, on the sunny side if it is open, so that faces are lit. Over Nikhil's shoulder where neither side has 2 m | 1.17 m above the ground between them | 40, or 46 over the shoulder |
 | Tea stall conversation | (4.2, 1.5, 1.1) | (4.3, 1.2, -2.9) | 40 |
 | Village, establishing | (1.35, 1.55, 7.0) | (0.75, 1.9, -3.5) | 47 |
 
-On a phone held upright these two shots do not fit both people. There the camera looks over Nikhil's shoulder at Pintu instead.
+On a phone held upright the conversation shots do not fit both people. There the camera looks over Nikhil's shoulder at Pintu instead.
 
 Cut to the conversation shot when the player is asked for a decision, and back to the follow camera afterwards.
 
