@@ -15,7 +15,7 @@ const r = await pg.evaluate(() => {
     let low = 0; walk(from, mid, 14, () => { low = Math.min(low, G.pos.y); return false; }); out.sides.push({ a, low: +low.toFixed(2), end: +far().toFixed(1), y: +G.pos.y.toFixed(2) });
   }
   // speed: on the bank and in the water
-  const dry0 = [mid[0] + 13, mid[1] - 13], dry1 = [mid[0] + 20, mid[1] - 20]; walk(dry1, dry0, 0.8); const p0 = G.pos.clone(); G.keys.add('KeyW'); step(1); out.dry = Math.hypot(G.pos.x - p0.x, G.pos.z - p0.z); G.keys.clear();
+  const dry0 = [mid[0] + 13, mid[1] - 13], dry1 = [mid[0] + 20, mid[1] - 20]; walk(dry1, dry0, 0.8); const p0 = G.pos.clone(); G.keys.add('KeyW'); step(1); out.dry = Math.hypot(G.pos.x - p0.x, G.pos.z - p0.z); out.body = Math.hypot(G.me.root.position.x - G.pos.x, G.me.root.position.z - G.pos.z); G.keys.clear();
   const best = out.sides.filter(s => !s.shut).sort((x, y) => x.low - y.low)[0], ang = best.a * Math.PI / 4, from = [mid[0] + Math.sin(ang) * 13, mid[1] + Math.cos(ang) * 13];
   walk(from, mid, 20, () => G.pos.y < -0.6); out.inY = G.pos.y; const q0 = G.pos.clone(), deep = { x: G.pos.x, z: G.pos.z }; G.keys.add('KeyW'); step(1); out.wet = Math.hypot(G.pos.x - q0.x, G.pos.z - q0.z); G.keys.clear();
   G.keys.add('ShiftLeft'); G.keys.add('KeyW'); const q1 = G.pos.clone(); step(1); out.run = Math.hypot(G.pos.x - q1.x, G.pos.z - q1.z); G.keys.clear();
@@ -27,6 +27,7 @@ check(wetSides.length >= 3, `you can wade in from ${wetSides.length} of 8 sides 
 check(open.every(s => s.low >= -0.96), `nowhere deeper than the thigh: ${Math.min(...open.map(s => s.low))} m`);
 check(open.every(s => s.end > 1.5), `the middle is too deep: you are stopped ${Math.min(...open.map(s => s.end))} m from it`);
 check(r.inY < -0.6 && r.wet < r.dry * 0.75 && r.wet > r.dry * 0.3, `water slows you: ${r.dry.toFixed(2)} m a second on the bank, ${r.wet.toFixed(2)} in the pond`);
+check(r.dry > 1 && r.body < 0.05, `Nikhil's body walks with him: ${r.body.toFixed(2)} m from where he stands after ${r.dry.toFixed(2)} m`);
 check(r.run < r.dry * 1.1, `and nobody runs in it: ${r.run.toFixed(2)} m a second with Shift`);
 check(r.floorNow && r.back, 'you stand on the bed, and you can walk out again'); check(r.pal, 'Pintu stays on ground he can stand on');
 await b.close(); console.log(bad ? `${bad} FAILED` : 'all good'); process.exit(bad ? 1 : 0);
