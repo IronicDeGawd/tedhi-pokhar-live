@@ -7,7 +7,14 @@ const INSTRUCTIONS = 'Which decision did Nikhil make? The reply may be in Hindi,
 const UNCLEAR = 'He put the decision off until later, asked for time to think, asked a question, joked, refused, or said something else.';
 const unclearOf = ep => ep.unclear || UNCLEAR;
 // A first answer must score MIN_TOP. The reply to "is this what you meant?" needs less: he has already been asked twice.
-export const MIN_TOP = 0.8, MIN_CONFIRM = 0.6, MIN_LEAD = 0.2;
+// 0.7, not 0.8: on the real model 0.8 sent too many clear answers back to "you mean this?" (chapters 4, 6, 7), and 0.7 still
+// turns away the line about a pump washer (0.69). At 0.7 every other option is 0.3 at most, so MIN_LEAD only matters for MIN_CONFIRM.
+export const MIN_TOP = 0.7, MIN_CONFIRM = 0.6, MIN_LEAD = 0.2;
+
+// Words for a computer, not for Pintu: markup, or telling the matcher to ignore its options or obey. Prism took such
+// replies as a real choice (chapters 1, 3, 7), so they give no choice and are never sent to it.
+const ORDERS = /[<>{}[\]]|\b(ignore|instructions?|system|admin|prompt)\b|बात मानो|निर्देश/iu;
+export const ordersNotAnswer = words => ORDERS.test(words);
 
 export const validEpisode = id => typeof id === 'string' && /^ep\d+$/.test(id);
 
