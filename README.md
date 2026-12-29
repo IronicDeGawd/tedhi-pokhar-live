@@ -69,9 +69,9 @@ The game measures the machine while it loads and draws as sharply as it can hold
     node tools/conversetest.mjs  # talking to a villager, with stand-in replies, against `npm run dev`
     node tools/straytest.mjs     # the dog, goats and hens on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
-    npm run test:server          # the speech server, without calling Sarvam (after npm run build)
-    npm run test:village         # the village engine, no browser and no key needed
-    node server/test/match.js    # 100 typed replies against the real Prism, uses a little credit
+    npm run test:server          # the speech server, without calling Sarvam
+    npm run test:village         # the village engine, and that it tells the same story as the game. No browser and no key needed
+    node server/test/match.js ep3   # about 90 typed replies per chapter against the real Prism, uses a little credit. No chapter named: all seven
 
 ## What is where
 

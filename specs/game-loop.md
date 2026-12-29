@@ -143,10 +143,11 @@ From chapter 2 on, a file has these fields as well:
 | `marker` | The name of a place in `MARKS` (`src/story.js`), or `"pintu"` for wherever he is. Never coordinates |
 | `when` | `{ "day": 2, "hours": [9, 16] }`, in the story's days |
 | `recall` | One more line for the problem, by an earlier choice: `"ep1:keep": "…"`. The first one that fits is spoken |
+| `unclear` | What does not count as an answer in this chapter, in English for the matching model. It must not describe one of the choices |
 | `letter` | Chapter 7 only: the letter's text for a `good`, `mixed` or `bad` file |
 | `then`, in a choice | `goal`, `marker` and `event`: what to see on the same day, and where. The event is a name in `src/events.js`, its lines are in `talk.json` |
 
-`startLayout` and `layout` belong to the chairs and are only in chapter 1. What comes back on a later day is in `AFTER` in `src/story.js`.
+`startLayout` is only in chapter 1, where `layout` says how the chairs stand. From chapter 2 on, a choice's `layout` is the name of the fact it makes true: `village/rules.js` and `village/words.json` use the same one. What comes back on a later day is in `AFTER` in `src/story.js`, with an event file of the same name in `village/events/`.
 
 In `talk.json`, a scene called `mla_hide_pump` replaces `mla_hide` for someone who chose `pump` in chapter 2. A greeting with `"if": "ep3:search"` is only for someone who made that choice.
 
