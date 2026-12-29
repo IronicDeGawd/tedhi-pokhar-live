@@ -37,6 +37,7 @@ export async function createChairs(scene, floor) {
   };
   return {
     blocks,
+    one(i) { const own = mat.clone(); own.color.copy(i % 2 ? BLUE : RED); const m = new T.Mesh(ONE, own); m.castShadow = m.receiveShadow = true; return m; }, // a single chair for traces.js
     set(name) {
       blocks.length = 0; cot.visible = false; for (const m of [stacks, singles]) for (let i = 0; i < m.count; i++) m.setMatrixAt(i, M.makeScale(0, 0, 0)); // hide everything, then lay out
       (LAYOUTS[name] || LAYOUTS.blocked)(); for (const m of [stacks, singles]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }

@@ -16,6 +16,7 @@ export const broomTip = t => V(0.10 + 0.40 * Math.sin(t * 2.6), 0.03 + 0.05 * Ma
 const over = (c, a, b) => T.MathUtils.smoothstep(c, a, a + 0.06) * (1 - T.MathUtils.smoothstep(c, b, b + 0.06)); // 1 from a to b of a cycle
 export const fillAt = (t, seed = 0) => { const c = (t * 0.125 + seed * 0.37) % 1; return { round: over(c, 0.04, 0.16), tip: over(c, 0.32, 0.46), stamp: over(c, 0.58, 0.92), full: c > 0.13 && c < 0.38 }; }; // eight seconds: fetching earth from the side, tipping it out, treading it down
 export const payAt = (t, seed = 0) => ({ give: over((t * 0.16 + seed * 0.29) % 1, 0.55, 0.88) }); // counting, then holding it out
+export const tearAt = t => T.MathUtils.smoothstep((t * 0.24) % 1, 0.30, 0.44) * (1 - T.MathUtils.smoothstep((t * 0.24) % 1, 0.86, 1)); // how far the two halves of a letter are apart
 
 const BEAT = Math.PI / 0.7; // the drum strikes every 0.7 seconds: see band() in sounds.js
 
@@ -153,6 +154,8 @@ export const ACTS = {
   pay(A, t, k, seed = 0) {
     const { give } = payAt(t, seed), n = Math.max(0, Math.sin(t * 9)) * (1 - give), y = A.top * 0.66; bend(A, 0.12 * give * k); left(A, V(0.06, y, 0.30), k); right(A, V(0.0 - 0.06 * n, y + 0.05 + 0.02 * n, 0.33).lerp(V(-0.08, y + 0.02, 0.52), give), k); A.turn(A.b.head, (0.26 * (1 - give) - 0.02) * k, 0, 0);
   },
+  // Tearing a letter: held up to be read once more, then one hand goes up and away and the other down
+  tear(A, t, k) { const u = tearAt(t), y = A.top * 0.72; right(A, V(-0.05 - 0.15 * u, y + 0.10 * u, 0.36 - 0.02 * u), k); left(A, V(0.05 + 0.15 * u, y - 0.10 * u, 0.36 - 0.02 * u), k); A.turn(A.b.head, (0.22 - 0.10 * u) * k, 0, 0); A.turn(A.b.s1, -0.04 * u * k, 0, 0); },
   // Waiting in a line: a hand on the hip, the weight from foot to foot, and every few seconds a lean to the side to see why it does not move
   queue(A, t, k, seed = 0) {
     const s = Math.sin(t * 0.55 + seed * 1.7), side = seed % 2 < 1 ? 1 : -1, crane = T.MathUtils.smoothstep(Math.sin(t * 0.38 + seed * 2.1), 0.45, 0.75), sigh = T.MathUtils.smoothstep(Math.sin(t * 0.23 + seed), 0.85, 0.97); drop(A, A.hipH - 0.012 * k, 0); A.b.hips.position.addScaledVector(A.hipSide, 0.035 * s * k); plant(A, k, 0.12); A.turn(A.b.s1, 0.05 * crane * k, 0, -0.20 * crane * side * k); A.turn(A.b.s2, 0, 0, -0.10 * crane * side * k);

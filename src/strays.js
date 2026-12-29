@@ -50,6 +50,7 @@ export function createStrays({ scene, folk, floor, blocks, you, pal, sounds }) {
   }
   const strays = {
     all, tell() {}, get friend() { return friend; }, get chasing() { return chase > 0; }, get met() { return met; }, get fed() { return fed; },
+    visit(at) { for (const b of all) if (b.model === 'goat') { const home = at || STRAYS.find(S => S.id === b.id).home; if (home !== b.home) { b.home = home; b.far = at ? 1.6 : STRAYS.find(S => S.id === b.id).far; b.wait = 0; } } }, // the goats stay round another place, [x, z], or go home again
     pet(on) { petted = on; }, feed(x, z, s = 9) { grain.x = x; grain.z = z; fed = s; for (const b of all) if (b.model === 'hen') { b.fright = 0; b.path = null; b.ask = 0.15 * b.k; sounds.cluck(hear(b), false); } }, // used by interact.js
     async load(ready) { for (const S of STRAYS) { const a = await loadAnimal(S.model).catch(e => console.warn('animal', S.id, e)); if (a) { await ready(a); strays.add(S, a); } } },
     add(S, a) { const [hx, hz] = S.home, k = all.filter(o => o.model === S.model).length, x = hx + [0, 0.8, -0.7][k], z = hz + [0, 0.5, 0.6][k], b = { size: 1, ...S, a, k, pos: new T.Vector3(x, floor(x, z) ?? 0.05, z), yaw: rnd(0, 6), speed: 0, path: null, wait: rnd(1, 4), fright: 0, away: 0, late: 0, ask: 0, voice: 0, v: 0 }; if (a) { a.root.scale.setScalar(b.size); if (S.tint) a.root.traverse(o => { if (o.isMesh) o.material.color.set(S.tint); }); } all.push(b); return b; },
