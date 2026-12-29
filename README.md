@@ -138,7 +138,8 @@ The game measures the machine while it loads and draws as sharply as it can hold
     $B/blender/blender -b --python world/village.py -- $B/build/village.blend
     $B/blender/blender -b $B/build/village.blend --python world/nav.py
     $B/blender/blender -b $B/build/village.blend --python world/bake.py -- $B/build 3072 28 36
-    npx gltf-transform optimize $B/build/village_big.glb public/models/village.glb --compress meshopt --simplify false --join false --flatten false --palette false --instance false --prune-attributes false
+    node tools/lightpack.mjs $B/build/village_big.glb $B/build/village_lit.glb   # baked light as 16-bit numbers: a third off the file
+    npx gltf-transform optimize $B/build/village_lit.glb public/models/village.glb --compress meshopt --simplify false --join false --flatten false --palette false --instance false --prune-attributes false
     npm run dev & node tools/mappic.mjs
 
 To move or add a house, a lane or a tree, change `world/layout.py` and run these again. `ONLY=school,bus node world/signs.mjs` paints just the named signs. The last line takes the picture for the corner map. For a quick look, bake with `2048 10 10`: about three minutes instead of half an hour.
