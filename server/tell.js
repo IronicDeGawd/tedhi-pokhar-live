@@ -22,7 +22,7 @@ const ASK = {
   news: 'Tell Nikhil the news you heard.',
   why: 'Nikhil asks how the trouble began. Tell him the causes, in the order given.',
   chat: 'Answer what Nikhil said, only from what you know. If you do not know, say so.',
-  verdict: "Give the village's verdict on Nikhil's week, only from the facts.",
+  verdict: "Give the village's verdict on Nikhil's nine days here, only from the facts.",
 };
 
 const id = v => typeof v === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(v);

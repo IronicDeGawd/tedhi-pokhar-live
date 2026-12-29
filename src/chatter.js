@@ -2,11 +2,12 @@
 // Only one person speaks at a time. Every line is a stored recording (public/voice/), and it gets quieter with distance.
 import { speak, speakThis, prepare } from './speak.js';
 import { VOICE, talkLines } from './voices.js';
+import { holds } from './story.js';
 
 export const HEAR = 13, NEAR = 3; // metres: silent beyond the first, full loudness within the second
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
 export const loud = d => Math.min(1, Math.max(0, (HEAR - d) / (HEAR - NEAR))) ** 1.5;
-export const fits = (o, layout, day, rain = false, dry = false) => (o.rain || false) === rain && (o.dry || false) === (dry && !rain) && (!o.when || o.when.includes(layout)) && day >= (o.day || 1) && day <= (o.until || 1e9);
+export const fits = (o, layout, day, rain = false, dry = false, choices = {}) => holds(choices, o.if) && (o.rain || false) === rain && /* "if": an answer in an earlier chapter, "ep2:pump" */ (o.dry || false) === (dry && !rain) && (!o.when || o.when.includes(layout)) && day >= (o.day || 1) && day <= (o.until || 1e9);
 
 // folk: the villagers. you: { pos }. pal: Pintu's place in the world. visit: the MLA's car, which has a voice too. face: Pintu's face. free(): false while the story itself is talking. event(): true while something is happening, so nobody makes small talk. now(): { layout, day }. cam(): which way the camera looks
 export async function createChatter({ folk, you, pal, visit, face: his, free, event, now, cam }) {
@@ -16,15 +17,16 @@ export async function createChatter({ folk, you, pal, visit, face: his, free, ev
   const ears = () => { const p = at(who), dx = p.x - you.pos.x, dz = p.z - you.pos.z, d = Math.hypot(dx, dz) || 1, a = cam(); live?.place(loud(d), Math.max(-0.7, Math.min(0.7, (dx * Math.cos(a) - dz * Math.sin(a)) / d)) * Math.min(1, d / 2)); box.hidden = loud(d) < 0.06; };
   const quiet = () => { turn++; live?.stop(); live = null; if (who) { const f = who === 'pintu' ? his : folk.all.get(who)?.person?.face; if (f) f.voice = null; if (who === 'pintu') pal.ask = null; } who = folk.speaker = null; box.hidden = true; };
 
+  const hands = id => (id === 'pintu' ? pal.manner : folk.all.get(id)?.person?.actor?.manner); // the body that goes with the voice
   async function say(id, text, live105) { // live105: the voice of a line made just now, or null when it has none. Resolves when it has been said, or at once if someone else has taken over
     quiet(); const mine = turn, face = id === 'pintu' ? his : folk.all.get(id)?.person?.face; if (!at(id)) return; const [voice, pace, name] = VOICE[id]; who = folk.speaker = id;
-    const small = document.createElement('small'); small.textContent = id === 'mla' && !visit.outside ? `${name}, गाड़ी के अंदर से` : name; box.replaceChildren(text, small); ears(); if (id === 'pintu') pal.ask = 'say';
+    const small = document.createElement('small'); small.textContent = id === 'mla' && !visit.outside ? `${name}, गाड़ी के अंदर से` : name; box.replaceChildren(text, small); ears(); hands(id)?.says(text); if (id === 'pintu') pal.ask = 'say';
     try { const v = await (live105 === undefined ? speak(text, voice, pace, true) : speakThis(live105)); if (mine !== turn) return v.stop(); live = v; if (id === 'mla' && !visit.outside) v.horn(); ears(); if (face) face.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; await v.done; } catch { if (mine === turn) await wait(900 + text.length * 70); }
     if (mine === turn) quiet();
   }
   async function run(lines, gap = 250) { busy = true; const own = {}; run.own = own; for (let i = 0; i < 40 && (held || !free()) && run.own === own; i += held ? 0.1 : 1) await wait(100); /* it lets you finish talking to someone */ for (const [id, text] of lines) { if (run.own !== own || !free()) break; await say(id, text); await wait(gap); } if (run.own === own) { busy = false; rest = 7; } }
 
-  const list = (o, key) => o.filter(l => fits(l, now().layout, now().day, now().rain, now().dry)).sort((a, b) => (used.get(key(a)) || 0) - (used.get(key(b)) || 0))[0], mark = k => used.set(k, (used.get(k) || 0) + 1);
+  const list = (o, key) => o.filter(l => fits(l, now().layout, now().day, now().rain, now().dry, now().choices)).sort((a, b) => (used.get(key(a)) || 0) - (used.get(key(b)) || 0))[0], mark = k => used.set(k, (used.get(k) || 0) + 1);
   return {
     get speaker() { return who; }, talk,
     scene(name) { const l = talk.scenes[name]; if (!l) return; const mine = scene = {}; return run(l).finally(() => { if (scene === mine) scene = null; }); }, // an event speaks over any small talk

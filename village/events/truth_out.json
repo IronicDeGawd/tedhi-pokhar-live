@@ -1,0 +1,15 @@
+{
+  "id": "truth_out",
+  "day": 7,
+  "hour": 17,
+  "lasts": 2,
+  "context": "The village finds out that the MLA was told all is well. At the tea stall nobody is drinking tea.",
+  "problem": ["गाँव को पता चल गया है कि विधायक जी को सब बढ़िया बताया गया था।", "राजू और गिरधारी बहुत नाराज़ हैं।"],
+  "needs": { "facts": { "visit_praise": true } },
+  "chance": { "base": 1 },
+  "place": "stall",
+  "who": ["gupta", "shivnath", "girdhari", "raju"],
+  "sets": { "raju_anger": 0.4, "girdhari_anger": 0.7, "savitri_anger": 0.8 },
+  "show": [],
+  "tell": "गाँव को पता चल गया है कि विधायक जी को सब बढ़िया बताया गया था।"
+}

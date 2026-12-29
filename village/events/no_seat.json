@@ -1,0 +1,15 @@
+{
+  "id": "no_seat",
+  "day": 5,
+  "hour": 17,
+  "lasts": 2,
+  "context": "Girdhari is hurt by the complaint against him. He tells Nikhil that the tea is finished, in front of a full pot.",
+  "problem": ["गिरधारी कहते हैं कि चाय ख़त्म है।", "पर भगोना ऊपर तक भरा है।"],
+  "needs": { "facts": { "complaint_gupta": true } },
+  "chance": { "base": 1 },
+  "place": "stall",
+  "who": ["girdhari", "raju"],
+  "sets": {},
+  "show": [],
+  "tell": "गिरधारी ने कहा चाय ख़त्म है, और भगोना ऊपर तक भरा है।"
+}

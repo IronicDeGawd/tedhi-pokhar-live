@@ -27,7 +27,7 @@ export function createPlaces({ scene, props, floor, folk, sounds, you }) {
     count(b, A) { if (A.on < 0.6) return; held(ledger, A.b.lH, b, 0.10, 0.07); ledger.rotation.set(0.9, b.yaw, 0, 'YXZ'); },
   };
   return {
-    temple, hut, bell, wheel, get swing() { return swing; },
+    temple, hut, bell, wheel, get swing() { return swing; }, ring() { swing = 1; t = 0; sounds.bell(1); }, /* you, pulling it: see interact.js */
     update(dt) {
       t += dt; const by = id => { const b = folk.all.get(id); return b?.arrived && b.out ? b : null; }, prays = !!['savitri', 'shivnath'].map(by).find(b => b && b.place === 'mandir' && b.doing === 'pray');
       if (prays && !praying) { swing = 1; sounds.bell(Math.max(0, 1 - Math.hypot(you.pos.x - MANDIR.x, you.pos.z - MANDIR.z) / 24) ** 1.5); } praying = prays; swing *= Math.exp(-dt * 0.45); bell.rotation.z = 0.42 * swing * Math.sin(t * 5.2); // whoever comes to pray rings it once

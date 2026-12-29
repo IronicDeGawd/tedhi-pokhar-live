@@ -2,10 +2,10 @@
 // The game calls step() once a village hour, walks people to the `who` orders, and calls happen() for the event it shows.
 // Code decides what is true here; 105B only words it (server/tell.js).
 import { ROUTINES, PEOPLE, versionOf, orderAt } from './routines.js';
-import { RULES, TEMPER, FADE, DECISIONS, WITNESS } from './rules.js';
-import { EVENTS, BIG_DAYS } from './events/index.js';
+import { RULES, TEMPER, FADE, DECISIONS, WITNESS, PRESENT, LAST_DAY } from './rules.js';
+import { EVENTS, FIXED } from './events/index.js';
 
-const FIRST_HOUR = 6, LAST_HOUR = 21, LAST_DAY = 7;
+const FIRST_HOUR = 6, LAST_HOUR = 21;
 const IDS = Object.keys(ROUTINES);
 const BUSY = new Set(['sleep', 'walk', 'cycle', 'wash_buffalo', 'pump_water', 'count_chairs', 'pray', 'charge']); // too busy to pass on news (making tea is not)
 
@@ -75,7 +75,7 @@ export function createVillage({ seed = 1, saved } = {}) {
   // Numbers in sets/add are anger and the like: they grow by the amount times the villager's temper.
   function addFact(fact, amount, because) {
     const id = fact.split('_')[0], scaled = amount * (TEMPER[id] ?? 1);
-    setFact(fact, Math.min(1, Math.round(((s.facts[fact] || 0) + scaled) * 100) / 100), because);
+    setFact(fact, Math.max(0, Math.min(1, Math.round(((s.facts[fact] || 0) + scaled) * 100) / 100)), because); // a negative amount calms them down
     if (scaled > 0) s.fed[fact] = s.day;
   }
 
@@ -93,13 +93,15 @@ export function createVillage({ seed = 1, saved } = {}) {
     }
   }
 
-  // On a big day everyone comes to its place for its hours.
-  const gathering = () => BIG_DAYS.find(e => e.day === s.day && s.hour >= e.hour && s.hour < e.hour + e.lasts);
+  // What is fixed for this hour: a big day, or what an earlier choice brings back. Its people come to its place for its hours: everyone on a big day, otherwise its `who`.
+  const fixedNow = () => FIXED.find(e => e.day === s.day && s.hour >= e.hour && s.hour < e.hour + e.lasts && holds(e.needs, { s, who: {} }));
+  const gathering = () => !!fixedNow()?.big;
 
   function orders() {
-    const who = {}, big = gathering();
+    const who = {}, fixed = fixedNow();
     for (const id of IDS) {
-      const o = big && PEOPLE.includes(id) ? { place: big.place, doing: s.hour === big.hour ? 'walk' : 'sit', mood: 'calm' } : orderAt(id, versionOf(id, s.facts, s.weather), s.hour);
+      const called = fixed && (fixed.big ? PEOPLE.includes(id) : fixed.who.includes(id));
+      const o = called ? { place: fixed.place, doing: !fixed.big ? 'talk' : s.hour === fixed.hour ? 'walk' : 'sit', mood: 'calm' } : orderAt(id, versionOf(id, s.facts, s.weather), s.hour);
       if (s.facts[`${id}_anger`] >= 0.5 && o.doing !== 'sleep') o.mood = 'annoyed';
       if (s.saw[id] === `${s.day}:${s.hour - 1}` && o.doing !== 'sleep') o.mood = 'surprised';
       who[id] = o;
@@ -126,7 +128,7 @@ export function createVillage({ seed = 1, saved } = {}) {
   function gossip(who) {
     const news = [], awake = PEOPLE.filter(id => !BUSY.has(who[id].doing));
     for (const a of awake) for (const b of awake) {
-      if (a === b || who[a].place !== who[b].place) continue;
+      if (a === b || who[a].place !== who[b].place || s.facts[`${a}_quiet`]) continue; // someone who has gone quiet listens, but tells nobody
       const fact = s.known[a].findLast(f => truthy(s.facts[f]) && !s.known[b].includes(f));
       if (fact) news.push({ from: a, to: b, fact });
     }
@@ -148,7 +150,7 @@ export function createVillage({ seed = 1, saved } = {}) {
       if (s.happened.some(h => h.event === e.id) && !e.repeat) continue;
       if (!(e.who || []).every(id => who[id]?.place === e.place && who[id].doing !== 'sleep')) continue;
       if (e.hours && (s.hour < e.hours[0] || s.hour > e.hours[1])) continue;
-      if (e.big && (s.day !== e.day || s.hour !== e.hour)) continue;
+      if (e.day && (s.day !== e.day || s.hour !== e.hour)) continue;
       if (!e.big && gathering()) continue; // nothing else happens while the village is gathered
       if (!holds(e.needs, ctx)) continue;
       const c = chanceOf(e, ctx);
@@ -160,8 +162,8 @@ export function createVillage({ seed = 1, saved } = {}) {
   }
 
   function roll(possible) {
-    const big = possible.find(id => EVENTS[id].big);
-    if (big) return big;
+    const fixed = possible.find(id => EVENTS[id].day);
+    if (fixed) return fixed;
     const r = nextRandom(s), total = possible.reduce((t, id) => t + s.chances[id].chance, 0), scale = Math.max(1, total);
     let at = 0;
     for (const id of possible) if (r < (at += s.chances[id].chance / scale)) return id;
@@ -185,12 +187,12 @@ export function createVillage({ seed = 1, saved } = {}) {
   }
 
   return {
-    // The player's choice in an episode. Pintu is with you, so he knows it at once.
+    // The player's choice in an episode. Pintu is with you, so he knows it at once, and so does whoever is there when it shows.
     decide(ep, choice) {
       const fact = DECISIONS[ep]?.[choice];
       if (!fact) return;
       setFact(fact, true); setFact(`${ep}_choice`, choice);
-      for (const id of WITNESS) know(id, fact);
+      for (const id of [...WITNESS, ...(PRESENT[ep]?.[choice] || [])]) know(id, fact);
     },
     // The player did something and this villager saw it.
     saw(id, fact) {

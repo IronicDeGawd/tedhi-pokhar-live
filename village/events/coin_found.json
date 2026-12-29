@@ -1,0 +1,15 @@
+{
+  "id": "coin_found",
+  "day": 8,
+  "hour": 17,
+  "lasts": 2,
+  "context": "Raju had the coin from the pond all along. He has paid for his tea with it, and cannot remember which side was up.",
+  "problem": ["सिक्का मिल गया, वो राजू की जेब में था।", "राजू को याद नहीं कि चित था या पट।"],
+  "needs": { "facts": { "pond_searched": true } },
+  "chance": { "base": 1 },
+  "place": "stall",
+  "who": ["girdhari", "raju", "gupta", "shivnath"],
+  "sets": {},
+  "show": [],
+  "tell": "सिक्का मिल गया, राजू उसी से चाय पी चुका है।"
+}

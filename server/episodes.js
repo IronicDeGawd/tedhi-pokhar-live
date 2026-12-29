@@ -3,7 +3,9 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const DIR = new URL('../public/episodes/', import.meta.url);
 const INSTRUCTIONS = 'Which decision did Nikhil make? The reply may be in Hindi, English or a mix. Choose unclear if he did not decide.';
+// What counts as no answer. A chapter where refusing or asking for time IS a choice says it in its own words, in the `unclear` field of its file.
 const UNCLEAR = 'He put the decision off until later, asked for time to think, asked a question, joked, refused, or said something else.';
+const unclearOf = ep => ep.unclear || UNCLEAR;
 // A first answer must score MIN_TOP. The reply to "is this what you meant?" needs less: he has already been asked twice.
 export const MIN_TOP = 0.8, MIN_CONFIRM = 0.6, MIN_LEAD = 0.2;
 
@@ -22,7 +24,7 @@ export function loadEpisode(id) {
 // The player's words go into state as a quoted string, never into instructions or criteria.
 export function decisionRequest(ep, words, model) {
   const criteria = Object.fromEntries(Object.entries(ep.choices).map(([id, c]) => [id, c.means]));
-  criteria.unclear = UNCLEAR;
+  criteria.unclear = unclearOf(ep);
   return {
     model,
     state: `${ep.context} Nikhil replied: ${JSON.stringify(words)}`,
@@ -62,7 +64,7 @@ export function confirmRequest(ep, words, model, id) {
     [NO]: 'He said no, or that this is not what he meant, without naming another option.',
   };
   for (const [k, c] of Object.entries(ep.choices)) if (k !== id) criteria[k] = c.means;
-  criteria.unclear = UNCLEAR;
+  criteria.unclear = unclearOf(ep);
   return {
     model,
     state: `${ep.context} Nikhil was asked whether he meant: ${JSON.stringify(ep.choices[id].means)} He replied: ${JSON.stringify(words)}`,

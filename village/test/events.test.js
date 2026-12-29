@@ -6,17 +6,19 @@ import { RULES, DECISIONS } from '../rules.js';
 import { sentence } from '../../server/tell.js';
 
 const FIRST = ['crash', 'rain_chairs', 'rain_no_seats', 'pump_dry', 'mallika_missing', 'powercut', 'gupta_bill', 'shivnath_stops', 'goats_office', 'dog_adopts'];
-const PLACES = ['panchayat', 'stall', 'tent_house', 'shed', 'pump', 'pond', 'peepal', 'lane', 'fields', 'mandir'];
+const PLACES = ['panchayat', 'stall', 'tent_house', 'shed', 'pump', 'pond', 'peepal', 'lane', 'fields', 'mandir', 'home_shivnath']; // the wedding is in front of Shivnath's house
 const SHOW = ['cycle_down', 'glasses_broken', 'puddles', 'chairs_wet', 'pots_queue', 'shed_open', 'bulbs_off', 'door_shut', 'crowd_stall', 'files_chewed'];
 const IDS = ['pintu', 'shivnath', 'girdhari', 'gupta', 'savitri', 'raju', 'mallika', 'dog', 'goats', 'hens'];
 
 const BIG = ['wedding', 'mla_visit', 'verdict'];
+const LATER = ['campaign', 'no_seat', 'register', 'two_thanks', 'no_credit', 'lenders', 'truth_out', 'committee', 'queue', 'coin_found', 'sore_loser', 'two_orders'];
 
-test('the ten first events and the three big days, one file each, all listed', () => {
-  assert.deepEqual(Object.values(EVENTS).filter(e => !e.big).map(e => e.id).sort(), [...FIRST].sort());
-  assert.deepEqual(Object.values(EVENTS).filter(e => e.big).map(e => [e.id, e.day]), [['wedding', 3], ['mla_visit', 5], ['verdict', 7]]);
+test('the ten first events, the three big days and what the choices bring back, one file each, all listed', () => {
+  assert.deepEqual(Object.values(EVENTS).filter(e => !e.day).map(e => e.id).sort(), [...FIRST].sort());
+  assert.deepEqual(Object.values(EVENTS).filter(e => e.big).map(e => [e.id, e.day]), [['wedding', 3], ['mla_visit', 6], ['verdict', 9]]);
+  assert.deepEqual(Object.values(EVENTS).filter(e => e.day && !e.big).map(e => e.id), LATER);
   const files = readdirSync(new URL('../events/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => f.replace('.json', ''));
-  assert.deepEqual(files.sort(), [...FIRST, ...BIG].sort());
+  assert.deepEqual(files.sort(), [...FIRST, ...BIG, ...LATER].sort());
 });
 
 test('every event has the agreed fields with known values', () => {
@@ -44,5 +46,11 @@ test('every fact the village can make true has a sentence for /api/tell', () => 
 
 test('words.json holds no line the checks would refuse', () => {
   const w = JSON.parse(readFileSync(new URL('../words.json', import.meta.url), 'utf8'));
-  for (const s of [...Object.values(w.facts), ...Object.values(w.events)]) assert.ok(s.length <= 160, s);
+  for (const s of [...Object.values(w.facts), ...Object.values(w.events), ...Object.values(w.choices)]) assert.ok(s.length <= 160 && /^[\u0900-\u097F\s.,!'"\-–—…:;।॥]+$/u.test(s), s);
+});
+
+test('every choice of every chapter has a sentence, and no two chapters share a choice name', () => {
+  const w = JSON.parse(readFileSync(new URL('../words.json', import.meta.url), 'utf8')), all = Object.values(DECISIONS).flatMap(d => Object.keys(d));
+  assert.equal(new Set(all).size, all.length); // /api/tell gets the bare choice name
+  assert.deepEqual(Object.keys(w.choices).sort(), [...all].sort());
 });

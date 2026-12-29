@@ -4,9 +4,11 @@ You are Nikhil, a city graduate and the new secretary of a village panchayat. Pi
 
 **The loop:** walk, meet, hear the problem, answer, see what changed, hear the gossip, start the next problem.
 
+There are seven chapters. What happens in them, what each choice does later, and who the people are is in `story.md`.
+
 ## Principles
 
-- Code decides what happens. The episode is written in advance, and the days after it follow rules: the player's choices and the village's trust decide which events come. Models understand the player and give people their voices; they never invent story facts, choices, scores or consequences.
+- Code decides what happens. The episodes are written in advance, and the days around them follow rules: the player's choices and the scores decide which events come. Models understand the player and give people their voices; they never invent story facts, choices, scores or consequences.
 - Every answer leads to one of three written choices.
 - Every choice changes something the player can see in the village.
 - No choice pleases everyone. Pintu always has good news and bad news.
@@ -24,13 +26,19 @@ You are Nikhil, a city graduate and the new secretary of a village panchayat. Pi
 | `MATCH` | The reply is matched to a choice while the speaker thinks | A result arrives, or 8 seconds pass. On a failure, back to `ASK` |
 | `CLARIFY` | The speaker asks again in different words, for as long as it takes | Back to `ASK` |
 | `REACT` | The speaker reacts to the matched choice in one line, never a question, then says where to go next (`after`) | The lines end |
-| `CHANGE` | Scores and scene layout update, a marker lights in front of the tea stall | Player steps into the marker |
+| `CHANGE` | Scores and scene layout update. From chapter 2 on, a marker sends the player to see what the answer has done (`then`), and the people there speak. Then a marker lights in front of the tea stall | Player steps into the marker at the tea stall |
 | `GOSSIP` | Camera cuts to the tea stall. Pintu tells what people are saying: first the good, then the bad | The lines end, or the player skips them |
 | `SUMMARY` | One screen: what you chose, what changed, what went in your service file | Player continues |
-| `CARD` | What the village thinks of you so far: trust, money and peace, each as a bar and a sentence | Player walks on, or starts again |
-| `FREE` | The village lives on without a marker. A day passes in a little over five minutes, and each day brings its own events: see "The days after" in `scene.md` | It goes on for as long as the player likes |
+| `CARD` | What the village thinks of you so far: trust, money and peace, each as a bar and a sentence, and the name of the next chapter. After the last chapter, the whole service file | Player walks on, sleeps until the next morning, or starts again |
+| `FREE` | The village lives on without a marker. A day passes in a little over five minutes, and each day brings its own events: see "The days after" in `scene.md` | The next chapter's day and hour come: `ROAM`. After the last chapter it goes on for as long as the player likes |
 
-`CARD` closes the last finished episode. After it (or after `SUMMARY`, once there is a next episode), the next episode begins at `ROAM`. Episode 6 ends the game.
+**When a chapter starts.** Each episode file from the second on has a day and hours (`when`). Inside them its marker is lit. If the player lets the hours go by, the marker goes out and is there again the next day.
+
+**The story's day.** It is the village's day minus the days a due chapter was kept waiting (`late`). The wedding, the after-effects and the chapters follow the story's day, so nobody can miss them by wandering about. Weather follows the village's day.
+
+**The clock** stands still during the fixed shots, from `PROBLEM` to `REACT` and from `GOSSIP` to `CARD`.
+
+Chapter 7 ends the story, not the game.
 
 ## Scores
 
@@ -42,45 +50,47 @@ Three scores from 0 to 100. Each starts at 50.
 | `money` | What the panchayat can still do | Repairs fail | Options open up |
 | `peace` | Are the two camps talking | Fights during episodes | Rivals share the tea stall |
 
-**Service file:** each choice adds a plain office entry (`record`) and a mark of `good`, `mixed` or `bad`. The file decides what the transfer letter says in Episode 6.
+**Service file:** each choice adds a plain office entry (`record`) and a mark of `good`, `mixed` or `bad`. The file decides what the transfer letter says in chapter 7: the mark that appears most often wins, and a tie counts as mixed.
 
 Scores are shown as words on the summary screen ("The village trusts you a little more"), not as numbers. The closing card shows each score as a bar with a sentence: 45 or less is low, 55 or more is high.
 
 ## Choices
 
-Values are drafts to tune after playtesting.
+The episode files hold these values. They can be tuned after playtesting.
 
-| Episode | Choice | Trust | Money | Peace | File | Carries forward |
+| Chapter | Choice | Trust | Money | Peace | File | Carries forward |
 |---|---|---|---|---|---|---|
-| 1 The chairs | `return` Send them back to Gupta ji | +5 | 0 | -10 | mixed | Shivnath is cold in Episode 2 |
+| 1 The chairs | `return` Send them back to Gupta ji | +5 | 0 | -10 | mixed | Shivnath is insulted, and rents them again |
 | 1 | `keep` Say nothing and sleep between them | -10 | 0 | +5 | bad | Everyone thinks you can be pushed |
-| 1 | `meeting` Seat the whole village for an open meeting | +10 | -5 | -5 | good | Villagers speak up in Episode 2 |
-| 2 The last ₹50,000 | `pump` Repair the handpump | +10 | -15 | -5 | good | Wedding guests arrive on a broken road |
-| 2 | `road` Repair the road | -10 | -15 | +5 | mixed | No water during the wedding |
-| 2 | `split` Split the money | -5 | -15 | 0 | bad | Both jobs stop halfway |
-| 3 The missing buffalo | `girdhari` Write Girdhari's complaint | -5 | 0 | -10 | mixed | Gupta ji campaigns against you |
-| 3 | `gupta` Write Gupta ji's complaint | -5 | 0 | -10 | mixed | Girdhari stops saving you a seat |
-| 3 | `search` Refuse both and look for her | +10 | 0 | +10 | good | Both families owe you |
-| 4 The MLA's visit | `hide` Hide the problems | -15 | +10 | 0 | good | The village finds out in Episode 6 |
-| 4 | `show` Show them on camera | +10 | -5 | -5 | bad | The MLA remembers your name |
-| 4 | `savitri` Give Savitri Devi the mic | +10 | 0 | +5 | mixed | She stands on her own in Episode 5 |
-| 5 The coin | `pond` Search the pond | 0 | -5 | +5 | mixed | The whole village gets wet together |
-| 5 | `revote` Hold the vote again | +5 | -10 | -10 | good | A clear winner and a sore loser |
-| 5 | `share` Ask them to share the work | +5 | 0 | +10 | bad | Two pradhans, one chair |
+| 1 | `meeting` Seat the whole village for an open meeting | +10 | -5 | -5 | good | Everyone has an opinion |
+| 2 The last ₹50,000 | `pump` Repair the handpump | +10 | -15 | -5 | good | The groom's car sticks in the mud |
+| 2 | `road` Repair the road | -10 | -15 | +5 | mixed | No water at the wedding, unless `peace` is 50 or more |
+| 2 | `split` Split the money | -5 | -15 | 0 | bad | Both jobs stop halfway, and so does the wedding dinner |
+| 3 Mallika is missing | `girdhari` Write Girdhari's complaint | -5 | 0 | -10 | mixed | Gupta ji campaigns against you |
+| 3 | `gupta` Write Gupta ji's complaint | -5 | 0 | -10 | mixed | Girdhari has run out of tea for you |
+| 3 | `search` Refuse both and look for her | +10 | 0 | +10 | bad | Both sides owe you. The goats ate the register |
+| 4 Pintu's strike | `pay` Pay Pintu | +5 | -10 | -5 | good | No more credit for the panchayat |
+| 4 | `bill` Pay Gupta ji | -5 | -10 | +10 | mixed | Pintu tells you nothing for a day |
+| 4 | `own` Pay from your own pocket | +10 | 0 | -5 | bad | Borrowers at your door |
+| 5 The MLA's visit | `hide` Say all is well | -15 | +10 | 0 | good | The village finds out the next evening |
+| 5 | `show` Show him what is broken | +10 | -5 | -5 | bad | A committee, and he remembers your name |
+| 5 | `savitri` Let Savitri Devi speak | +10 | 0 | +5 | mixed | She does her own work |
+| 6 The coin | `pond` Search the pond | 0 | -5 | +5 | mixed | The whole village gets wet together |
+| 6 | `revote` Hold the vote again | +5 | -10 | -10 | good | A clear winner and a sore loser |
+| 6 | `share` Ask them to share the work | +5 | 0 | +10 | bad | Two pradhans, one chair |
 
-Episode 6 has no score change. The choice is `leave`, `tear` or `month`, and the scores and service file decide which version of each ending plays.
+Chapter 7 has no score change. The choice is `leave`, `tear` or `month`.
 
 ## Endings
 
-| Condition | Effect in Episode 6 |
-|---|---|
-| File mostly `good` | The transfer is approved to a city office |
-| File mostly `mixed` | The transfer is "under consideration" |
-| File mostly `bad` | The transfer is refused, with the entries attached |
-| `trust` 65 or more | The village comes to see you off |
-| `trust` 35 or less | Only Pintu comes |
-| `peace` 65 or more | Shivnath and Gupta ji arrive together |
-| `money` 35 or less | The farewell tea is on your own account |
+| Choice | Condition | Ending |
+|---|---|---|
+| `leave` | `trust` under 45 | `end_alone`: only Pintu comes, and the bus has gone |
+| `leave` | File mostly `good` | `end_city`: a city office, if the pradhan finds her pen |
+| `leave` | Otherwise | `end_transfer`: Seedhi Pokhar, if the pradhan finds her pen |
+| `tear` | `trust` 60 or more | `end_stay`: the village has asked to keep you |
+| `tear` | Otherwise | `end_split`: the decision is put off |
+| `month` | Always | `end_split` |
 
 ## Episode data
 
@@ -126,6 +136,21 @@ Each episode is one JSON file, so writing does not need code changes.
 
 `keep` and `meeting` have the same fields; the full text is in `public/episodes/ep1.json`. The `bulletin` fields there belong to the TV news, which is switched off.
 
+From chapter 2 on, a file has these fields as well:
+
+| Field | Meaning |
+|---|---|
+| `marker` | The name of a place in `MARKS` (`src/story.js`), or `"pintu"` for wherever he is. Never coordinates |
+| `when` | `{ "day": 2, "hours": [9, 16] }`, in the story's days |
+| `recall` | One more line for the problem, by an earlier choice: `"ep1:keep": "…"`. The first one that fits is spoken |
+| `unclear` | What does not count as an answer in this chapter, in English for the matching model. It must not describe one of the choices |
+| `letter` | Chapter 7 only: the letter's text for a `good`, `mixed` or `bad` file |
+| `then`, in a choice | `goal`, `marker` and `event`: what to see on the same day, and where. The event is a name in `src/events.js`, its lines are in `talk.json` |
+
+`startLayout` is only in chapter 1, where `layout` says how the chairs stand. From chapter 2 on, a choice's `layout` is the name of the fact it makes true: `village/rules.js` and `village/words.json` use the same one. What comes back on a later day is in `AFTER` in `src/story.js`, with an event file of the same name in `village/events/`.
+
+In `talk.json`, a scene called `mla_hide_pump` replaces `mla_hide` for someone who chose `pump` in chapter 2. A greeting with `"if": "ep3:search"` is only for someone who made that choice.
+
 `gossip` is the village's reaction in Pintu's words, good news first.
 
 `means` is written for the matching model, in English. It describes intent, not exact words.
@@ -140,7 +165,7 @@ Each episode is one JSON file, so writing does not need code changes.
 
 ## Saving
 
-Save after `CHANGE` and after `CARD`, in the browser: episode, scores, choices made, service file, scene layouts and language. If saving is blocked, the game continues for that session. With a save, the title screen offers "Continue" and "Start again".
+Save after `CHANGE`, after `CARD` and every night, in the browser: episode, scores, choices made, service file, chair layout, the day and hour, and how many days the story is late. A chapter that was only offered is offered again. If saving is blocked, the game continues for that session. With a save, the title screen offers "Continue" and "Start again".
 
 ## Title screen
 
@@ -158,11 +183,13 @@ The loading picture stays up and its progress bar gives way to the buttons. Noth
 2. The four chair layouts, and Pintu walking along
 3. Speech in, matching and voices, as described in `sarvam-integration.md`
 4. Shivnath and Gupta ji in Episode 1
-5. Episode 2
+5. Chapters 2 to 7, as data and rules
+6. The places, props and movements listed at the end of `story.md`
 
 ## Done when
 
 - A new player finishes Episode 1 without help in under 4 minutes.
+- `node tools/storytest.mjs` and `node tools/chaptertest.mjs` pass: every choice of every chapter can be made, seen and remembered.
 - All three choices can be reached by speaking, on a laptop and on a phone.
 - Each choice shows a different scene, gossip and summary.
 - Refusing the microphone or losing the network is explained in one line, and the player can try again at once.
