@@ -1,6 +1,7 @@
 // The village's own stories after the first one: money, saying yes too often, gossip, and good days.
 // The village brain will decide what happens when. Until that exists, eventAt() below is the calendar. `events.fixed` = a name (or '' for none) overrides it.
 import { GUESTS } from './folk.js';
+import { O, H } from './layout.js';
 
 const p = (place, doing, mood) => ({ place, doing, mood });
 const PARTY = { shivnath: p('wed_dance', 'dance', 'warm'), raju: p('wed_dance', 'dance', 'warm'), gupta: p('wed_clap', 'clap', 'warm'), savitri: p('wed_clap', 'clap', 'warm'), girdhari: p('wed_clap', 'clap', 'warm'), kiran: p('wed_kiran', 'dance', 'warm') };
@@ -37,6 +38,8 @@ export const EVENTS = {
   pakora: { hours: [17, 19], at: [5.6, 0.2], who: { shivnath: p('feast', 'feast', 'warm'), gupta: p('feast', 'feast', 'warm'), girdhari: p('feast', 'feast', 'warm'), raju: p('feast', 'feast', 'warm') } },
   ghost: { hours: [19.3, 20.8], at: [5.6, 0.2], who: { girdhari: p('feast', 'talk', 'doubtful'), raju: p('feast', 'huddle', 'worried'), gupta: p('feast', 'huddle', 'surprised') } },
 };
+// `at` is written as measured round the old crossing. What happens at the office, at the wedding and round the MLA's car is moved to where those stand now (src/layout.js)
+for (const [n, E] of Object.entries(EVENTS)) { const to = /^(bill|poles|pen|no|end_|mla_)/.test(n) ? O : n.startsWith('wed_') ? H : null; if (to && E.at) E.at = to(...E.at); }
 const CALENDAR = { insulted: { 2: ['camps'], 3: ['bill', 'defend'], 4: ['strike', 'pakora'], 5: ['ghost'] }, kept: { 2: ['poles'], 3: ['pen'], 4: ['no', 'pakora'], 5: ['ghost'] } }, LATER = [['pakora'], ['ghost'], []];
 export const WEDDING = 3; // the day of it. Which one: keep the chairs and all goes well; hold the meeting and the pump is remembered; send the chairs back and the village sits on two sides
 const wed = (hour, layout) => { const n = { slept: 'wed_good', meeting: 'wed_dry' }[layout] || 'wed_split'; return hour >= EVENTS[n].hours[0] && hour < EVENTS[n].hours[1] ? n : null; }; // wed_mud needs a road broken by rain, which only the village brain keeps track of
@@ -49,7 +52,7 @@ export function eventAt(day, hour, layout, trust = 50) { // the name of what is 
 }
 export const polesAt = (day, hour, layout) => layout === 'slept' && (day === 3 || (day === 2 && hour >= 9.8) || (day === 4 && hour < 11.8)); // while Gupta ji's poles lie at the panchayat
 
-export const FEAST = { x: 5.6, z: 0.2 }, POLES = { x: -8.4, z: -2.75 };
+export const FEAST = { x: 5.6, z: 0.2 }, POLES = O.at({ x: -8.4, z: -2.75 }), WAIT = 150; // WAIT: the most seconds an event holds the hour back for late-comers
 const poleBlocks = [-0.9, -0.3, 0.3, 0.9].map(d => ({ x: POLES.x + d, z: POLES.z, r: 0.14 })), crateBlock = { ...FEAST, r: 0.28 };
 
 export function createEvents({ scene, props, floor, folk, sky, you, wedding, visit }) {
@@ -65,8 +68,10 @@ export function createEvents({ scene, props, floor, folk, sky, you, wedding, vis
       if (free && folk.day >= FORGIVEN) folk.upset = false;
       const bamboo = free && (events.fixed !== null ? ['poles', 'pen'].includes(now) : polesAt(folk.day, folk.hour, layout)); poles.visible = bamboo; block(poleBlocks, bamboo);
       snack.visible = now === 'pakora'; lantern.visible = now === 'ghost'; block([crateBlock], snack.visible || lantern.visible); sky.cut(lantern.visible ? lantern.position : null);
-      if (!now) return; if (since > 1.5) once(`call_${now}`); const E = EVENTS[now]; if (!E.at || since < 9 || (now.startsWith('mla_') && !visit?.ready(now))) return; // Pintu finishes first, and the car has to be there
-      if (Math.hypot(you.pos.x - E.at[0], you.pos.z - E.at[1]) < 7.5 && Object.keys(E.who).every(id => { const b = folk.all.get(id); return b ? b.arrived && b.out : GUESTS.includes(id); })) once(now === 'bill' ? `bill_${layout === 'meeting' ? 'meeting' : 'returned'}` : now);
+      if (!now) return; if (since > 1.5) once(`call_${now}`); const E = EVENTS[now], here = Object.keys(E.who).every(id => { const b = folk.all.get(id); return b ? b.arrived && b.out : GUESTS.includes(id); });
+      if (!here && events.fixed === null && since < WAIT) folk.hour = Math.min(folk.hour, Math.max(E.hours[0] + 0.05, E.hours[1] - 1.2)); // the hour waits for people who are still on their way: the village takes a minute or two to cross
+      if (!E.at || since < 9 || (now.startsWith('mla_') && !visit?.ready(now))) return; // Pintu finishes first, and the car has to be there
+      if (Math.hypot(you.pos.x - E.at[0], you.pos.z - E.at[1]) < 7.5 && here) once(now === 'bill' ? `bill_${layout === 'meeting' ? 'meeting' : 'returned'}` : now);
     },
   };
   const once = name => { if (!told.has(name)) { told.add(name); events.tell(name); } };

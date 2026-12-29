@@ -1,7 +1,7 @@
 // What the hour and the weather look like. The daytime look is the one the village was made in; dusk, night and rain are blended over it.
 // The numbers live in LOOK (world.js), which every surface, the haze, the sky and the pond read.
 import * as T from 'three';
-import { LOOK, FOG, NOISE_RAIN, time } from './world.js';
+import { LOOK, FOG, NOISE_RAIN, ROOFS, time } from './world.js';
 
 export const LOOKS = {
   day: { sun: [1, 0.74, 0.47], power: 4.7, amb: [1, 1, 1], env: 1, fog: [0.66, 0.60, 0.485], thick: 0.0112, low: [0.62, 0.55, 0.42], high: [0.30, 0.44, 0.60], zen: [0.27, 0.43, 0.62], disc: 1, stars: 0, lamp: 0 },
@@ -31,9 +31,9 @@ export function createSky({ stage, world, lamps, solid = [] }) { // lamps: where
   const glow = []; world.traverse(o => { if (o.isMesh && o.name === 'glow') glow.push(o.material); });
 
   // How high the first roof is over every spot, seen once from above. It keeps the ground dry and the rain out under roofs.
-  const R = 28, map = new T.WebGLRenderTarget(512, 512, { type: T.HalfFloatType, magFilter: T.LinearFilter, minFilter: T.LinearFilter }), cam = new T.OrthographicCamera(-R, R, R, -R, 1, 60);
+  const R = ROOFS.half, map = new T.WebGLRenderTarget(1024, 1024, { type: T.HalfFloatType, magFilter: T.LinearFilter, minFilter: T.LinearFilter }), cam = new T.OrthographicCamera(-R, R, R, -R, 1, 60);
   function roofs() {
-    cam.position.set(0, 40, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); const S = new T.Scene(), list = []; for (const g of [world.children[0], ...solid]) g.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !/^(glow|glass|sign_)/.test(o.name)) list.push(o); });
+    cam.position.set(ROOFS.x, 40, ROOFS.z); cam.up.set(0, 0, -1); cam.lookAt(ROOFS.x, 0, ROOFS.z); cam.updateMatrixWorld(); const S = new T.Scene(), list = []; for (const g of [world.children[0], ...solid]) g.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !/^(glow|glass|sign_)/.test(o.name)) list.push(o); });
     S.children = list; S.matrixWorldAutoUpdate = false; S.overrideMaterial = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying float y; void main(){ vec4 w=modelMatrix*vec4(position,1.); y=w.y; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: 'varying float y; void main(){ gl_FragColor=vec4(y,0.,0.,1.); }' });
     const was = renderer.getRenderTarget(), sh = renderer.shadowMap.enabled; renderer.setRenderTarget(map); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(S, cam); renderer.setRenderTarget(was); renderer.shadowMap.enabled = sh; S.children = []; LOOK.uRoof.value = map.texture;
   }

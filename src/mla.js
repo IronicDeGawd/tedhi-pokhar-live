@@ -1,8 +1,9 @@
 // The MLA's visit on the fifth morning: a white car comes up the lane, and later reverses away again. He gets out to be praised or to look at the road.
 // When Savitri Devi speaks for herself he stays inside, and only the loudspeaker on the roof answers.
 // Which visit it is, is decided in events.js: mla_hide (all is well, says everybody), mla_show (here is the hole in the road), mla_savitri (she knocks on the glass).
-export const LANE = { x: 1.2, from: 13.4, to: 3.1 }; // where the car comes from and where it stops
-export const OUT = { at: [-0.05, 4.0, -0.9, 3.0], seat: [1.0, -0.35, -0.62] }; // where he stands, and from there back to his seat: x, z and down
+import { O } from './layout.js';
+export const LANE = { x: O.x(1.2), from: O.z(13.4), to: O.z(3.1) }; // where the car comes from, off the road, and where it stops in front of the office
+export const OUT = { at: [...O(-0.05, 4.0), ...O(-0.9, 3.0)], seat: [1.0, -0.35, -0.62] }; // where he stands, and from there back to his seat: x, z and down
 const LONG = 2.1, SPEED = 2.6, HINGE = [0.80, 0, -0.14], WIDE_OPEN = 1.15, STEPS_OUT = new Set(['mla_hide', 'mla_show']);
 export const visitBlocks = z => [-1.4, -0.7, 0, 0.7, 1.4].map(d => ({ x: LANE.x, z: z + d, r: 0.72 }));
 
@@ -10,7 +11,7 @@ export function createVisit({ scene, props, floor, folk, sounds, settle, you, pa
   const light = () => props.light(LANE.x, LANE.to).multiplyScalar(1.25), car = props.make('visitor', light()), door = props.make('cardoor', light()); car.rotation.y = Math.PI; car.visible = false; door.position.set(...HINGE); car.add(door); scene.add(car);
   let z = LANE.from, v = 0, on = false, wasOn = false, blocks = visitBlocks(z), held = 0, t = 0, open = 0, out = 0; // open: the door, out: how far he has climbed out, both 0 to 1
   const block = yes => { for (const s of blocks) { const i = folk.extra.indexOf(s); if (yes && i < 0) folk.extra.push(s); else if (!yes && i >= 0) folk.extra.splice(i, 1); } };
-  const move = to => { block(false); z = to; blocks = visitBlocks(z); block(car.visible); car.position.set(LANE.x, (floor(LANE.x, z) ?? floor(LANE.x, Math.min(z, 12)) ?? 0.05), z); };
+  const move = to => { block(false); z = to; blocks = visitBlocks(z); block(car.visible); car.position.set(LANE.x, (floor(LANE.x, z) ?? floor(LANE.x, Math.min(z, LANE.from - 1.4)) ?? 0.05), z); };
   // someone standing in front of the car, or behind it when it reverses. dir: -1 up the lane, 1 back out
   const inWay = (dir, left = 9) => [you.pos, pal.pos, ...[...folk.all.values()].filter(b => b.out).map(b => b.pos)].some(p => { const ahead = (p.z - z) * dir - LONG; return Math.abs(p.x - LANE.x) < 1.15 && ahead > -0.6 && ahead < Math.min(1.5, left + 0.35); }); // left: how far it still has to go; whoever waits beyond that is not in the way
   const him = () => folk.all.get('mla'); // undefined until his model has arrived: then he simply stays in the car
