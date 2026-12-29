@@ -4,6 +4,7 @@
 import { ROUTINES, PEOPLE, versionOf, orderAt } from './routines.js';
 import { RULES, TEMPER, FADE, DECISIONS, WITNESS, PRESENT, LAST_DAY } from './rules.js';
 import { EVENTS, FIXED } from './events/index.js';
+import { endingOf } from './endings.js';
 
 const FIRST_HOUR = 6, LAST_HOUR = 21;
 const IDS = Object.keys(ROUTINES);
@@ -183,6 +184,7 @@ export function createVillage({ seed = 1, saved } = {}) {
     return {
       day: Math.min(s.day, LAST_DAY), hour: over ? LAST_HOUR : s.hour, weather: s.weather, over,
       who: JSON.parse(JSON.stringify(s.who)), possible: over ? [] : [...(s.possible || [])], pick: over ? null : s.pick ?? null, news,
+      ending: s.facts.ending ?? null, // set once the letter is answered (chapter 7); the game shows this ending
     };
   }
 
@@ -193,6 +195,10 @@ export function createVillage({ seed = 1, saved } = {}) {
       if (!fact) return;
       setFact(fact, true); setFact(`${ep}_choice`, choice);
       for (const id of [...WITNESS, ...(PRESENT[ep]?.[choice] || [])]) know(id, fact);
+      // Answering the letter settles the ending, from every choice made (endings.js, the same rule as the game's).
+      const made = Object.fromEntries(Object.keys(DECISIONS).map(e => [e, s.facts[`${e}_choice`]]).filter(([, c]) => c));
+      const ending = endingOf(made);
+      if (ending) setFact('ending', ending, Object.keys(made).map(e => DECISIONS[e][made[e]]));
     },
     // The player did something and this villager saw it.
     saw(id, fact) {
