@@ -57,14 +57,14 @@ export function createPal({ person, pos, floor, blocks, home }) {
     update(dt, { yaw, vel, joined, game }) {
       if (me.guide) joined = false;
       const guided = me.guide ? toSeat(dt) : false, A = person.actor, f = person.face, walking = guided || (joined && along(dt, yaw, vel)); if (!joined && !guided) me.speed = 0;
-      const dx = pos.x - at.x, dz = pos.z - at.z, d = Math.hypot(dx, dz), near = d < 6, close = d < 2.7, toYou = Math.atan2(dx, dz);
+      const dx = pos.x - at.x, dz = pos.z - at.z, d = Math.hypot(dx, dz), near = d < 6, close = d < 2.7, toYou = Math.atan2(dx, dz) + (me.back ? Math.PI * 0.86 : 0); // back: he is on strike, and shows it. Walk round him and he turns away again
       if (walking || me.seated) { me.turning = false; A.speed = walking ? me.speed : 0; } else {
         const diff = turn(me.yaw, near ? toYou : me.home); me.turning = Math.abs(diff) > (me.turning ? 0.06 : 0.45); if (me.turning) me.yaw += Math.sign(diff) * Math.min(Math.abs(diff), dt * 2.4); A.speed = me.turning ? 0.5 : 0;
       }
       me.since = close ? me.since + dt : 0; const asking = me.ask === 'say' || (!game && me.ask === undefined && close && me.since > 0.4 && me.since < 4.2);
       A.holdGoal = A.held && (close || me.ask) ? 1 : 0; A.offerGoal = A.held && (game ? me.offer : close && !asking && me.since > 1) ? 1 : 0; // only for someone holding a thing
       A.gestureGoal = asking ? 0.8 : 0; f.talking = asking; f.mood = me.mood || (joined || !close ? 'calm' : asking ? 'warm' : 'doubtful');
-      A.aimLook.set(near ? clamp(turn(me.yaw, toYou), -0.9, 0.9) * (walking ? 0.5 : 1) : 0, 0); person.root.position.copy(at); person.root.rotation.y = me.yaw;
+      A.aimLook.set(near && !me.back ? clamp(turn(me.yaw, toYou), -0.9, 0.9) * (walking ? 0.5 : 1) : 0, 0); person.root.position.copy(at); person.root.rotation.y = me.yaw;
       return { close, toHim: Math.atan2(-dx, -dz) };
     },
   });

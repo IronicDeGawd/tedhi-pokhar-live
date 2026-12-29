@@ -107,7 +107,7 @@ async function villagers() {
   if (game?.state === 'FREE' && folk.upset && folk.day === 1) crash.plan(); // someone coming back to a saved game finds the village on the morning after
 }
 function company(dt) { // Pintu, and Nikhil's glance at him while they stand and talk
-  const joined = !!game?.joined && !game.shot && !events.strike, A = pintu.actor, sulks = events.strike && !pal.ask, bops = !sulks && !pal.ask && vel < 0.2 && wedding.pal(); if (sulks || bops) { A.act = sulks ? ACTS.sulk : ACTS.dance; A.with = 1.1; } A.on += ((sulks || bops ? 1 : 0) - A.on) * Math.min(1, dt * 4);
+  const joined = !!game?.joined && !game.shot && !events.strike, A = pintu.actor, sulks = events.strike && !pal.ask, bops = !sulks && !pal.ask && vel < 0.2 && wedding.pal(); if (sulks || bops) { A.act = sulks ? ACTS.sulk : ACTS.dance; A.with = 1.1; } pal.back = !!sulks; A.on += ((sulks || bops ? 1 : 0) - A.on) * Math.min(1, dt * 4);
   const M = me.actor; if (!use?.body(dt)) { const does = !use?.busy && wedding.join(dt, vel < 0.2 && !joined && !game?.shot); if (does) { M.act = ACTS[does.act]; M.with = 0; yaw += angTo(yaw, does.yaw) * Math.min(1, dt * 5); } M.on += ((does ? 1 : 0) - M.on) * Math.min(1, dt * 5); if (M.on < 0.01) M.act = null; } // at the wedding you dance, or push. Everything else you do with your hands is in interact.js
   if (A.on < 0.01) A.act = null; // on strike he stands where he is, arms folded
   const { close, toHim } = pal.update(dt, { yaw, vel, joined, game: !!game });

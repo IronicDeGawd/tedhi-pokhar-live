@@ -1,7 +1,7 @@
 // The things people hold and use: glass, bag, pot, balance, broom, stove and pan, plate, leaves. Built by world/items.py.
 // Who holds what is read from their bodies after they have been posed, so a thing is always exactly in the hand.
 import * as T from 'three';
-import { ACTS, LOADS, broomTip } from './acts.js';
+import { ACTS, LOADS, broomTip, fillAt } from './acts.js';
 import { SPOTS } from './spots.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), DOWN = V(0, -1, 0), UP = V(0, 1, 0), clamp = T.MathUtils.clamp, smooth = T.MathUtils.smoothstep;
@@ -34,6 +34,14 @@ export function createItems({ scene, props, floor, folk, sounds, spray, you }) {
   })), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = V(0, 0, 0), Z = V(1, 1, 1);
   function drawLeaves(h) { if (h.drawn === h.done) return; h.drawn = h.done; h.list.forEach((l, i) => { const k = smooth(h.done * 1.3 - 0.3 * (i / h.list.length), 0, 1), x = l.x + (l.hx - l.x) * k, z = l.z + (l.hz - l.z) * k; h.m.setMatrixAt(i, M.compose(P.set(x, (floor(x, z) ?? floor(...h.S.at)) + 0.006 + l.up * k, z), Q.setFromEuler(E.set(0.15 * Math.sin(i), l.yaw + 5 * k, 0.15 * Math.cos(i * 1.7))), Z.setScalar(l.size))); }); h.m.instanceMatrix.needsUpdate = true; }
 
+  // ---- things of the story. Nothing of this is out until an event asks: items.show('clock', { at: [x, y, z], yaw }), items.hide('clock'). `write`: what is painted on a sign
+  const SIGNS = { slate: { size: [0.385, 0.245], at: [0, -0.23, 0.0085], ink: '#e9e4d4', text: ['उधार बंद है', 'पिंटू का भी'] }, busstop: { size: [0.60, 0.38], at: [0.03, 2.28, 0.0405], ink: '#1d1405', text: ['टेढ़ी पोखर', 'बस का समय: कभी भी'] } }, STORY = ['halfpipe', 'clock', 'slips', 'slate', 'busstop'], stock = {};
+  function sign(name, text = SIGNS[name].text) { const S = SIGNS[name], c = document.createElement('canvas'), W = c.width = 512, H = c.height = Math.round(512 * S.size[1] / S.size[0]), x = c.getContext('2d'); x.fillStyle = S.ink; x.textAlign = 'center'; x.textBaseline = 'middle'; text.forEach((s, i) => { let px = (i ? 0.17 : 0.34) * H; do x.font = `700 ${px}px Khand, Mukta, sans-serif`; while (x.measureText(s).width > W * 0.88 && (px *= 0.94)); x.fillText(s, W / 2, H * (text.length > 1 ? [0.38, 0.74][i] : 0.52)); }); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(...S.size), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(...S.at); m.receiveShadow = true; m.name = 'text'; return m; }
+  const get = (name, at) => stock[name] ||= make(name, at), basins = new Map(), purses = new Map(), own = (map, id, build) => { if (!map.has(id)) map.set(id, build()); return map.get(id); };
+  function garland(m) { // on Mallika's horn, wherever she turns her head
+    const { horn, bones } = m.person; if (horn) put(get('garland', [m.pos.x, m.pos.z]), bones.Head.o.localToWorld(horn.clone()), m.yaw + 0.5);
+  }
+
   const sweeping = (A, broom) => { const h = grip(A, -1, 0.06), tip = A.root.localToWorld(broomTip(A.clock)), d = tip.sub(h).normalize(); broom.position.copy(h); broom.quaternion.setFromUnitVectors(DOWN, d); broom.visible = true; };
   function balance(A, w, kind) { // the beam hangs from the raised hand; the pan with the vegetables goes down until both sides are even
     const u = w?.u ?? (A.clock * 0.22) % 1, h = grip(A, -1, 0.05), yaw = A.root.rotation.y, full = u > 0.40, tilt = full ? 0.30 * Math.exp(-(u - 0.40) * 9) * Math.cos((u - 0.40) * 34) : -0.24 * smooth(u, 0, 0.1); put(theirs, h, yaw, 0, tilt); const c = Math.cos(yaw), s = Math.sin(yaw), off = Math.cos(tilt) * 0.235, dy = Math.sin(tilt) * 0.235;
@@ -48,8 +56,11 @@ export function createItems({ scene, props, floor, folk, sounds, spray, you }) {
     selling: 0, // which basket the seller is showing right now
     ring(x, y, z) { const m = rings[ring = (ring + 1) % rings.length]; m.position.set(x, y + 0.01, z); m.userData.age = 0; },
     clean: name => heap[name].done >= 1,
+    story: STORY, basins, garland: () => stock.garland, garlanded: false, // garlanded: Mallika has a wedding garland on one horn
+    show(name, { at, yaw = 0, write } = {}) { if (!STORY.includes(name)) return null; const o = get(name, [at[0], at.at(-1)]), p = at.length > 2 ? V(...at) : V(at[0], floor(...at) ?? 0.05, at[1]); if (SIGNS[name] && (write || !o.getObjectByName('text'))) { const old = o.getObjectByName('text'); if (old) { o.remove(old); old.material.map.dispose(); old.material.dispose(); } o.add(sign(name, write)); } return put(o, p, yaw); }, // at: [x, z] on the ground, or [x, y, z]
+    hide(name) { if (stock[name]) stock[name].visible = false; },
     update(t, dt, me) { // after everybody has their pose
-      for (const o of [mine.o, hers.o, theirs, ...pans, weight, ...heaps, glass, note, stone, ...brooms, ...Object.values(extra)]) o.visible = false; for (const o of heaps) o.scale.setScalar(1);
+      for (const o of [mine.o, hers.o, theirs, ...pans, weight, ...heaps, glass, note, stone, ...brooms, ...Object.values(extra), ...basins.values(), ...purses.values()]) o.visible = false; if (stock.garland) stock.garland.visible = false; { const m = items.garlanded && folk.all.get('mallika'); if (m?.out && m.person) garland(m); } for (const o of heaps) o.scale.setScalar(1);
       const A = me.actor, yaw = me.root.rotation.y, all = [...folk.all.values()], out = b => b.out && b.person?.actor; for (const B of [A, ...all.filter(out).map(b => b.person.actor)]) { const on = B.grasps || (B.on > 0.5 && (B.act === ACTS.pump || B.act === ACTS.ride)); B.fist += ((on ? 1 : 0) - B.fist) * Math.min(1, dt * 14); B.grasps = false; }
       // in your hands, or where you put them down
       if (A.load === LOADS.tea && A.loadOn > 0.5) { put(glass, grip(A, -1), yaw); if (A.palm) glass.quaternion.setFromUnitVectors(UP, A.palm.axis.clone().applyQuaternion(A.b.rH.getWorldQuaternion(new T.Quaternion())).normalize()); } else if (items.glassAt) put(glass, V(items.glassAt[0], (items.glassAt[2] ?? floor(items.glassAt[0], items.glassAt[1]) ?? 0.05) + 0.05, items.glassAt[1]));
@@ -60,6 +71,9 @@ export function createItems({ scene, props, floor, folk, sounds, spray, you }) {
         if (b.bag && B.loadOn > 0.5) put(hers.o, grip(B, -1, 0.07), b.yaw + Math.PI / 2, 0.05 * Math.sin(B.phase) * B.gait); if (B.on > 0.6 && B.act === ACTS.weigh) balance(B, B.with, b.act ? items.selling : Math.floor(B.clock * 0.22) % 6);
         if (B.on > 0.6 && B.act === ACTS.sell && Math.sin(((B.clock * 0.33 + (B.with || 0)) % 1) * Math.PI) > 0.55) { const n = Math.floor(B.clock * 0.33 + (B.with || 0)) % 3; put(heaps[[3, 0, 3][n]], grip(B, -1, 0.07), b.yaw).scale.setScalar(0.45); }
         if (B.on > 0.6 && B.act === ACTS.choose && (B.clock * 0.24) % 1 > 0.15 && (B.clock * 0.24) % 1 < 0.85) put(heaps[2], grip(B, -1, 0.07), b.yaw).scale.setScalar(0.45);
+        if (B.on > 0.6 && B.act === ACTS.fill) { const o = own(basins, b.id, () => { const g = make('tasla', [b.pos.x, b.pos.z]), e = props.make('earth'); g.add(e); g.userData.earth = e; return g; }), f = fillAt(B.clock, B.with), p = grip(B, -1).add(B.b.lH.getWorldPosition(V(0, 0, 0))).multiplyScalar(0.5); put(o, p, b.yaw, 1.25 * f.tip); o.userData.earth.visible = f.full; if (f.tip > 0.5 && f.full) spray.dust(b.pos.x + 0.62 * Math.sin(b.yaw), b.pos.y, b.pos.z + 0.62 * Math.cos(b.yaw), 1); }
+        if (B.on > 0.6 && B.act === ACTS.pay) { const o = own(purses, b.id, () => { const m = note.clone(); scene.add(m); return m; }); put(o, grip(B, -1), b.yaw + 0.3, 0.15); }
+        if (b.arrived && b.doing === 'wade' && Math.random() < dt * 1.2 && spray.water) { const s = Math.random() < 0.5 ? 1 : -1, a = b.yaw; spray.water(b.pos.x + 0.5 * Math.sin(a) + 0.25 * s * Math.cos(a), SPOTS.pond.water + 0.03, b.pos.z + 0.5 * Math.cos(a) - 0.25 * s * Math.sin(a), 3); }
         if (B.on > 0.5 && B.act === ACTS.sweep) { sweeping(B, brooms[0]); const h = heap[Object.keys(heap).find(k => b.place === `sweep_${k}`)]; if (h) { h.done = Math.min(1, h.done + dt / 9); if (Math.abs(Math.sin(B.clock * 2.6)) < 0.05) sounds.swish(near(b.pos, 9)); } } }
       if (A.act === ACTS.sweep && A.on > 0.4) sweeping(A, brooms[1]);
       // the fire: whoever sits in front of it lights it, and it burns down by itself

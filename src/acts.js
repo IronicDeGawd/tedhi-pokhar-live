@@ -13,6 +13,10 @@ const squat = (A, k) => { drop(A, A.hipH + (0.33 - A.hipH) * k, -0.10 * k); A.tu
 const right = (A, to, k, pole = out(-1)) => A.reach(A.b.rA, A.b.rF, A.b.rH, to, pole, k), left = (A, to, k, pole = out(1)) => A.reach(A.b.lA, A.b.lF, A.b.lH, to, pole, k);
 export const broomTip = t => V(0.10 + 0.40 * Math.sin(t * 2.6), 0.03 + 0.05 * Math.max(0, Math.cos(t * 2.6 + 0.4)) ** 2, 0.92 - 0.10 * Math.cos(t * 5.2)); // where the end of the broom is, in the sweeper's own space
 
+const over = (c, a, b) => T.MathUtils.smoothstep(c, a, a + 0.06) * (1 - T.MathUtils.smoothstep(c, b, b + 0.06)); // 1 from a to b of a cycle
+export const fillAt = (t, seed = 0) => { const c = (t * 0.125 + seed * 0.37) % 1; return { round: over(c, 0.04, 0.16), tip: over(c, 0.32, 0.46), stamp: over(c, 0.58, 0.92), full: c > 0.13 && c < 0.38 }; }; // eight seconds: fetching earth from the side, tipping it out, treading it down
+export const payAt = (t, seed = 0) => ({ give: over((t * 0.16 + seed * 0.29) % 1, 0.55, 0.88) }); // counting, then holding it out
+
 const BEAT = Math.PI / 0.7; // the drum strikes every 0.7 seconds: see band() in sounds.js
 
 export const ACTS = {
@@ -127,6 +131,32 @@ export const ACTS = {
   // On the heels in front of the stove, stirring the pan. still: the ladle rests
   cook(A, t, k, w) {
     const a = t * 2.4, s = w?.still ? 0.2 : 1; squat(A, k); right(A, V(-0.05 + 0.05 * s * Math.cos(a), 0.62 + 0.006 * Math.sin(a * 2), 0.42 + 0.045 * s * Math.sin(a)), k); left(A, V(0.23, 0.50, 0.30), k); A.turn(A.b.head, 0.14 * k, 0.10 * Math.sin(t * 0.5) * k, 0);
+  },
+  // ---- movements of the story
+  // Wading: bent over with both hands under the water, feeling the bottom in circles, small dragging steps, and now and then something comes up to be looked at
+  wade(A, t, k, seed = 0) {
+    const c = (t * 0.11 + seed * 0.31) % 1, up = T.MathUtils.smoothstep(c, 0.68, 0.76) * (1 - T.MathUtils.smoothstep(c, 0.90, 0.98)), w = t * 1.5 + seed * 2, step = Math.sin(t * 0.8 + seed), shake = up * Math.sin(t * 13) * 0.015; drop(A, A.hipH - (0.25 - 0.17 * up) * k, -0.07 * k); bend(A, (1.26 - 0.88 * up) * k); A.turn(A.b.s1, 0, 0.16 * Math.sin(w * 0.5) * (1 - up) * k, 0);
+    for (const [U, L, F, s] of legs(A)) { A.reach(U, L, F, V(0.19 * s, A.ankle + 0.05 * Math.max(0, step * s) * (1 - up), 0.05 * s + 0.07 * step * s), V(0.2 * s, 0, 1), k); A.flat(F, k); }
+    left(A, V(0.20 + 0.11 * Math.cos(w), 0.36 + 0.03 * Math.sin(w * 1.7), 0.50 + 0.10 * Math.sin(w)), k); right(A, V(-0.20 - 0.11 * Math.cos(w * 0.9 + 1), 0.36, 0.50 + 0.10 * Math.sin(w * 0.9 + 1)).lerp(V(-0.10, 1.02 + shake, 0.44), up), k); A.turn(A.b.head, (0.05 + 0.22 * up) * k, -0.10 * up * k, 0);
+  },
+  // Filling a hole: a basin of earth is carried round from the side, tipped out in front, and trodden down with one foot. See fillAt() for where the basin is
+  fill(A, t, k, seed = 0) {
+    const { round, tip, stamp } = fillAt(t, seed), beat = Math.max(0, Math.sin(t * 6.4)) * stamp; drop(A, A.hipH - (0.05 + 0.10 * tip) * k, 0.03 * k); bend(A, (0.14 + 0.52 * tip + 0.30 * round) * k); A.turn(A.b.s1, 0, -0.75 * round * k, 0);
+    for (const [U, L, F, s] of legs(A)) { const on = s < 0 ? stamp : 0; A.reach(U, L, F, V(0.14 * s, A.ankle + 0.17 * beat * (on ? 1 : 0), 0.08 * s + 0.34 * on), V(0.12 * s, 0, 1), k); A.flat(F, k); }
+    const y = 0.92 - 0.30 * tip - 0.34 * round, z = 0.36 + 0.14 * tip - 0.06 * round, x = -0.30 * round; right(A, V(x - 0.19, y + 0.10 * tip, z), k); left(A, V(x + 0.19, y + 0.10 * tip, z), k); A.turn(A.b.head, (0.14 + 0.14 * stamp) * k, 0, 0);
+  },
+  // Voting: one hand held up high and still, while the eyes count the others
+  vote(A, t, k, seed = 0) { const w = 0.012 * Math.sin(t * 1.3 + seed), look = Math.sin(t * 0.45 + seed * 1.9); right(A, V(-0.27 + w, A.top + 0.12, 0.10), k, V(-1, -0.4, 0.2)); A.turn(A.b.s1, 0, 0, 0.05 * k); A.turn(A.b.head, -0.06 * k, 0.50 * look * k, 0); },
+  // Holding somebody's hand. at: the point between the two of you, in person space; the nearer arm goes there. Neither of them looks at the other for long
+  hands(A, t, k, at) { if (!at) return; const near = at.x > 0 ? 1 : -1, peek = T.MathUtils.smoothstep(Math.sin(t * 0.6 + near), 0.80, 0.95); (near > 0 ? left : right)(A, V(at.x + 0.012 * near, at.y + 0.02 * Math.sin(t * 1.1), at.z + 0.018 * near), k, V(near, -1, -0.4)); if (near < 0) A.grasps = true; A.turn(A.b.s1, 0, 0, -0.03 * near * k); A.turn(A.b.head, 0.04 * k, (-0.35 + 0.85 * peek) * near * k, 0); },
+  // Handing over money: the notes are counted from one hand into the other, a last look, and then they are held out
+  pay(A, t, k, seed = 0) {
+    const { give } = payAt(t, seed), n = Math.max(0, Math.sin(t * 9)) * (1 - give), y = A.top * 0.66; bend(A, 0.12 * give * k); left(A, V(0.06, y, 0.30), k); right(A, V(0.0 - 0.06 * n, y + 0.05 + 0.02 * n, 0.33).lerp(V(-0.08, y + 0.02, 0.52), give), k); A.turn(A.b.head, (0.26 * (1 - give) - 0.02) * k, 0, 0);
+  },
+  // Waiting in a line: a hand on the hip, the weight from foot to foot, and every few seconds a lean to the side to see why it does not move
+  queue(A, t, k, seed = 0) {
+    const s = Math.sin(t * 0.55 + seed * 1.7), side = seed % 2 < 1 ? 1 : -1, crane = T.MathUtils.smoothstep(Math.sin(t * 0.38 + seed * 2.1), 0.45, 0.75), sigh = T.MathUtils.smoothstep(Math.sin(t * 0.23 + seed), 0.85, 0.97); drop(A, A.hipH - 0.012 * k, 0); A.b.hips.position.addScaledVector(A.hipSide, 0.035 * s * k); plant(A, k, 0.12); A.turn(A.b.s1, 0.05 * crane * k, 0, -0.20 * crane * side * k); A.turn(A.b.s2, 0, 0, -0.10 * crane * side * k);
+    (side > 0 ? left : right)(A, V(0.21 * side, A.hipH + 0.05, 0.02), k * 0.9, V(side, 0, -0.5)); A.turn(A.b.head, (-0.28 * sigh + 0.02) * k, 0.20 * crane * side * k, 0.08 * crane * side * k);
   },
   // Eating from a plate held in the left hand. low: 1 while sitting on the heels. roti: only bread, no plate
   eat(A, t, k, { low = 0, roti = false } = {}) {
