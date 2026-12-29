@@ -1,0 +1,29 @@
+{
+  "id": "defend",
+  "day": 3,
+  "hour": 16,
+  "lasts": 2,
+  "calendar": true,
+  "context": "Girdhari speaks up for Nikhil in front of Shivnath: the boy is new, he made a mistake, he was not dishonest.",
+  "problem": [
+    "गिरधारी जी आज आपकी तरफ़ से बोलने वाले हैं।",
+    "सुबह से गला साफ़ कर रहे हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_kept": false,
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "stall",
+  "who": [
+    "girdhari",
+    "shivnath"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "गिरधारी जी आज आपकी तरफ़ से बोलने वाले हैं। सुबह से गला साफ़ कर रहे हैं।"
+}

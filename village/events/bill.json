@@ -1,0 +1,30 @@
+{
+  "id": "bill",
+  "day": 3,
+  "hour": 11,
+  "lasts": 2,
+  "calendar": true,
+  "context": "Gupta ji brings the bill for the chairs to the panchayat. Savitri Devi tells him to leave it: the panchayat will read it first.",
+  "problem": [
+    "गुप्ता जी कुर्सियों का बिल लेकर पंचायत आए हैं।",
+    "सावित्री देवी ने कहा, बिल छोड़ जाइए, पंचायत पढ़ेगी।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_kept": false,
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "panchayat",
+  "who": [
+    "gupta",
+    "savitri",
+    "shivnath"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "गुप्ता जी कुर्सियों का बिल लेकर पंचायत आए हैं। सावित्री देवी ने कहा, बिल छोड़ जाइए, पंचायत पढ़ेगी।"
+}

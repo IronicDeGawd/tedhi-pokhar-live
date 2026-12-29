@@ -56,7 +56,7 @@ test('no routine gets stuck: every villager goes to at least two places and does
 });
 
 // Events on a fixed day bring their people to one place, and the game has its own standing spots for those (src/events.js, src/story.js).
-const gathered = h => FIXED.some(e => e.day === h.day && h.hour >= e.hour && h.hour < e.hour + e.lasts);
+const gathered = h => FIXED.some(e => (e.day === h.day || !!e.days?.[h.day]) && h.hour >= e.hour && h.hour < e.hour + e.lasts);
 
 test('the big days come on their day in every game, and the ninth day brings a verdict', () => {
   for (const g of games) {

@@ -1,0 +1,29 @@
+{
+  "id": "pen",
+  "day": 3,
+  "hour": 11,
+  "lasts": 2,
+  "calendar": true,
+  "context": "Shivnath signs the pradhan's papers himself, with Nikhil's pen. Savitri Devi reminds him who the pradhan is.",
+  "problem": [
+    "शिवनाथ जी प्रधान जी के काग़ज़ पर दस्तख़त कर रहे हैं।",
+    "और क़लम आपका है।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_kept": true,
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "panchayat",
+  "who": [
+    "shivnath",
+    "savitri"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "शिवनाथ जी प्रधान जी के काग़ज़ पर दस्तख़त कर रहे हैं। और क़लम आपका है।"
+}

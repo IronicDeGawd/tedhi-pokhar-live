@@ -11,14 +11,16 @@ const SHOW = ['cycle_down', 'glasses_broken', 'puddles', 'chairs_wet', 'pots_que
 const IDS = ['pintu', 'shivnath', 'girdhari', 'gupta', 'savitri', 'raju', 'mallika', 'dog', 'goats', 'hens'];
 
 const BIG = ['wedding', 'mla_visit', 'verdict'];
+const CALENDAR = ['camps', 'bill', 'defend', 'poles', 'pen', 'no', 'chairs_twice', 'pakora', 'ghost'];
 const LATER = ['campaign', 'no_seat', 'register', 'two_thanks', 'no_credit', 'lenders', 'truth_out', 'committee', 'queue', 'coin_found', 'sore_loser', 'two_orders'];
 
-test('the ten first events, the three big days and what the choices bring back, one file each, all listed', () => {
-  assert.deepEqual(Object.values(EVENTS).filter(e => !e.day).map(e => e.id).sort(), [...FIRST].sort());
+test('the ten first events, the three big days, what the choices bring back and the ordinary days, one file each, all listed', () => {
+  assert.deepEqual(Object.values(EVENTS).filter(e => !e.day && !e.days).map(e => e.id).sort(), [...FIRST].sort());
   assert.deepEqual(Object.values(EVENTS).filter(e => e.big).map(e => [e.id, e.day]), [['wedding', 3], ['mla_visit', 6], ['verdict', 9]]);
-  assert.deepEqual(Object.values(EVENTS).filter(e => e.day && !e.big).map(e => e.id), LATER);
+  assert.deepEqual(Object.values(EVENTS).filter(e => e.day && !e.big && !e.calendar).map(e => e.id), LATER);
+  assert.deepEqual(Object.values(EVENTS).filter(e => e.calendar).map(e => e.id), CALENDAR);
   const files = readdirSync(new URL('../events/', import.meta.url)).filter(f => f.endsWith('.json')).map(f => f.replace('.json', ''));
-  assert.deepEqual(files.sort(), [...FIRST, ...BIG, ...LATER].sort());
+  assert.deepEqual(files.sort(), [...FIRST, ...BIG, ...LATER, ...CALENDAR].sort());
 });
 
 test('every event has the agreed fields with known values', () => {

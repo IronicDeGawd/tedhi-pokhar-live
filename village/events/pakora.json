@@ -1,0 +1,44 @@
+{
+  "id": "pakora",
+  "days": {
+    "4": {
+      "facts": {
+        "complaint_girdhari": false,
+        "complaint_gupta": false
+      }
+    },
+    "6": {
+      "facts": {}
+    },
+    "9": {
+      "facts": {}
+    }
+  },
+  "repeat": true,
+  "hour": 17,
+  "lasts": 2,
+  "calendar": true,
+  "context": "A good evening: pakoras at the tea stall, and Shivnath and Gupta ji eat from one plate. Not with a complaint on paper that day.",
+  "problem": [
+    "पकौड़ों की ख़ुशबू आ रही है।",
+    "शिवनाथ जी और गुप्ता जी एक ही प्लेट से खा रहे हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "stall",
+  "who": [
+    "shivnath",
+    "gupta",
+    "girdhari",
+    "raju"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "पकौड़ों की ख़ुशबू आ रही है। शिवनाथ जी और गुप्ता जी एक ही प्लेट से खा रहे हैं।"
+}

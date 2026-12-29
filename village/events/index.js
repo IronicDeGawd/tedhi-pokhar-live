@@ -27,11 +27,24 @@ import queue from './queue.json' with { type: 'json' };
 import coin_found from './coin_found.json' with { type: 'json' };
 import sore_loser from './sore_loser.json' with { type: 'json' };
 import two_orders from './two_orders.json' with { type: 'json' };
+// The calendar's ordinary days (calendar: true): CALENDAR, LATER and chairs_twice in src/events.js. Which ones come depends on
+// what was done with the chairs; `days` lists every day an event comes back, each with that day's own facts. None in the rain.
+import camps from './camps.json' with { type: 'json' };
+import bill from './bill.json' with { type: 'json' };
+import defend from './defend.json' with { type: 'json' };
+import poles from './poles.json' with { type: 'json' };
+import pen from './pen.json' with { type: 'json' };
+import no from './no.json' with { type: 'json' };
+import chairs_twice from './chairs_twice.json' with { type: 'json' };
+import pakora from './pakora.json' with { type: 'json' };
+import ghost from './ghost.json' with { type: 'json' };
 
+// Fixed events of one hour are found in this order: what a choice brings back comes before the ordinary day, as in the game.
 export const EVENTS = Object.fromEntries([
   crash, rain_chairs, rain_no_seats, pump_dry, mallika_missing, powercut, gupta_bill, shivnath_stops, goats_office, dog_adopts,
   wedding, mla_visit, verdict,
   campaign, no_seat, register, two_thanks, no_credit, lenders, truth_out, committee, queue, coin_found, sore_loser, two_orders,
+  camps, bill, defend, poles, pen, no, chairs_twice, pakora, ghost,
 ].map(e => [e.id, e]));
-export const FIXED = Object.values(EVENTS).filter(e => e.day);
+export const FIXED = Object.values(EVENTS).filter(e => e.day || e.days);
 export const BIG_DAYS = FIXED.filter(e => e.big);

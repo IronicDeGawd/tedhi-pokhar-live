@@ -1,0 +1,29 @@
+{
+  "id": "chairs_twice",
+  "day": 3,
+  "hour": 9,
+  "lasts": 2,
+  "calendar": true,
+  "context": "The wedding needs chairs: the same two hundred Nikhil sent back. Gupta ji rents them out a second time, at the wedding rate.",
+  "problem": [
+    "शादी के लिए वही दो सौ कुर्सियाँ चाहिए, जो आपने वापस भेजी थीं।",
+    "गुप्ता जी आज बहुत ख़ुश हैं।"
+  ],
+  "needs": {
+    "facts": {
+      "chairs_returned": true,
+      "rain": false
+    }
+  },
+  "chance": {
+    "base": 1
+  },
+  "place": "tent_house",
+  "who": [
+    "gupta",
+    "shivnath"
+  ],
+  "sets": {},
+  "show": [],
+  "tell": "शादी के लिए वही दो सौ कुर्सियाँ चाहिए, जो आपने वापस भेजी थीं। गुप्ता जी आज बहुत ख़ुश हैं।"
+}
