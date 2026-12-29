@@ -64,12 +64,13 @@ const pushing = () => {
   inp.set((keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x, 0, (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) + stick.y); return Math.min(1, inp.length());
 };
 function walk(dt) {
-  const go = pushing(), fast = keys.has('ShiftLeft') || keys.has('ShiftRight'); vel += (go * (fast ? 2.5 : 1.45) - vel) * Math.min(1, dt * (go > 0.05 ? 8 : 13)); // letting go stops you sooner than pushing gets you going
+  const go = pushing(), fast = keys.has('ShiftLeft') || keys.has('ShiftRight'); const wet = T.MathUtils.clamp((-0.4 - pos.y) / 0.4, 0, 1); /* 0 on the bank, 1 thigh deep in the pond: water slows you down and nobody runs in it */ vel += (go * (fast && !wet ? 2.5 : 1.45) * (1 - 0.5 * wet) - vel) * Math.min(1, dt * (go > 0.05 ? 8 : 13)); // letting go stops you sooner than pushing gets you going
   if (go > 0.05) { inp.applyAxisAngle(Y, camYaw).normalize(); yaw += angTo(yaw, Math.atan2(inp.x, inp.z)) * Math.min(1, dt * 9); }
   // Walls, Pintu and chairs stop you. Neither he nor a chair ever traps you: you can always move away from what you are already touching.
   const gap = game?.joined ? 0.45 : 0.95, apart = (x, z) => Math.hypot(x - pal.pos.x, z - pal.pos.z); // walking together, he makes way
   if (vel > 0.03) { const s = vel * dt, dx = Math.sin(yaw) * s, dz = Math.cos(yaw) * s, ok = (x, z) => { const h = floor(x, z); return h !== null && Math.abs(h - pos.y) < 0.36 && (apart(x, z) > gap || apart(x, z) > apart(pos.x, pos.z)) && inTheWay.every(b => { const d = Math.hypot(x - b.x, z - b.z); return d > b.r + 0.22 || d > Math.hypot(pos.x - b.x, pos.z - b.z); }); }; let moved = false; for (const [x, z] of [[dx, dz], [dx, 0], [0, dz]]) if ((x || z) && ok(pos.x + x * 1.0, pos.z + z * 1.0)) { pos.x += x; pos.z += z; moved = true; break; } if (!moved) vel *= 0.6; }
-  pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel; me.root.position.copy(pos); me.root.rotation.y = yaw;
+  pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel;
+  if (wet > 0.15 && vel > 0.25 && Math.random() < dt * 3.5) { const x = pos.x + Math.sin(yaw) * 0.3, z = pos.z + Math.cos(yaw) * 0.3; spray?.water?.(x, SPOTS.pond.water + 0.03, z, 3); items?.ring(x, SPOTS.pond.water, z); } // your legs push the water: drops and a ring where you step me.root.position.copy(pos); me.root.rotation.y = yaw;
 }
 const inTheWay = { every: f => chairs.blocks.every(f) && folk.blocks.every(f) }; // chairs and villagers stop both of you
 const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: O.at({ x: -0.55, z: 4.7, yaw: 0.35 }) }); // he waits on the lane up to the office
@@ -101,7 +102,7 @@ const strays = createStrays({ scene, folk, floor, blocks: () => [...chairs.block
 const wedding = createWedding({ scene, props, floor, folk, sky, sounds, spray, settle: () => stage.still(), you: { pos }, pal });
 const visit = createVisit({ scene, props, floor, folk, sounds, settle: () => stage.still(), you: { pos }, pal });
 const items = createItems({ scene, props, floor, folk, sounds, spray, you: { pos } });
-const events = createEvents({ props, scene, floor, folk, sky, you: { pos }, wedding, visit }); pintu.actor.act = null; folk.into = INTO;
+const events = createEvents({ props, scene, floor, folk, sky, you: { pos }, wedding, visit }); pintu.actor.act = null; folk.into = Object.fromEntries(Object.entries(INTO).map(([k, [x, z, y, ...look]]) => [k, [x, z, floor(x, z) ?? y, ...look]])); /* their feet stand on the pond's real bed where it is shallow enough to have one */
 const traces = createTraces({ scene, props, items, floor, folk, chairs, strays, camera, settle: () => stage.still(), you: { pos } }); // what your decisions have left in the village
 const village = (t, dt) => {
   heavens(dt); const free = !!game?.alive, busy = crash.on || crash.due, choices = game?.save.choices || {}, h = folk.hour, still = folk.running && free && game.shot; if (still) folk.running = false; // while a chapter is being told, the clock waits
@@ -132,7 +133,7 @@ function company(dt) { // Pintu, and Nikhil's glance at him while they stand and
 }
 function follow(dt) {
   lens(upright() ? 54 : 38); const sat = me.actor.sat; at.set(pos.x, pos.y + 1.34 - 0.34 * sat, pos.z).add(eye.set(upright() ? 0.15 : 0.42, 0, 0).applyAxisAngle(Y, camYaw)); const cp = Math.cos(camPitch); let d = camDist; eye.set(Math.sin(camYaw) * cp, Math.sin(camPitch), Math.cos(camYaw) * cp);
-  for (let s = 0.5 + 0.9 * sat /* the bench you sit on is no wall */; s <= camDist; s += 0.2) { const h = floor(at.x + eye.x * s, at.z + eye.z * s); if (h === null && at.y + eye.y * s < 3.4) { d = Math.max(0.9, s - 0.35); break; } }
+  for (let s = 0.5 + 0.9 * sat /* the bench you sit on is no wall */; s <= camDist; s += 0.2) { const h = floor(at.x + eye.x * s, at.z + eye.z * s); if (h === null && at.y + eye.y * s < 3.4 && Math.hypot(at.x + eye.x * s - POND[0], at.z + eye.z * s - POND[1]) > 7.5 /* the pond's deep middle is no wall: the camera may hang over the water */) { d = Math.max(0.9, s - 0.35); break; } }
   const wall = sat > 0 && use?.wall; if (wall) { const behind = (x, z) => -(x * Math.sin(yaw) + z * Math.cos(yaw)), back = behind(eye.x, eye.z); if (back > 0.05) d = Math.min(d, Math.max(0.1, (wall - behind(at.x - pos.x, at.z - pos.z)) / back)); if (!wallSeen) { wallSeen = true; turnTo = yaw + Math.PI; } } else wallSeen = false; // a seat with a wall right behind it: the camera stays in front of the wall, and settles once so that you look out over your desk
   if (turnTo !== null) { const off = angTo(camYaw, turnTo); camYaw += off * Math.min(1, dt * 2.5); if (Math.abs(off) < 0.03 || drag) turnTo = null; }
   camNow += (d - camNow) * Math.min(1, dt * (d < camNow ? 14 : 3)); camera.position.copy(at).addScaledVector(eye, camNow); camera.position.y = Math.max(camera.position.y, pos.y + 0.25); camera.lookAt(at);

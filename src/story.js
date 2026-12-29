@@ -22,7 +22,7 @@ export const SPOTS = {
   office_line: [[-5.35, -1.15, -5.4, -2.3], [-5.25, -0.35, -5.35, -1.15], [-5.1, 0.45, -5.25, -0.35], [-4.9, 1.25, -5.1, 0.45]].map(o2), office_side: [[-6.3, -1.6, -5.2, -0.6]].map(o2), // a line in front of the office, and whoever keeps an eye on it
   office_give_savitri: [[-5.4, -2.3, -6.4, -1.75]].map(o2), office_give_gupta: [[-6.4, -1.75, -5.4, -2.3]].map(o2), office_give: [[-5.4, -2.3, -6.4, -1.75]].map(o2), // money goes from one hand to the other
 };
-// From some of these spots people go on into the water, where nobody can walk: they are drawn there. [x, z, height of the feet, look at x, look at z]. When the village gets a real way into the pond, move the spots there and empty this list.
+// From some of these spots people go on into the water, where nobody can walk: they are drawn there. [x, z, height of the feet, look at x, look at z]. You can wade in the shallows yourself now (kind 3 in world/nav.py); villagers still do not walk there on their own, so they are led in from these spots.
 const wade = (dx, dz, feet) => [POND[0] + dx, POND[1] + dz, feet, ...MARKS.pond]; // knee deep, 1.2 m in from the edge, looking back at whoever stands on the bank
 export const INTO = {
   pond_in_girdhari: wade(5.4, -5.3, -0.8), pond_in_shivnath: wade(6.5, -4.6, -0.75), pond_in_gupta: wade(7.0, -4.05, -0.75) /* these two hold hands */, pond_in_raju: wade(7.4, -2.6, -0.8), pond_found: wade(6.84, -4.27, -0.85),

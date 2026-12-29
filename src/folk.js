@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { ACTS, LOADS } from './acts.js';
 import { SPOTS, PLACES_MORE } from './spots.js';
-import { settle, O, H } from './layout.js';
+import { settle, O, H, POND } from './layout.js';
 
 const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), clamp = T.MathUtils.clamp;
 export const HOUR = 30; // seconds in one village hour. It was 20 when everything stood round one crossing; a walk to the pump is now over 100 m
@@ -56,7 +56,7 @@ const UPSET = { shivnath: 'annoyed', mallika: 'annoyed' }; // the moods of the b
 const RAIN = { shivnath: ['shed_dry', 'stand', 'doubtful'], savitri: ['home_savitri', 'sleep'], girdhari: ['stall_dry', 'make_tea', 'warm'], gupta: ['stall_dry', 'talk', 'annoyed'], raju: ['stall_dry', 'talk', 'worried'], phool: ['stall_dry', 'stand', 'worried'], suman: ['home_suman', 'sleep'], mallika: ['shed', 'stand', 'calm'] }; // everyone runs for a roof, except Mallika, who likes it
 const AT_THING = new Set(['cook', 'sell', 'sweep']); // done with a thing that stands still, so only at exactly their own spot
 const KEEPS = new Set(['push_car', 'dance', 'clap', 'read', 'cook', 'sweep', 'wade', 'vote', 'hold_hands', 'queue']); // what they go on doing even while they speak
-const RACKS = { wed_: H.at({ x: -1.7, z: 2.45, yaw: 0.3, near: 4.2 }), push: H.at({ x: -1.3, z: 8.9, yaw: 0.2, near: 2.4 }), mla_: O.at({ x: -2.0, z: 5.2, yaw: 0.2, near: 2.6 }), pond_: { x: -11.6, z: -1.6, yaw: 1.2, near: 4.3 }, read_: O.at({ x: -2.8, z: 0.4, yaw: -0.8, near: 2.8 }) }; // Raju does not cycle into a wedding: he leaves it here, or wherever he is `near` metres before his place, and walks the last bit
+const RACKS = { wed_: H.at({ x: -1.7, z: 2.45, yaw: 0.3, near: 4.2 }), push: H.at({ x: -1.3, z: 8.9, yaw: 0.2, near: 2.4 }), mla_: O.at({ x: -2.0, z: 5.2, yaw: 0.2, near: 2.6 }), pond_: { x: POND[0] + 14.5, z: POND[1] - 3.2, yaw: 1.2, near: 4.3 } /* on the path, before the bank */, read_: O.at({ x: -2.8, z: 0.4, yaw: -0.8, near: 2.8 }) }; // Raju does not cycle into a wedding: he leaves it here, or wherever he is `near` metres before his place, and walks the last bit
 export const TIGHT = new Set(['push', 'wed_left', 'wed_right', 'stall_dry', 'stop_dry', 'pump', 'repair', 'stall_girdhari', 'stall_dry_girdhari', ...Object.keys(PLACES_MORE)]); // places people squeeze into
 const snug = b => TIGHT.has(b.place) || TIGHT.has(`${b.place}_${b.id}`), WORK = { wave: 'wave',make_tea: 'brew', count_chairs: 'count', pray: 'pray', mend: 'mend', show_bill: 'page', sign: 'page', whisper: 'whisper', feast: 'feast', huddle: 'huddle', dance: 'dance', clap: 'clap', push_car: 'push', dine: 'dine', read: 'read', sell: 'sell', buy: 'choose', cook: 'cook', sweep: 'sweep', wade: 'wade', fill_hole: 'fill', vote: 'vote', hold_hands: 'hands', pay: 'pay', pay_coin: 'pay', /* one coin instead of notes: see items.js */ queue: 'queue' }, SEEDED = new Set(['wade', 'fill', 'vote', 'pay', 'queue', 'sell', 'argue', 'whisper', 'feast', 'dance', 'clap', 'push', 'dine']); // what the body does for each kind of work: see acts.js
 function thirst(who, hour, water) { // what a bad pump does to the day: one more try before lunch while it coughs, and a line of empty pots once it is dry
@@ -72,7 +72,7 @@ export function createFolk({ nav, floor, blocks: chairs, solid = [], you = [], q
   const { n, s } = nav, X = i => nav.x0 + i * s, Z = j => -(nav.y0 + j * s), I = x => clamp(Math.round((x - nav.x0) / s), 0, n - 1), J = z => clamp(Math.round((-z - nav.y0) / s), 0, n - 1);
   // How many cells each cell is from the nearest wall or steep step, up to 6
   const room = new Uint8Array(n * n).fill(6), h = nav.h; let ring = [];
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = j * n + i; if (h[c] <= -900 || (i + 1 < n && Math.abs(h[c + 1] - h[c]) > 30) || (j + 1 < n && Math.abs(h[c + n] - h[c]) > 30)) { room[c] = 0; ring.push(c); } }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = j * n + i; if (h[c] <= -900 || nav.k?.charCodeAt(c) === 51 /* the pond's shallows (kind 3 in world/nav.py) are open to you, not to them: villagers who go into the water are led there by dips() */ || (i + 1 < n && Math.abs(h[c + 1] - h[c]) > 30) || (j + 1 < n && Math.abs(h[c + n] - h[c]) > 30)) { room[c] = 0; ring.push(c); } }
   for (let d = 1; d < 6; d++) { const next = []; for (const c of ring) { const i = c % n; for (const k of [i ? c - 1 : -1, i < n - 1 ? c + 1 : -1, c - n, c + n]) if (k >= 0 && k < n * n && room[k] > d) { room[k] = d; next.push(k); } } ring = next; }
   const extra = [], blocks = { *[Symbol.iterator]() { yield* chairs; yield* solid; yield* extra; } }; // extra: what an event leaves in the way
   let shut = new Uint8Array(n * n); // cells under chairs and in the story's quiet spots, worked out again for each walk

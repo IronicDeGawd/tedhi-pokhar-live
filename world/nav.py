@@ -21,12 +21,17 @@ for j in range(N):
     for i in range(N): near[j, i] = any(solid.find_nearest(Vector((X0 + i * S, Y0 + j * S, lo[j, i] + z)), .21)[0] is not None for z in (.55, 1.0, 1.5))
 J, I = np.mgrid[0:N, 0:N]
 for x, y, _, w in LAY.TREES: near |= np.hypot(X0 + I * S - x, Y0 + J * S - y) < .1 * w   # trunks planted by src/world.js
-blk = near | (H > .72) | (lo < -.22) | (H - lo > .30)
-# What kind of ground each cell is, so that villagers keep to the lanes: 0 lane, path or trodden yard, 1 open ground, 2 standing crops
+# The pond can be waded into from its banks, up to the thigh (the water stands at -0.34). Any other hollow that deep stays shut.
+Xg, Yg = X0 + I * S, Y0 + J * S; pd = LAY.pond_d(Xg, Yg)
+# Not through the reeds: they stand in a band along the water's edge with gaps in it (the same rule as in src/world.js), and the gaps and the steps are the ways in
+reedy = (pd > -.65) & (np.sin(Xg * 1.3 + Yg) >= -.1) & ~((Xg > LAY.POND[0] + 3.7) & (Yg < LAY.POND[1] + 2))
+wade = (pd < .6) & (lo < -.22) & (lo >= -.95) & ~reedy
+blk = near | (H > .72) | ((lo < -.22) & ~wade) | (H - lo > .30)
+# What kind of ground each cell is, so that villagers keep to the lanes: 0 lane, path or trodden yard, 1 open ground, 2 standing crops, 3 water to wade through
 Q = np.stack([(X0 + I * S).ravel(), (Y0 + J * S).ravel()], 1); trod = np.zeros(len(Q), bool)
 for kind in LAY.HW: trod |= LAY.lane_dist(Q, (kind,)) < LAY.HW[kind] + .4
 for x, y, r in LAY.YARDS: trod |= np.hypot(Q[:, 0] - x, Q[:, 1] - y) < r
 crop = np.zeros(len(Q), bool)
 for _, x0, x1, y0, y1 in LAY.FIELDS: crop |= (Q[:, 0] > x0) & (Q[:, 0] < x1) & (Q[:, 1] > y0) & (Q[:, 1] < y1)
-kinds = ''.join(map(str, np.where(trod, 0, np.where(crop, 2, 1))))
+kinds = ''.join(map(str, np.where(wade.ravel(), 3, np.where(trod, 0, np.where(crop, 2, 1)))))
 out = np.where(blk, -999, np.round(lo * 100)).astype(int); d = json.load(open(P)); d['nav'] = {'x0': X0, 'y0': Y0, 's': S, 'n': N, 'h': out.ravel().tolist(), 'k': kinds, 'lanes': [l['pts'] for l in LAY.export()['lanes']]}; json.dump(d, open(P, 'w'), separators=(',', ':')); print('NAV blocked', round(blk.mean(), 3))
