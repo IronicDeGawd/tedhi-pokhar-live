@@ -6,7 +6,7 @@ const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), clamp = T.M
 const BESIDE = 0.95, BACK = 0.2, TOP = 3.2; // metres to your side, metres behind, and his fastest walk in metres a second (you run at 2.5)
 
 export function createPal({ person, pos, floor, blocks, home }) {
-  const at = new T.Vector3(home.x, floor(home.x, home.z) ?? 0.05, home.z), me = { pos: at, yaw: home.yaw, home: home.yaw, since: 0, side: -1, speed: 0 };
+  const at = new T.Vector3(home.x, floor(home.x, home.z) ?? 0.05, home.z), me = { manner: person.actor.manner, pos: at, yaw: home.yaw, home: home.yaw, since: 0, side: -1, speed: 0 };
   let steps = [], going = false, stuck = 0, held = 0;
   const free = (x, z, fx, fz, y) => { // can he step from (fx, fz) to (x, z)? A chair or a person never traps him: moving away is always allowed
     const h = floor(x, z); return h !== null && Math.abs(h - y) < 0.36 && blocks.every(b => { const d = Math.hypot(x - b.x, z - b.z); return d > b.r + 0.2 || d > Math.hypot(fx - b.x, fz - b.z); }) && (Math.hypot(x - pos.x, z - pos.z) > 0.55 || Math.hypot(x - pos.x, z - pos.z) > Math.hypot(fx - pos.x, fz - pos.z));

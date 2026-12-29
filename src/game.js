@@ -39,7 +39,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   sub.addEventListener('click', () => skip?.());
   async function say(who, text, mood) {
     const [voice, pace, name] = VOICE[who], face = who === 'pintu' ? pintu.face : null; let gone = false, live = null;
-    sub.replaceChildren(text, el('small', name)); sub.hidden = false; if (face) { pal.mood = mood; pal.ask = 'wait'; }
+    sub.replaceChildren(text, el('small', name)); sub.hidden = false; if (face) { pal.mood = mood; pal.ask = 'wait'; pal.manner.says(text); }
     const skipped = new Promise(ok => { skip = ok; });
     const voiced = speak(text, voice, pace).then(v => {
       if (gone) return v.stop(); live = v; if (face) { pal.ask = 'say'; face.voice = () => { const l = v.level(); return { open: 0.06 + 0.85 * l, wide: 0.4 * l }; }; } return v.done;

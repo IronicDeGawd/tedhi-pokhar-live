@@ -128,7 +128,7 @@ export async function loadCharacter(id, onBytes) {
   for (const k of ['map', 'normalMap', 'roughnessMap']) if (mesh.material[k]) mesh.material[k].anisotropy = 16;
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   const rig = dressCharacter(mesh, head, { ...meta, tex }, { ...L, root });
-  const actor = new Actor(root, { palm: L.palm }), face = new Face(rig);
+  const actor = new Actor(root, { id, palm: L.palm }), face = new Face(rig);
   if (meta.grip && L.mic) { // the hand knows where a held thing sits and which way it points
     const H = actor.b.rH, i = mesh.skeleton.bones.indexOf(H), toBone = mesh.skeleton.boneInverses[i].clone().multiply(rig.uniforms.uDeqInv.value); const at = new T.Vector3(...meta.grip.at).applyMatrix4(toBone), axis = new T.Vector3(...meta.grip.axis).transformDirection(toBone), s = new T.Vector3().setFromMatrixScale(toBone).x;
     const mic = makeMic(), holder = new T.Group(); mic.position.y = -0.062; holder.add(mic); holder.position.copy(at); holder.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis); holder.scale.setScalar(s); H.add(holder); holder.visible = false; actor.held = { axis, holder };

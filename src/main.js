@@ -44,7 +44,7 @@ let laid = 'blocked'; const INSULT = ['returned', 'meeting']; // Shivnath had th
 const [chairs, props] = await Promise.all([createChairs(scene, floor), createProps(scene, world.group, floor)]), spray = createSpray(scene), layout = name => { laid = name; chairs.set(name); folk.upset = INSULT.includes(name); stage.still(); };
 const pos = new T.Vector3(num('x', 0.75), 0, num('z', 9.2)); pos.y = floor(pos.x, pos.z) ?? 0.05; let yaw = num('yaw', Math.PI), camYaw = num('cy', 0), camPitch = 0.13, camDist = 4.2, vel = 0;
 const keys = new Set(), stick = new T.Vector2();
-addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { me.face.talking = !me.face.talking; me.actor.gestureGoal = me.face.talking ? 1 : 0; me.face.mood = me.face.talking ? 'warm' : 'calm'; } });
+addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT') return; if (/^(Key[WASD]|Arrow|Shift)/.test(ev.code)) { keys.add(ev.code); if (ev.code.startsWith('Arrow')) ev.preventDefault(); } if (ev.code === 'KeyT') { chatting = !chatting; me.face.mood = chatting ? 'warm' : 'calm'; } }); let chatting = false;
 addEventListener('keyup', ev => keys.delete(ev.code)); addEventListener('blur', () => keys.clear());
 const cv = renderer.domElement; let drag = null, move = null;
 cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); if (ev.pointerType === 'touch' && ev.clientX < innerWidth * 0.42 && !move) move = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; else drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; });
@@ -56,7 +56,7 @@ const hintEl = document.getElementById('hint'); hintEl?.classList.toggle('touch'
 const inp = new T.Vector3(), eye = new T.Vector3(), at = new T.Vector3(), Y = new T.Vector3(0, 1, 0), ray = new T.Raycaster(); const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 function walk(dt) {
   inp.set((keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x, 0, (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) + stick.y);
-  const go = Math.min(1, inp.length()), fast = keys.has('ShiftLeft') || keys.has('ShiftRight'); vel += (go * (fast ? 2.5 : 1.45) - vel) * Math.min(1, dt * 8);
+  const go = Math.min(1, inp.length()), fast = keys.has('ShiftLeft') || keys.has('ShiftRight'); vel += (go * (fast ? 2.5 : 1.45) - vel) * Math.min(1, dt * (go > 0.05 ? 8 : 13)); // letting go stops you sooner than pushing gets you going
   if (go > 0.05) { inp.applyAxisAngle(Y, camYaw).normalize(); yaw += angTo(yaw, Math.atan2(inp.x, inp.z)) * Math.min(1, dt * 9); }
   // Walls, Pintu and chairs stop you. Neither he nor a chair ever traps you: you can always move away from what you are already touching.
   const gap = game?.joined ? 0.45 : 0.95, apart = (x, z) => Math.hypot(x - pal.pos.x, z - pal.pos.z); // walking together, he makes way
@@ -66,7 +66,7 @@ function walk(dt) {
 const inTheWay = { every: f => chairs.blocks.every(f) && folk.blocks.every(f) }; // chairs and villagers stop both of you
 const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: { x: -0.55, z: 4.7, yaw: 0.35 } });
 // ---- the villagers: they come out of their own doors once their models have arrived, after the game has started ----
-const folk = createFolk({ nav, floor, blocks: chairs.blocks, solid: [...shedBlocks, ...placeBlocks], you: [{ pos }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
+const folk = createFolk({ nav, floor, blocks: chairs.blocks, solid: [...shedBlocks, ...placeBlocks], you: [{ pos, get speed() { return vel; } }, pal], quiet: () => [{ x: 3.3, z: -3.4, r: 1.2 }, ...(marker.on ? [{ x: marker.pos.x, z: marker.pos.z, r: 1.6 }] : [])] });
 folk.cycle = props.cycle; folk.spray = spray; layout('blocked');
 const crash = createCrash({ folk, floor, you: [{ pos }, pal], cycle: props.cycle, spill: props.spill, spray });
 // The next morning, a little before eight. The village brain will decide what a day brings; until then an insulted Shivnath always means the crash.
@@ -105,6 +105,7 @@ function company(dt) { // Pintu, and Nikhil's glance at him while they stand and
   const M = me.actor, does = wedding.join(dt, vel < 0.2 && !joined && !game?.shot); if (does) { M.act = ACTS[does.act]; M.with = 0; yaw += angTo(yaw, does.yaw) * Math.min(1, dt * 5); } M.on += ((does ? 1 : 0) - M.on) * Math.min(1, dt * 5); if (M.on < 0.01) M.act = null; // at the wedding you dance, or push
   if (A.on < 0.01) A.act = null; // on strike he stands where he is, arms folded
   const { close, toHim } = pal.update(dt, { yaw, vel, joined, game: !!game });
+  const speaks = chatting || !!game?.turns.recording, heard = folk.speaker && folk.all.get(folk.speaker), by = p => heard && Math.hypot(heard.pos.x - p.x, heard.pos.z - p.z) < 5; me.face.talking = speaks; M.gestureGoal = speaks ? 0.8 : 0; M.hears = !speaks && (pal.ask === 'say' || !!by(pos)); M.manner.mood = me.face.mood; A.hears = !pal.ask && (speaks || !!by(pal.pos)); A.manner.mood = pintu.face.mood; // Nikhil's hands talk while you do
   if (close && vel < 0.2 && !joined) me.actor.aimLook.set(T.MathUtils.clamp(angTo(yaw, toHim), -0.9, 0.9), 0);
 }
 function follow(dt) {
@@ -125,7 +126,7 @@ function setView(o) {
 function still_(c, o, P, y) { // freeze one person in an exact pose
   const f = c.face, A = c.actor; c.root.position.copy(P); c.root.rotation.y = y; c.root.visible = !o.hide; f.mood = o.mood || 'calm'; for (let i = 0; i < 60; i++) f.update(0.1, 0.05);
   f.open = o.open ?? 0; f.wide = o.wide ?? 0; f.gaze.set(...(o.gaze || [0, 0])); f.write(o.blink ?? 0); A.speed = o.walk ?? 0; A.gait = o.walk ? 1 : 0; A.phase = o.phase ?? 0; A.gesture = A.gestureGoal = o.gesture ?? 0; A.look.set(...(o.look || [0, 0])); A.aimLook.copy(A.look); A.hold = A.holdGoal = o.mic ?? 0; A.offer = A.offerGoal = o.offer ?? 0;
-  A.update(o.t ?? 0.4, 0); c.grip(); c.root.updateMatrixWorld(true); c.rig.sync(camera);
+  A.manner.mood = f.mood; A.manner.freeze(o.move, o.u, o.side, o.r); A.act = o.act ? ACTS[o.act] : null; A.on = o.act ? 1 : 0; A.with = o.with; if (o.seat) A.sit(o.seat, true); else A.stand(true); A.update(o.t ?? 0.4, 0); c.grip(); c.root.updateMatrixWorld(true); c.rig.sync(camera); // move: one of MOVES or RESTS in manner.js, u: how many seconds into it
 }
 window.__render = o => { // o: you, o.l: Pintu
   if (o.p) { pos.set(o.p[0], 0, o.p[1]); pos.y = floor(pos.x, pos.z) ?? 0.05; } if (o.yaw !== undefined) yaw = o.yaw; const l = o.l || {}; if (l.p) { pal.pos.set(l.p[0], 0, l.p[1]); pal.pos.y = floor(l.p[0], l.p[1]) ?? 0.05; } if (l.yaw !== undefined) pal.yaw = l.yaw;
@@ -146,8 +147,8 @@ function release() { cut = null; me.root.visible = true; }
 // The blue bench at the tea stall, facing the low table. Measured from tea() in world/village.py: both sit on it, turned a little towards each other.
 const BENCH = { y: 0.09, top: 0.4525, yaw: -0.17, me: [3.67, -3.32], pal: [2.86, -3.46], turn: 0.22 };
 const sit = () => {
-  const B = BENCH; pal.sit(B.pal[0], B.y, B.pal[1], B.yaw + B.turn); pos.set(B.me[0], B.y, B.me[1]); yaw = B.yaw - B.turn; vel = 0; me.actor.seat = pintu.actor.seat = B.top; pintu.actor.lean = 0.3; me.actor.lean = -0.3; };
-const stand = (x, z, his) => { me.actor.seat = pintu.actor.seat = null; if (his) pal.place(his[0], his[1], x, z); pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(pal.pos.x - x, pal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, and Pintu on `his` if given, facing each other
+  const B = BENCH; pal.sit(B.pal[0], B.y, B.pal[1], B.yaw + B.turn); pos.set(B.me[0], B.y, B.me[1]); yaw = B.yaw - B.turn; vel = 0; me.actor.sit(B.top, true); pintu.actor.sit(B.top, true); pintu.actor.lean = 0.3; me.actor.lean = -0.3; };
+const stand = (x, z, his) => { me.actor.stand(true); pintu.actor.stand(true); if (his) pal.place(his[0], his[1], x, z); pos.set(x, floor(x, z) ?? 0.05, z); yaw = Math.atan2(pal.pos.x - x, pal.pos.z - z); camYaw = yaw + Math.PI; vel = 0; }; // put Nikhil on his mark, and Pintu on `his` if given, facing each other
 // The story marker, and how to find it: distance next to the goal, and an arrow at the screen edge when the marker is out of view.
 const marker = createMarker(scene, time), distEl = document.getElementById('dist'), arrowEl = document.getElementById('arrow'), ndc = new T.Vector3();
 function guide(shot) {

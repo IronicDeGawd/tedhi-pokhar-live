@@ -95,7 +95,7 @@ export const ACTS = {
   horror(A, t, k) { const h = A.top - 0.13; A.turn(A.b.s1, -0.06 * k + 0.02 * Math.sin(t * 3) * k, 0, 0); for (const [a, f, hd, s] of sides(A)) A.reach(a, f, hd, V(0.145 * s, h, 0.03), V(s, 0.15, 0.35), k); A.turn(A.b.head, 0.10 * k, 0.12 * Math.sin(t * 2.2) * k, 0); },
   // Arguing: leaning in, a finger in the air and a fist on the hip, then both hands thrown wide
   argue(A, t, k, side = 1) {
-    const beat = t * 1.05 + side, open = T.MathUtils.smoothstep(Math.sin(beat), 0.15, 0.55), jab = Math.sin(t * 9) * (1 - open), lean = 0.10 + 0.05 * Math.sin(t * 4.5); A.turn(A.b.hips, lean * 0.6 * k, 0.10 * Math.sin(t * 1.7) * k, 0); A.turn(A.b.s1, lean * k, 0, 0); plant(A, k, 0.15);
+    t *= 0.5 + 0.5 * (A.manner?.me.tempo ?? 1); const beat = t * 1.05 + side, open = T.MathUtils.smoothstep(Math.sin(beat), 0.15, 0.55), jab = Math.sin(t * 9) * (1 - open), lean = 0.10 + 0.05 * Math.sin(t * 4.5); A.turn(A.b.hips, lean * 0.6 * k, 0.10 * Math.sin(t * 1.7) * k, 0); A.turn(A.b.s1, lean * k, 0, 0); plant(A, k, 0.15);
     A.reach(A.b.rA, A.b.rF, A.b.rH, V(-0.14 - 0.38 * open, 1.36 + 0.05 * jab - 0.12 * open, 0.34 + 0.10 * jab - 0.12 * open), out(-1), k); A.reach(A.b.lA, A.b.lF, A.b.lH, V(0.21 + 0.31 * open, 1.0 + 0.24 * open, 0.03 + 0.19 * open), V(1, -0.1, -0.6), k); A.turn(A.b.head, 0.08 * jab * k, 0.10 * Math.sin(t * 3.4) * k, 0);
   },
   // Running after her with a hand in the air
