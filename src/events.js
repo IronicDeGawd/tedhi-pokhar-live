@@ -116,7 +116,7 @@ export function createEvents({ scene, props, floor, folk, sky, you, wedding, vis
       if (since < (mine ? 2 : 9) || (now.startsWith('mla_') && !visit?.ready(now) && !late)) return; // Pintu finishes first, and the car has to be there
       if (!near || !(late || Object.keys(E.who).every(id => { const b = folk.all.get(id); return b ? b.arrived && (b.out || E.who[id].doing === 'sleep') : GUESTS.includes(id); }))) return;
       telling = true; if (!mine) return void once(now === 'bill' ? `bill_${layout === 'meeting' ? 'meeting' : 'returned'}` : linesFor(now));
-      if (!story.said && !hush) { const s = story; s.said = true; Promise.resolve(events.tell(linesFor(now))).finally(() => { if (story === s) story = null; s.done(); }); }
+      if (!story.said && !hush) { const s = story; s.said = true; Promise.resolve(events.tell(linesFor(now), true)).finally(() => { if (story === s) story = null; s.done(); }); }
     },
   };
   const linesFor = name => versionsOf(name, seen).find(n => events.has(n)) || name;

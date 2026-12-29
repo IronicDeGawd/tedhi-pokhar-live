@@ -217,7 +217,7 @@ const chatter = game && await createChatter({ folk, you: ears, pal, visit, face:
 const facts = () => ({ choices: game.save.choices, layout: laid, day: storyDay(), hour: folk.hour, crashed: !!crash.hit, dry: folk.water === 'dry', rain: folk.rain }), calm = () => !crash.on && !events.strike;
 const converse = chatter && createConverse({ folk, pal, you: { pos }, game, chatter, free: quietNow, calm, now: facts });
 use = chatter && createInteract({ floor, folk, chairs, items, sounds, spray, water, places, strays, me, pal, game, chatter, free: quietNow, calm, now: facts, wants: () => pushing() > 0.05, you: { pos, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get vel() { return vel; }, set vel(v) { vel = v; } } });
-if (chatter) events.has = name => !!chatter.talk.scenes[name]; if (chatter) crash.tell = water.tell = events.tell = strays.tell = name => chatter.scene(name);
+if (chatter) events.has = name => !!chatter.talk.scenes[name]; if (chatter) crash.tell = water.tell = events.tell = strays.tell = (name, urgent) => chatter.scene(name, urgent); if (chatter) game.before = () => chatter.finish(); // Pintu lets whoever is speaking finish
 // A short scripted film: Nikhil walks in, Pintu is waiting. Used for the review clip.
 const mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ez = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 let clipOn = false;
