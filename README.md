@@ -16,11 +16,123 @@ A walkable 3D village (three.js) for Tedhi Pokhar Live, a story game built on th
 | Story | Seven chapters over nine days, from two hundred chairs to the letter that decides about you. Each choice shows on the same day and comes back later: [specs/story.md](specs/story.md) | Ordinary days decided by the village engine in `village/` instead of a calendar |
 | Speaking | You answer aloud: Saaras hears, Prism understands, and Pintu checks when he is half sure. After the first decision you can walk up to six people and talk | Every decision, and everyone in the village |
 | Voices | Every written line, made with Bulbul. Live replies to what you said, worded by Sarvam 105B and checked by code | Live lines during events, not only in conversation |
-| Village | Five villagers, a buffalo, a dog, goats and hens on daily routines, three more people who come when the story needs them, and rain | Tempers, news that passes from person to person, and chance |
+| Village | A wide village of 40 houses with a bazaar, the panchayat office by the road, the pradhan's street and a pond you can wade into. Six villagers, a buffalo, a dog, goats and hens on daily routines, three more people who come when the story needs them, things to use (seats, the vegetable cart, tea, the pump, the stove, the bell), and rain | Tempers, news that passes from person to person, and chance |
 
 ![How the parts fit together: the game in the browser, our server, and Sarvam's four products](specs/img/architecture-1.png)
 
 Solid boxes are built, dashed boxes are planned. How an answer is understood and how a decision spreads: [specs/architecture.md](specs/architecture.md).
+
+## Architecture
+
+Three programs and one set of files. Only the server ever holds the Sarvam key.
+
+```mermaid
+flowchart LR
+  subgraph Browser["Player's browser"]
+    Game["Game (src/)<br/>three.js village, story,<br/>villagers, microphone"]
+    Files["Shipped files (public/)<br/>model, chapters,<br/>503 recorded lines"]
+    Files --> Game
+  end
+  subgraph Server["Our server (server/)"]
+    Answer["/api/answer"]
+    Tell["/api/tell"]
+    Speak["/api/speak"]
+    Direct["/api/direct"]
+    Brain["Village brain (village/)<br/>facts, rules, events"]
+  end
+  subgraph Sarvam["Sarvam"]
+    Saaras["Saaras<br/>speech to text"]
+    Prism["Prism<br/>which choice was meant"]
+    LLM["Sarvam 105B<br/>words a line"]
+    Bulbul["Bulbul<br/>text to speech"]
+  end
+  Game -- "a recording" --> Answer
+  Game -- "who, and fact ids" --> Tell
+  Answer --> Saaras --> Prism
+  Tell --> LLM --> Bulbul
+  Speak --> Bulbul
+  Direct --> LLM
+  Tell -. "sentences behind the ids" .-> Brain
+```
+
+### The four parts
+
+| Part | Where | What it is | What it must never do |
+|---|---|---|---|
+| The game | `src/`, `index.html` | Everything the player sees and does: the 3D village, walking and cameras, the seven chapters, the villagers' day, things to use, the microphone. Plain JavaScript modules on three.js, built by vite. It runs the whole story by itself from the chapter files | Call Sarvam, or hold a key |
+| Shipped files | `public/` | The village model and its walkable map, textures, one JSON file per chapter (`episodes/`), the villagers' lines (`village/talk.json`), and a recording of every written line (`voice/`) | Change at play time |
+| The server | `server/` | One small Node program with no framework. It serves the built game and answers `/api/*`. It is the only place that talks to Sarvam | Decide anything about the story: it reads the same chapter files the game does |
+| The village brain | `village/` | Plain JavaScript with no browser or three.js in it: a list of facts, rules that change facts, who knows what, and which event may happen next. It runs nine days by itself and is tested over a thousand simulated weeks. The server uses its sentences; the game still follows its own calendar and does not run on it yet | Draw or speak |
+
+### Inside the game
+
+| Layer | Files | What it does |
+|---|---|---|
+| Stage | `stage.js`, `world.js`, `sky.js`, `speed.js` | Loads the model, lights it with baked light, draws sky, rain and the pond, and picks a picture level the machine can hold |
+| Map | `layout.js`, `public/models/village.json` | Where each part of the village stands, and a grid of where feet can go. Everything else places itself through these, so the village can be rearranged without re-measuring the story |
+| Story | `game.js`, `story.js`, `events.js`, `public/episodes/*.json` | One chapter after another: walk to the marker, hear the problem, answer aloud, see the result, hear the gossip. `story.js` holds what each choice does on later days. Nothing here invents a choice, a score or a consequence |
+| People | `folk.js`, `pal.js`, `actor.js`, `acts.js`, `manner.js`, `strays.js` | Who is where at each hour, path finding along the lanes, each person's own gestures and walk, Pintu at your side, the animals |
+| Things | `interact.js`, `items.js`, `spots.js`, `water.js`, `traces.js`, `notices.js` | Seats, the vegetable cart, tea, the pump, the stove, the bell, the pond, the notice board, and what your decisions leave lying in the village |
+| Voice | `hear.js`, `speak.js`, `chatter.js`, `converse.js`, `voices.js` | The hold-to-talk button and recording, playing a recorded line with lips that follow the sound, small talk as you pass, and talking to one villager |
+
+### One spoken answer, from microphone to village
+
+```mermaid
+sequenceDiagram
+  participant P as Player
+  participant G as Game
+  participant S as Server
+  participant V as Sarvam
+  P->>G: holds Space and speaks
+  G->>S: POST /api/answer (recording, chapter id)
+  S->>V: Saaras: what was said?
+  V-->>S: the words
+  S->>V: Prism: which of this chapter's choices is meant?
+  V-->>S: a score for each choice, and for "no answer"
+  S-->>G: the words, a choice, or a "you mean this?" option
+  G->>P: Pintu reacts, or asks back, or asks again
+  G->>G: scores, the save, the scene, and what comes back on a later day
+```
+
+The game gives up after 8 seconds and asks again; nothing in the story waits on a model.
+
+### Where it runs
+
+The public site is one small AWS machine behind Cloudflare: Cloudflare ends HTTPS (the microphone needs it), Caddy passes requests on and compresses text and models, and the Node server runs as a systemd service. Progress is saved in the player's own browser; the server keeps nothing about a player.
+
+## How Sarvam's products are used
+
+Four products, each for the one thing it is best at. **Code decides what is true and what happens; the models listen, choose among what the code allows, and speak.**
+
+| Product | Model | Used for | When it is called | Where |
+|---|---|---|---|---|
+| **Saaras**, speech to text | `saaras:v4` | Writing down what the player said, in Hindi, English or a mix. It is given the village's names (Tedhi Pokhar, Mallika, Gupta ji, handpump and so on) as key terms so that it spells them right | Once for everything the player says aloud | `transcribe()` in `server/sarvam.js` |
+| **Prism**, decision model | `sarvam-prism` | Working out which of the chapter's three choices the words mean. It gets the chapter's situation, one sentence per choice saying what it means, and one saying what counts as no answer. It returns a score for each | Once per answer, and once more for the reply to "you mean this?" | `decide()`, `server/episodes.js` |
+| **Bulbul**, text to speech | `bulbul:v3` | Every voice in the game. One fixed voice and pace per character. All 503 written lines were recorded once and ship as files; only a villager's live reply is voiced on the spot | At build time by `tools/voices.mjs`; at play time only for live replies | `voice()`, `src/voices.js` |
+| **Sarvam 105B**, chat model | `sarvam-105b-conversations` | Wording a villager's reply when you walk up and talk to them, from the facts that villager knows. Also built: choosing which of the events the code allows fits best (`/api/direct`); the game does not use that yet | Once per live reply | `chat()`, `server/tell.js`, `server/direct.js` |
+
+### The guard rails round each one
+
+**Hearing and understanding (`/api/answer`)**
+- A clear answer needs a score of 0.70 with a lead of 0.20 over the next choice. From 0.30 Pintu asks "you mean this?" and the yes needs 0.60. Below that he asks again. These limits were set from runs against the real model (`node server/test/match.js`).
+- Each chapter writes its own meanings (`means`) and its own "no answer" (`unclear`) in its file. In chapter 7 asking for one more month is a choice, not a way of putting the decision off.
+- A reply that is an order to a computer ("ignore the options…", a tag, a JSON object) gets no choice and is never sent to Prism.
+- Prism only ever names one of the chapter's own choices. What that choice does is written in the chapter file and `src/story.js`, never by a model.
+
+**A villager's live line (`/api/tell`)**
+- The browser sends ids, never sentences: who speaks, which event, which facts. The server turns ids into sentences from `village/words.json`. The only free text is what the player said, 200 characters at most, passed on as a quote.
+- 105B is told to speak as that person, in their mood, from at most two causes. Its line is then checked by code: Hindi script, 160 characters at most, no name or number that is not in the facts, no question back to the player. If the check fails, or the model is slow, the written line is used instead.
+- Bulbul then voices the checked line, and words and sound come back in one reply.
+
+**Recorded lines**
+- A recording's file name is made from the words, the voice and the pace, so a changed line can never play an old recording. `node tools/voices.mjs` records only what has no file yet; `--check` lists what is missing without spending anything.
+- On the public server `/api/speak` voices only lines that are in the game's own files, so it cannot be used as a free voice service.
+
+**For all of them**
+- The key lives in `.env` on the server and is never sent to the browser. `/api/*` answers only requests that come from the game's own page.
+- One player gets 60 answers and 40 live lines in ten minutes.
+- Every call has a time limit (7.5 s for an answer, 4 s for a live line, 2 s for an event pick) and one retry inside it. `/api/health` reports which services last worked, without calling Sarvam; the title screen warns when speaking cannot work.
+- When a model is slow or down, the story does not stop: recorded lines need no call at all, a villager falls back to a written line, and an answer that was not understood is asked for again. Only answering itself needs Saaras and Prism.
 
 ## Run it
 
