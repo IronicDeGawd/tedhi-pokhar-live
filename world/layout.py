@@ -41,6 +41,7 @@ LANES = [
     ('pond_path', 'path', _curve([(-42.6, -34.6), (-46.5, -31.2), (-52, -29.6), (POND[0] + 5.6, POND[1] - 1.0)])),
     ('school_path', 'path', _curve([(.9, 30), (5, 31.5), (8.5, 32.5)])),
     ('tank_path', 'path', _curve([(16, 62.2), (17.5, 64), (16.5, 66.5)])),
+    ('gali', 'path', _curve([(-20, -53.6), (-18.2, -46), (-18.2, -38), (-20.5, -28), (-26, -19.5), (-31, -14)])),   # the short cut behind the mohalla
     ('road', 'road', [(-104 + i * 2.0, ROAD_Y + .9 * math.sin((-104 + i * 2.0) * .045)) for i in range(86)]),
 ]
 BRICK = [('bazaar', -11.5, 14.5), ('office', -11.5, 14.5), ('home', -14.5, 3.0)]   # stretches of the north-south lanes laid with brick on edge
@@ -65,7 +66,15 @@ HOUSES = [
     ('flat', -27.4, -48.9, -.04, 5.8, 4.4, 2.9, COBALT, 'limeB', 1), ('flat', -42.2, -49.4, .06, 6.0, 4.4, 2.9, MINT, 'limeC', 0), ('tile', -49.5, -40.6, 1.15, 5.4, 4.2, 2.3, EARTH, 'mudwall', 0),
     ('tile', -44.4, -60.8, pi - .06, 5.8, 4.4, 2.35, ROSE, 'limeE', 1), ('flat', -34.6, -61.0, pi + .05, 6.2, 4.6, 3.0, PINK, 'limeF', 1), ('tile', -25.0, -60.6, pi - .08, 5.6, 4.2, 2.3, SAND, 'limeE', 0), ('flat', -15.4, -58.2, pi + .3, 5.8, 4.4, 2.9, LIME, 'limeD', 1),
     # between the chowk and the road
-    ('tile', -8.2, 27.4, pi / 2 - .08, 5.8, 4.4, 2.35, PALE, 'limeE', 1), ('flat', -9.0, 37.6, pi / 2 + .05, 6.0, 4.6, 3.0, SKYLIME, 'limeB', 1),
+    ('tile', -8.2, 27.4, pi / 2 - .08, 5.8, 4.4, 2.35, PALE, 'limeE', 1), ('flat', -9.0, 37.6, pi / 2 + .05, 6.0, 4.6, 3.0, SKYLIME, 'limeB', 1), ('tile', 7.4, 22.4, -pi / 2 + .05, 5.6, 4.2, 2.3, ROSE, 'limeE', 0),
+    # east along the cart track
+    ('flat', 28.5, 7.2, .04, 6.0, 4.6, 3.0, YELLOW, 'limeF', 1), ('tile', 27.5, -7.4, pi - .05, 5.6, 4.2, 2.3, EARTH, 'mudwall', 0),
+    # further down the south path
+    ('tile', 8.0, -43.6, -pi / 2 - .06, 5.4, 4.2, 2.3, EARTH, 'mudwall', 1), ('tile', -6.6, -63.0, pi / 2 - .05, 5.6, 4.2, 2.3, SKYLIME, 'limeE', 1), ('flat', 7.6, -57.6, -pi / 2 + .07, 5.8, 4.4, 2.9, PALE, 'limeF', 0),
+    # the far end of the back street, and along the gali
+    ('tile', -52.0, -50.4, .10, 5.4, 4.2, 2.3, SAND, 'limeE', 0), ('tile', -17.0, -24.4, -pi / 2 + .1, 5.4, 4.2, 2.3, ROSE, 'limeE', 0), ('flat', -12.8, -38.4, -pi / 2 + .04, 5.6, 4.2, 2.9, MINT, 'limeC', 1),
+    # where the lane to the mohalla bends, and by the road
+    ('flat', -34.0, -5.4, pi / 2 + .12, 5.8, 4.4, 2.9, LIME, 'limeD', 0), ('flat', -19.5, 39.4, pi - .04, 6.0, 4.6, 3.0, YELLOW, 'limeF', 1), ('tile', -34.5, 54.8, .06, 5.6, 4.2, 2.3, PALE, 'limeE', 0),
 ]
 SCHOOL = (13.5, 33.0, -pi / 2)        # primary school, faces west onto the main lane
 TANK = (15.5, 66.0)                    # overhead water tank beside the office ground

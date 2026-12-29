@@ -19,7 +19,7 @@ def smn(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * 
 def terrain(P):  # P: (n, 2) points. Height, and the ground's masks: dust of a lane, grass, wet
     P = np.atleast_2d(np.asarray(P, float)); x, y = P[:, 0], P[:, 1]; dl, dt, dp, dr = (LAY.lane_dist(P, (k,)) for k in ('lane', 'track', 'path', 'road'))
     n1 = np.array([noise.noise(Vector((a * .35, b * .35, 0))) for a, b in P]); n2 = np.array([noise.noise(Vector((a * 1.7, b * 1.7, 4))) for a, b in P]); n3 = np.array([noise.noise(Vector((a * .3, b * .3, 9))) for a, b in P])
-    d = np.minimum(np.minimum(dl, dt + .3), np.minimum(dp + .9, dr - 1.6)); h = .10 * smn(1.4, 3.0, d) + .05 * n1 + .018 * n2
+    d = np.minimum(np.minimum(dl, dt + .3), np.minimum(dp + .9, dr - 1.6)); h = .10 * smn(1.4, 3.0, d) + .05 * n1 + .018 * n2 - .12 * smn(3.0, 2.2, dr)   # the last term makes a bed for the tar, so that the ground never shows through it
     p = LAY.pond_d(x, y); h = h - 1.35 * smn(1.3, -2.2, p) + .16 * smn(2.6, 1.0, p) * smn(.2, 1.0, p)
     lane = np.maximum(np.maximum(smn(1.75, 1.25, dl), .75 * smn(1.2, .55, dp)), .9 * smn(3.5, 2.5, dr)); track = smn(1.9, 1.0, dt); yard = np.zeros(len(P))
     for bx, by, br in LAY.YARDS: yard = np.maximum(yard, smn(br + 2, br - 1, np.hypot(x - bx, y - by)))
@@ -33,10 +33,27 @@ def ground():  # fine inside the village, a coarse skirt out to the fields
         return lo[::-1] + [a + S * i for i in range(int(round((b - a) / S)) + 1)] + hi
     X, Y = lines(x0, x1), lines(y0, y1); P = [(x, y) for x in X for y in Y]; H, lane, grass, wet = terrain(P); nx, ny = len(X), len(Y)
     bm = bmesh.new(); col = bm.loops.layers.color.new('Tint'); uv = bm.loops.layers.uv.new('UVMap'); vs = [bm.verts.new((P[k][0], P[k][1], H[k])) for k in range(len(P))]; bm.verts.index_update()
+    # Where a 1.6 m block of the fine grid is as good as flat (height and masks follow a straight blend of its corners), it is drawn as one fan
+    # of triangles from its middle. A side shared with a fine neighbour keeps that neighbour's points, so there are no cracks.
+    K, G = len(LAY.SKIRT), 4; A = lambda a: np.asarray(a, float).reshape(nx, ny); F = [A(H), A(lane), A(grass), A(wet)]; t = np.linspace(0, 1, G + 1); w = [np.outer(1 - t, 1 - t), np.outer(t, 1 - t), np.outer(1 - t, t), np.outer(t, t)]
+    def even(i, j):
+        for a, tol in zip(F, (.04, .06, .06, .06)):   # the 2 cm ripple of open ground is lost there; lanes, yards and banks stay fine
+            s = a[i:i + G + 1, j:j + G + 1]
+            if np.abs(s - (w[0] * s[0, 0] + w[1] * s[-1, 0] + w[2] * s[0, -1] + w[3] * s[-1, -1])).max() > tol: return False
+        return True
+    bx, by = (nx - 2 * K - 1) // G, (ny - 2 * K - 1) // G; big = {(a, b) for a in range(bx) for b in range(by) if even(K + G * a, K + G * b)}; inside = set()
+    def face(ks):
+        f = bm.faces.new([vs[k] for k in ks]); f.smooth = True
+        for l in f.loops: k = l.vert.index; l[col] = (lane[k], grass[k], wet[k], 1); l[uv].uv = P[k]     # masks: lane dust, grass, wet
+    for a, b in big:
+        i, j = K + G * a, K + G * b; inside.update((i + p, j + q) for p in range(G) for q in range(G)); step = lambda n: 1 if n not in big else G
+        rim = [(i + p, j) for p in range(0, G, step((a, b - 1)))] + [(i + G, j + q) for q in range(0, G, step((a + 1, b)))] + [(i + p, j + G) for p in range(G, 0, -step((a, b + 1)))] + [(i, j + q) for q in range(G, 0, -step((a - 1, b)))]
+        c = (i + G // 2) * ny + j + G // 2
+        for n in range(len(rim)): p, q = rim[n], rim[(n + 1) % len(rim)]; face((c, p[0] * ny + p[1], q[0] * ny + q[1]))
     for i in range(nx - 1):
         for j in range(ny - 1):
-            f = bm.faces.new((vs[i * ny + j], vs[(i + 1) * ny + j], vs[(i + 1) * ny + j + 1], vs[i * ny + j + 1])); f.smooth = True
-            for l in f.loops: k = l.vert.index; l[col] = (lane[k], grass[k], wet[k], 1); l[uv].uv = P[k]     # masks: lane dust, grass, wet
+            if (i, j) not in inside: face((i * ny + j, (i + 1) * ny + j, (i + 1) * ny + j + 1, i * ny + j + 1))
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); print('GROUND blocks drawn as one:', len(big), 'of', bx * by)
     me = bpy.data.meshes.new('ground'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('ground', me); bpy.context.scene.collection.objects.link(o); kit.PARTS.append((o, 'ground', 'L')); print('GROUND', nx, ny, len(P))
 ground()
 
@@ -182,7 +199,7 @@ tea()
 LAMP = Frame((5.1, 5.6, .26), -.22)((.2, .25, 2.28)).to_translation(); bulb(Matrix.Translation(LAMP)); tube(Matrix(), [LAMP + Vector((0, 0, .02)), LAMP + Vector((0, 0, .40))], .004, 'plastic', (.02, .02, .02), n=5)
 
 # ---------------------------------------------------------------- 3. Clay-tile house (south-west)
-def tile_house(F, W=6.4, D=4.6, H=2.45, rise=1.35, paint=SKYLIME, wallmat='limeE', doorc=(.12, .24, .40), porch=True, lm='L'):
+def tile_house(F, W=6.4, D=4.6, H=2.45, rise=1.35, paint=SKYLIME, wallmat='limeE', doorc=(.12, .24, .40), porch=True, lm='L', fine=True):
     box(F((0, 0, .12)), (W + .6, D + .6, .36), 'mud', MUDL, bevel=.06, cls=lm); f = F.sub((0, 0, .28))
     wall(f, W, H, .32, wallmat, paint, (0, -D / 2 + .16, 0), 0, [(-.7, 0, 1.15, 2.02, 0), (1.75, .92, .85, .9, 0)], bevel=.05, cls=lm); wall(f, W, H, .32, wallmat, paint, (0, D / 2 - .16, 0), bevel=.05, cls=lm)
     for s in (-1, 1):
@@ -192,7 +209,7 @@ def tile_house(F, W=6.4, D=4.6, H=2.45, rise=1.35, paint=SKYLIME, wallmat='limeE
     door(f, -.7, -D / 2 + .10, 0, 1.15, 2.02, doorc, .9); window(f, 1.75, -D / 2 + .06, .92, .85, .9, doorc, 5); dark_room(f, -.7, -D / 2 + .33, 0, 1.5, 1.6, 2.3); dark_room(f, 1.75, -D / 2 + .33, .8, 1.2, .8, 1.2)
     a = math.atan2(rise, D / 2); L = math.hypot(rise, D / 2); front = L + (1.55 if porch else .55); ov = .55
     for s, ln in ((-1, front), (1, L + ov)):
-        M = f((0, 0, H + rise + .03), (0, 0, 0 if s > 0 else pi)) @ mtx((0, 0, 0), (-a, 0, 0)); tile_slope(M, W + .9, ln)
+        M = f((0, 0, H + rise + .03), (0, 0, 0 if s > 0 else pi)) @ mtx((0, 0, 0), (-a, 0, 0)); tile_slope(M, W + .9, ln, **({} if fine else {'nseg': 4, 'lip': False}))
         box(M @ mtx((0, ln / 2, -.035)), (W + .9, ln, .03), 'wood', (.13, .085, .055), bevel=0)
         for i in range(9): box(M @ mtx((-(W + .7) / 2 + i * (W + .7) / 8, ln / 2 + .03, -.09)), (.07, ln, .08), 'wood', WOODG, bevel=.012)
     for i in range(int((W + .9) / .30) + 1): lathe(f((-(W + .9) / 2 + i * .30, 0, H + rise + .045), (0, pi / 2, 0)), [(.10, -.02), (.115, .33), (.10, .33)], 'tile', R.choice(CLAY), n=12)
@@ -271,7 +288,7 @@ def homestead(i, F, W, D, z):  # a little life on the window side of the door, c
     else: chair(F.sub((W * .2, y + .1, z), 2.9), RED)
 for i, (kind, x, y, yaw, W, D, H, paint, mat, extra) in enumerate(LAY.HOUSES):  # every other house: see world/layout.py
     if kind == 'flat': small_house(x, y, yaw, W, D, H, paint, mat, extra); F = Frame((x, y, .06), yaw)
-    else: F = Frame((x, y, .08), yaw); tile_house(F, W, D, H, 1.2 + .05 * (i % 2), paint, mat, DOORS[i % 6], porch=bool(extra))
+    else: F = Frame((x, y, .08), yaw); tile_house(F, W, D, H, 1.2 + .05 * (i % 2), paint, mat, DOORS[i % 6], porch=bool(extra), fine=False)
     if i >= 8: homestead(i, F, W, D, .22 if kind == 'tile' and extra else .05)
 
 # Wall with the painted cement advert, low brick walls
@@ -364,7 +381,7 @@ def road():  # one worn lane of tar on a dusty bank
         t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); n = Vector((-t.y, t.x, 0)); w = 1.95 + .12 * noise.noise(Vector((p.x * .3, 0, 7)))
         rows.append([bm.verts.new(p + n * o + Vector((0, 0, H[i] + z))) for o, z in ((-w - .3, -.08), (-w, .045), (0, .07), (w, .045), (w + .3, -.08))])
     for a, b in zip(rows, rows[1:]):
-        for k in range(4): bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+        for k in range(4): bm.faces.new((a[k], b[k], b[k + 1], a[k + 1]))   # this way round the faces look up
     kit._finish(bm, 'concrete', Matrix(), (.19, .185, .18), 'V', uvscale=.6)
 road()
 def school():

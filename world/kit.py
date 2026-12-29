@@ -132,16 +132,17 @@ def chair(F, tint=(.50, .075, .05), legs=True, shell=True):
         if shell: tube(f(), [(sx * .22, -.18, .43), (sx * .245, -.20, .62), (sx * .245, -.12, .655), (sx * .235, .12, .645), (sx * .20, .245, .60)], .017, 'plastic', tint, n=6)
 
 CLAY = [(.66, .37, .25), (.72, .42, .29), (.58, .32, .22), (.76, .48, .34), (.50, .30, .23), (.62, .39, .29)]
-def tile_slope(M, w, L, rad=.082, step=.255, pitchx=.152):
-    """Country clay tiles (khaprail) on a slope: local x across, y down the slope, z out. One mesh, every tile a little off."""
-    bm = bmesh.new(); col = bm.loops.layers.color.new('Tint'); uv = bm.loops.layers.uv.new('UVMap'); nseg = 6
+def tile_slope(M, w, L, rad=.082, step=.255, pitchx=.152, nseg=6, lip=True):
+    """Country clay tiles (khaprail) on a slope: local x across, y down the slope, z out. One mesh, every tile a little off.
+    nseg=4, lip=False is a third of the triangles: for the many ordinary houses, whose roofs nobody sees from close by."""
+    bm = bmesh.new(); col = bm.loops.layers.color.new('Tint'); uv = bm.loops.layers.uv.new('UVMap')
     cols, rows = int(w / pitchx), int(L / step)
     for c in range(cols + 1):
         for r in range(rows + 1):
             x = -w / 2 + c * pitchx + R.uniform(-.012, .012); y = r * step + R.uniform(-.018, .018); yaw = R.uniform(-.045, .045); ln = .33; T = R.choice(CLAY); k = R.uniform(.82, 1.12)
             if R.random() < .012: continue
             rings = []
-            for yy, rr, z0 in ((-.02, rad * .86, .012), (ln, rad * 1.04, .034), (ln + .003, rad * 1.04 - .016, .030)):
+            for yy, rr, z0 in ((-.02, rad * .86, .012), (ln, rad * 1.04, .034), (ln + .003, rad * 1.04 - .016, .030))[:3 if lip else 2]:
                 rings.append([bm.verts.new((x + rr * math.cos(math.pi * i / nseg) + yaw * yy, y + yy, z0 + rr * .80 * math.sin(math.pi * i / nseg) - .012)) for i in range(nseg + 1)])
             for a, b in zip(rings, rings[1:]):
                 for i in range(nseg):
