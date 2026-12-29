@@ -11,7 +11,9 @@ test('direct takes only known event and fact ids and a real clock', () => {
   assert.equal(badDirect({ ...ok, possible: ['fire'] }), 'bad_possible');
   assert.equal(badDirect({ ...ok, facts: ['Shivnath stole it'] }), 'bad_facts');
   assert.equal(badDirect({ ...ok, facts: ['crash'] }), null, 'an event can be a cause');
-  assert.equal(badDirect({ ...ok, day: 8 }), 'bad_day');
+  assert.equal(badDirect({ ...ok, possible: ['coin_found', 'powercut'], facts: ['pond_searched'], day: 8 }), null, 'the later chapters too');
+  assert.equal(badDirect({ ...ok, day: 9 }), null, 'the letter comes on day 9');
+  assert.equal(badDirect({ ...ok, day: 10 }), 'bad_day');
   assert.equal(badDirect({ ...ok, hour: 22 }), 'bad_hour');
   assert.equal(badDirect({ ...ok, hour: '8' }), 'bad_hour');
 });
