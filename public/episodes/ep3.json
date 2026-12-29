@@ -4,13 +4,19 @@
   "objective": "शिवनाथ जी मल्लिका के छप्पर पर खड़े हैं, वहाँ चलिए",
   "speaker": "pintu",
   "marker": "shed",
-  "when": { "day": 4, "hours": [6.8, 15] },
-  "context": "Mallika the buffalo went missing on the wedding night. Girdhari complains that Gupta ji's men took her rope to tie up the tent poles. Gupta ji complains that Girdhari fed her sweets all night. Pintu has the complaint register open and asked Nikhil what to do.",
+  "when": {
+    "day": 4,
+    "hours": [
+      6.8,
+      15
+    ]
+  },
+  "context": "Mallika the buffalo went missing on the wedding night. Girdhari, the tea stall man, says Gupta ji's men took her rope to tie up the tent poles. Gupta ji, the tent house man, says Girdhari fed her sweets (jalebi) all night. Pintu has the complaint register open and asked Nikhil whose fault to write down.",
   "unclear": "He asked a question, joked, wanted to think or decide later, said it is not his job, wanted both complaints written, wanted to call someone else, or said something else.",
   "problem": [
     "सचिव जी, मल्लिका ग़ायब है! शादी की रात से खूँटा ख़ाली है, और रस्सी भी नहीं मिल रही।",
-    "गिरधारी जी की शिकायत है कि गुप्ता जी के आदमी उसी रस्सी से तंबू के बाँस बाँधकर ले गए।",
-    "गुप्ता जी की शिकायत है कि गिरधारी जी ने उसे रात भर जलेबी खिलाई, और अब वो और जलेबी ढूँढने गई है।",
+    "गिरधारी जी कहते हैं कि गुप्ता जी के आदमी उसी रस्सी से तंबू के बाँस बाँधकर ले गए।",
+    "गुप्ता जी कहते हैं कि गिरधारी जी ने उसे रात भर जलेबी खिलाई, और अब वो और जलेबी ढूँढने गई है।",
     "शिवनाथ जी ने सुबह से कुछ नहीं खाया। कहते हैं, मल्लिका ने भी नहीं खाया होगा।"
   ],
   "recall": {
@@ -18,22 +24,26 @@
     "ep2:road": "नई सड़क इतनी अच्छी है सचिव जी, कि मल्लिका भी टहलती हुई दूर निकल गई होगी।",
     "ep2:split": "आधी सड़क पर उसके खुर के निशान हैं। बाक़ी आधी में सिर्फ़ गड्ढे हैं, वहाँ पता नहीं चलता।"
   },
-  "ask": "शिकायत का रजिस्टर खुला है सचिव जी। क्या करें?",
+  "ask": "शिकायत का रजिस्टर खुला है सचिव जी। किसकी ग़लती लिखें?",
   "clarify": [
-    "मतलब गिरधारी जी की शिकायत लिखें, गुप्ता जी की लिखें, या रजिस्टर छोड़कर ख़ुद ढूँढें?",
+    "मतलब रस्सी के लिए गुप्ता जी का नाम लिखें, जलेबी के लिए गिरधारी जी का, या रजिस्टर छोड़कर ख़ुद ढूँढें?",
     "भैंस का मामला है सचिव जी, गाँव में इससे बड़ा कुछ नहीं होता। साफ़-साफ़ बोलिए।"
   ],
   "after": "जल्दी चलिए सचिव जी। शिवनाथ जी मुझे ऐसे देख रहे हैं जैसे भैंस मेरी जेब में हो।",
   "choices": {
-    "girdhari": {
-      "label": "गिरधारी जी की शिकायत लिखिए",
-      "means": "Write down GIRDHARI's complaint. A complaint is named after the person who makes it, so 'गिरधारी (जी) की शिकायत लिखो' is this choice. Girdhari complains about the rope that Gupta ji's men took; blaming Gupta ji or the tent house is also this choice.",
-      "sure": "मतलब गिरधारी जी की शिकायत दर्ज करें, यही ना?",
-      "react": "गिरधारी जी की शिकायत दर्ज। स्याही सूखने से पहले गुप्ता जी तक ख़बर पहुँच जाएगी।",
+    "rope": {
+      "label": "रस्सी वाली बात, गुप्ता जी के ख़िलाफ़ लिखिए",
+      "means": "The rope: the fault is Gupta ji's, the tent house man, whose men took the buffalo's rope. Write the complaint AGAINST Gupta ji. Any reply that blames Gupta ji, his men or the tent house, names the rope, says to write against Gupta ji, to put his name in the register, or to file a complaint about him (गुप्ता जी की शिकायत, गुप्ता जी के ख़िलाफ़, गुप्ता जी के नाम) is this choice. So is saying that Girdhari is right or that his account should be written.",
+      "sure": "मतलब रस्सी वाली शिकायत, गुप्ता जी के ख़िलाफ़ दर्ज करें, यही ना?",
+      "react": "रस्सी वाली शिकायत दर्ज, गुप्ता जी के नाम। स्याही सूखने से पहले उन तक ख़बर पहुँच जाएगी।",
       "scores": { "trust": -5, "money": 0, "peace": -10 },
       "file": "mixed",
       "layout": "complaint_girdhari",
-      "then": { "goal": "टेंट हाउस पर शिकायत सुनाइए", "marker": "tent", "event": "paper_girdhari" },
+      "then": {
+        "goal": "टेंट हाउस पर शिकायत सुनाइए",
+        "marker": "tent",
+        "event": "paper_girdhari"
+      },
       "changed": "गुप्ता जी के ख़िलाफ़ शिकायत दर्ज हुई, और मल्लिका शाम को ख़ुद घर लौट आई",
       "record": "गुप्ता टेंट हाउस के ख़िलाफ़ भैंस की रस्सी की शिकायत दर्ज",
       "gossip": [
@@ -45,15 +55,19 @@
         "ticker": "गुप्ता जी बोले, रस्सी का किराया अलग"
       }
     },
-    "gupta": {
-      "label": "गुप्ता जी की शिकायत लिखिए",
-      "means": "Write down GUPTA JI's complaint. A complaint is named after the person who makes it, so 'गुप्ता जी की शिकायत लिखो' is this choice. Gupta ji complains about the sweets (jalebi) that Girdhari fed the buffalo; blaming Girdhari or the tea stall is also this choice.",
-      "sure": "मतलब गुप्ता जी की शिकायत दर्ज करें, यही ना?",
-      "react": "गुप्ता जी की शिकायत दर्ज। सबूत में एक किलो जलेबी, जो अब भैंस के अंदर है।",
+    "jalebi": {
+      "label": "जलेबी वाली बात, गिरधारी जी के ख़िलाफ़ लिखिए",
+      "means": "The jalebi: the fault is Girdhari's, the tea stall man, who fed the buffalo sweets all night. Write the complaint AGAINST Girdhari. Any reply that blames Girdhari or the tea stall, names the jalebi or the sweets, says to write against Girdhari, to put his name in the register, or to file a complaint about him (गिरधारी की शिकायत, गिरधारी के ख़िलाफ़, गिरधारी के नाम) is this choice. So is saying that Gupta ji is right or that his account should be written.",
+      "sure": "मतलब जलेबी वाली शिकायत, गिरधारी जी के ख़िलाफ़ दर्ज करें, यही ना?",
+      "react": "जलेबी वाली शिकायत दर्ज, गिरधारी जी के नाम। सबूत में एक किलो जलेबी, जो अब भैंस के अंदर है।",
       "scores": { "trust": -5, "money": 0, "peace": -10 },
       "file": "mixed",
       "layout": "complaint_gupta",
-      "then": { "goal": "चाय की दुकान के सामने शिकायत सुनाइए", "marker": "stall", "event": "paper_gupta" },
+      "then": {
+        "goal": "चाय की दुकान के सामने शिकायत सुनाइए",
+        "marker": "stall",
+        "event": "paper_gupta"
+      },
       "changed": "गिरधारी जी के ख़िलाफ़ शिकायत दर्ज हुई, और मल्लिका शाम को ख़ुद घर लौट आई",
       "record": "चाय की दुकान के ख़िलाफ़ भैंस को जलेबी खिलाने की शिकायत दर्ज",
       "gossip": [
@@ -67,13 +81,17 @@
     },
     "search": {
       "label": "रजिस्टर बंद कीजिए, मैं ख़ुद ढूँढता हूँ",
-      "means": "Write neither complaint. Close the register and go and look for the buffalo.",
+      "means": "Blame nobody and write nothing. Close the register and go and look for the buffalo.",
       "sure": "मतलब शिकायत छोड़कर ख़ुद मल्लिका को ढूँढने चलें, यही ना?",
       "react": "शिकायत नहीं, सीधे भैंस! सचिव जी, यह तो किसी सरकारी किताब में नहीं लिखा।",
       "scores": { "trust": 10, "money": 0, "peace": 10 },
       "file": "bad",
       "layout": "mallika_found",
-      "then": { "goal": "तालाब की तरफ़ मल्लिका को ढूँढिए", "marker": "pond", "event": "found" },
+      "then": {
+        "goal": "तालाब की तरफ़ मल्लिका को ढूँढिए",
+        "marker": "pond",
+        "event": "found"
+      },
       "changed": "मल्लिका तालाब पर मिल गई, और किसी के ख़िलाफ़ कुछ नहीं लिखा गया",
       "record": "कार्यालय दिन भर खुला और ख़ाली मिला, सचिव तालाब पर पाए गए",
       "gossip": [

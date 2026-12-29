@@ -65,14 +65,14 @@ export const sceneFor = (event, S) => (event === 'end' ? endingFor(S.choices.ep7
 
 // The days after a choice: { choice: { story day: events } }. They come before the ordinary events of that day.
 export const AFTER = {
-  'ep3:girdhari': { 5: ['campaign'] }, 'ep3:gupta': { 5: ['no_seat'] }, 'ep3:search': { 5: ['register', 'two_thanks'] },
+  'ep3:rope': { 5: ['campaign'] }, 'ep3:jalebi': { 5: ['no_seat'] }, 'ep3:search': { 5: ['register', 'two_thanks'] },
   'ep4:pay': { 6: ['no_credit'] }, 'ep4:own': { 6: ['lenders'] },
   'ep5:hide': { 7: ['truth_out'] }, 'ep5:show': { 7: ['committee'] }, 'ep5:savitri': { 7: ['queue'] },
   'ep6:pond': { 8: ['coin_found'] }, 'ep6:revote': { 8: ['sore_loser'] }, 'ep6:share': { 8: ['two_orders'] },
 };
 export const afterOn = (day, choices) => Object.entries(AFTER).filter(([key]) => is(choices, key)).flatMap(([, days]) => days[day] || []);
 // What a choice takes away: with a complaint on paper nobody shares a plate that evening.
-export const blocked = (name, day, choices) => name === 'pakora' && day === 4 && ['girdhari', 'gupta'].includes(choices?.ep3);
+export const blocked = (name, day, choices) => name === 'pakora' && day === 4 && ['rope', 'jalebi'].includes(choices?.ep3);
 // Mallika is gone from the night of the wedding until she is found, or until she walks home by herself in the afternoon.
 export const MISSING = 4, HOME_AGAIN = 16;
 export const mallikaGone = (day, hour, choices) => day >= MISSING && !!choices?.ep2 && (!choices.ep3 || (day === MISSING && choices.ep3 !== 'search' && hour < HOME_AGAIN));
@@ -80,7 +80,7 @@ export const mallikaGone = (day, hour, choices) => day >= MISSING && !!choices?.
 export const pintuQuiet = (day, choices) => choices?.ep4 === 'bill' && (day === 5 || day === 6);
 
 // You wrote down Gupta ji's complaint against Girdhari: he has no tea for you until that evening and the next day are over.
-export const noTea = (day, choices) => choices?.ep3 === 'gupta' && day <= 5;
+export const noTea = (day, choices) => choices?.ep3 === 'jalebi' && day <= 5;
 
 // What lies, stands or hangs in the village because of your choices. Worked out again from the save each time, so it is still there after a reload. story: the scene a chapter shows right now, said: its first word has been spoken
 export function leftBy(choices = {}, { day = 1, hour = 12, story = null, said = false } = {}) {
@@ -88,7 +88,7 @@ export function leftBy(choices = {}, { day = 1, hour = 12, story = null, said = 
   return {
     ...Object.fromEntries(THINGS.holes.map((_, k) => [`hole${k}`, filled(k) ? 'filled' : 'open'])), heap: c('ep2:split') || story === 'fix_road', halfpipe: c('ep2:split'),
     garland: day === MISSING && !!choices.ep2, notea: noTea(day, choices), goats: (c('ep3:search') && (day === MISSING || (day === MISSING + 1 && hour < 9.3))) || c('ep7:tear'), // the goats come for page three of the register, and later for the letter
-    slate: c('ep4:pay') && story !== 'paid' ? 'credit' : c('ep3:girdhari') && day > MISSING && !choices.ep6 ? 'vote' : null, /* the complaint made him stand for election, until there has been one */ clock: c('ep5:hide'), ring: c('ep5:show') && day >= 7 ? (c('ep2:road') ? 'pump' : 'road') : null,
+    slate: c('ep4:pay') && story !== 'paid' ? 'credit' : c('ep3:rope') && day > MISSING && !choices.ep6 ? 'vote' : null, /* the complaint made him stand for election, until there has been one */ clock: c('ep5:hide'), ring: c('ep5:show') && day >= 7 ? (c('ep2:road') ? 'pump' : 'road') : null,
     chairs: c('ep6:share') ? (story === 'two_chairs' ? 1 : 2) : c('ep6:revote') && day <= 8 ? 1 : 0, slips: c('ep6:revote') && day <= 8,
     bag: c('ep7:leave'), scraps: c('ep7:tear'), busstop: c('ep7:month') ? 'month' : 'any',
   };
