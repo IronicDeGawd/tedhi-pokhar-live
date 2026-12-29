@@ -48,6 +48,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
 | `public/` | Models, textures and episode files, served as they are | Game side |
 | `public/episodes/` | One file per episode: lines, choices, scores, village gossip. The server reads these too | Game side owns them |
 | `server/` | The small server that holds the Sarvam key and answers `/api/*` | Sarvam side |
+| `village/` | The village engine: routines, tempers, news that spreads, and which event may happen next. Tested on its own; the game does not run on it yet | Sarvam side |
 | `specs/` | What the game, the scene and the Sarvam calls should do | Both |
 | `tools/` | Scripts that test the game and make review pictures and films | Game side |
 | `world/` | Blender scripts that build the village | Game side |
@@ -67,6 +68,7 @@ The game measures the machine while it loads and draws as sharply as it can hold
     node tools/straytest.mjs     # the dog, goats and hens on the real map, no browser needed
     node tools/voices.mjs --check   # every written line has its sound file
     npm run test:server          # the speech server, without calling Sarvam (after npm run build)
+    npm run test:village         # the village engine, no browser and no key needed
     node server/test/match.js    # 100 typed replies against the real Prism, uses a little credit
 
 ## What is where

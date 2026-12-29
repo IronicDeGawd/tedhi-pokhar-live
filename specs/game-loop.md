@@ -133,8 +133,8 @@ Each episode is one JSON file, so writing does not need code changes.
 ## Matching a reply
 
 1. The transcript goes to the matcher with the three choices and an `unclear` option.
-2. Accept a choice when its probability is at least 0.60 and at least 0.20 above the next one.
-3. Otherwise go to `CLARIFY`.
+2. Accept a choice when its probability is at least 0.80 and at least 0.20 above the next one.
+3. If the top one is a choice at 0.30 or more, Pintu asks whether that is what the player meant, using the choice's `sure` line. Otherwise go to `CLARIFY`.
 4. If the player refuses to answer, jokes or asks a question, treat it as `unclear`. The speaker stays in character and asks again.
 5. The player may use their own words or read an option aloud. The options never become buttons.
 
