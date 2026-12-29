@@ -70,7 +70,8 @@ function walk(dt) {
   const gap = game?.joined ? 0.45 : 0.95, apart = (x, z) => Math.hypot(x - pal.pos.x, z - pal.pos.z); // walking together, he makes way
   if (vel > 0.03) { const s = vel * dt, dx = Math.sin(yaw) * s, dz = Math.cos(yaw) * s, ok = (x, z) => { const h = floor(x, z); return h !== null && Math.abs(h - pos.y) < 0.36 && (apart(x, z) > gap || apart(x, z) > apart(pos.x, pos.z)) && inTheWay.every(b => { const d = Math.hypot(x - b.x, z - b.z); return d > b.r + 0.22 || d > Math.hypot(pos.x - b.x, pos.z - b.z); }); }; let moved = false; for (const [x, z] of [[dx, dz], [dx, 0], [0, dz]]) if ((x || z) && ok(pos.x + x * 1.0, pos.z + z * 1.0)) { pos.x += x; pos.z += z; moved = true; break; } if (!moved) vel *= 0.6; }
   pos.y += ((floor(pos.x, pos.z) ?? pos.y) - pos.y) * Math.min(1, dt * 12); me.actor.speed = vel;
-  if (wet > 0.15 && vel > 0.25 && Math.random() < dt * 3.5) { const x = pos.x + Math.sin(yaw) * 0.3, z = pos.z + Math.cos(yaw) * 0.3; spray?.water?.(x, SPOTS.pond.water + 0.03, z, 3); items?.ring(x, SPOTS.pond.water, z); } // your legs push the water: drops and a ring where you step me.root.position.copy(pos); me.root.rotation.y = yaw;
+  if (wet > 0.15 && vel > 0.25 && Math.random() < dt * 3.5) { const x = pos.x + Math.sin(yaw) * 0.3, z = pos.z + Math.cos(yaw) * 0.3; spray?.water?.(x, SPOTS.pond.water + 0.03, z, 3); items?.ring(x, SPOTS.pond.water, z); } // your legs push the water: drops and a ring where you step
+  me.root.position.copy(pos); me.root.rotation.y = yaw;
 }
 const inTheWay = { every: f => chairs.blocks.every(f) && folk.blocks.every(f) }; // chairs and villagers stop both of you
 const pal = createPal({ person: pintu, pos, floor, blocks: inTheWay, home: O.at({ x: -0.55, z: 4.7, yaw: 0.35 }) }); // he waits on the lane up to the office
