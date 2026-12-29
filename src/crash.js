@@ -47,7 +47,7 @@ export function createCrash({ folk, floor, you, cycle, spill, spray }) {
     spill.show(clamp((t - hit) * 1.2, 0.02, 1));
   }
 
-  let told = new Set(); const tell = name => { if (!told.has(name)) { told.add(name); crash.tell(name); } };
+  let told = new Set(); const tell = name => { if (!told.has(name)) { told.add(name); crash.tell(name, true); } };
   const crash = {
     tell() {}, // set by main.js: speaks the lines of this moment
     get on() { return on; }, get over() { return over; }, get hit() { return hit; }, get due() { return due; }, get since() { return on ? t : -1; }, get leg() { return legs.m ?? 0; }, // since: seconds since she bolted. leg: how many points of her run are behind her

@@ -47,8 +47,9 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   let skip = null;
   addEventListener('keydown', ev => { if (skip && (ev.code === 'Space' || ev.code === 'Enter') && !/^(INPUT|BUTTON)$/.test(ev.target.tagName)) { ev.preventDefault(); skip(); } });
   sub.addEventListener('click', () => skip?.());
+  let before = null; // set by main.js: waits until nobody else is speaking
   async function say(who, text, mood) {
-    const [voice, pace, name] = VOICE[who], face = who === 'pintu' ? pintu.face : null; let gone = false, live = null;
+    const [voice, pace, name] = VOICE[who], face = who === 'pintu' ? pintu.face : null; let gone = false, live = null; await before?.();
     sub.replaceChildren(text, el('small', name)); sub.hidden = false; if (face) { pal.mood = mood; pal.ask = 'wait'; pal.manner.says(text); }
     const skipped = new Promise(ok => { skip = ok; });
     const voiced = speak(text, voice, pace).then(v => {
@@ -148,7 +149,7 @@ export async function createGame({ pintu, pal, pos, tv, stand, sit, marker, onLa
   return {
     saved: S.at !== 'ROAM',
     begin(over) { if (over) { S = fresh(); ep = eps.ep1; prepare(lines(ep)); onDay(1, 6); try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } } play().catch(e => console.error('episode', e)); }, // from the title screen
-    get state() { return S.at; }, get save() { return S; }, keep() { if (S.at === 'CHANGE' || (alive() && ['FREE', 'ROAM'].includes(S.at))) save(); }, // keep: something small changed, like the purse. Before the first decision nothing is saved
+    set before(f) { before = f; }, get state() { return S.at; }, get save() { return S; }, keep() { if (S.at === 'CHANGE' || (alive() && ['FREE', 'ROAM'].includes(S.at))) save(); }, // keep: something small changed, like the purse. Before the first decision nothing is saved
     get shot() { return TALK.includes(S.at) ? 'talk' : S.at === 'BULLETIN' ? 'tv' : ['GOSSIP', 'SUMMARY', 'CARD'].includes(S.at) ? 'tea' : null; }, // the fixed camera for this moment, if any
     get joined() { return alive() || S.at !== 'ROAM'; }, // once you have met, Pintu walks with you
     get alive() { return alive(); }, get day() { return today(); }, get deed() { return deed; },
