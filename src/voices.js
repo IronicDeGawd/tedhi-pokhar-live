@@ -1,7 +1,8 @@
 // Who speaks with which Bulbul voice, and which lines are known in advance. Those are voiced once by tools/voices.mjs and shipped as files in public/voice/.
 export const VOICE = { pintu: ['sunny', 1.1, 'पिंटू, पंचायत सहायक'], anchor: ['kavya', 1.2, 'कसम से न्यूज़, स्टूडियो'],
   shivnath: ['ratan', 0.95, 'शिवनाथ जी'], savitri: ['roopa', 0.95, 'सावित्री देवी, प्रधान'], gupta: ['vijay', 1, 'गुप्ता जी, टेंट हाउस'], girdhari: ['anand', 0.95, 'गिरधारी, चाय वाले'], raju: ['mohit', 1.15, 'राजू, दूध वाला'],
-  mla: ['kabir', 0.95, 'विधायक जी'], suman: ['shreya', 1.05, 'सुमन, हैंडपंप मिस्त्री'], kiran: ['ishita', 1.05, 'किरण, शिवनाथ जी की बेटी'] };
+  mla: ['kabir', 0.95, 'विधायक जी'], suman: ['shreya', 1.05, 'सुमन, हैंडपंप मिस्त्री'], kiran: ['ishita', 1.05, 'किरण, शिवनाथ जी की बेटी'],
+  phool: ['gokul', 1.05, 'फूलचंद, सब्ज़ी वाले'] };
 
 // Every line in public/village/talk.json: [text, speaker, pace].
 export const talkLines = t => [...Object.values(t.scenes).flat(), ...t.greet.map(g => [g.who, g.line]), ...t.chats.flatMap(c => c.lines)].map(([who, text]) => [text, VOICE[who][0], VOICE[who][1]]);
