@@ -32,7 +32,7 @@ Moments that start by themselves when you stand still belong to the story of tha
 |---|---|---|---|---|
 | Sit | Tea stall benches, plastic chairs, charpais, lane bench, peepal platform, your office chair | Sit down. Pintu takes the seat beside you | Rest, and a place to listen | When you stop |
 | Vegetables | Phoolchand's cart | He picks, weighs and hands over; you pay | A bag of that vegetable. Each time he offers the next one | By itself |
-| Tea | Tea stall, while Girdhari makes tea | He pours, you take the glass | A glass to sip, walking or seated. The first is free. None while the pump is dry | When it is empty, or you put it down |
+| Tea | Tea stall, while Girdhari makes tea | He pours, you take the glass | A glass to sip, walking or seated. The first is free, and so is the next one after you bring water or sweep his front. None while the pump is dry | When it is empty, or you put it down |
 | Water | Handpump, when nobody is at the handle | Pump until the pot is full | A full pot in your arms. Dry pump: air | By itself |
 | Pour water | The drum at the tea stall | Tip the pot | Girdhari's thanks, and your next tea is free | By itself |
 | Cook | The chulha in Shivnath and Savitri Devi's courtyard | Squat down, light it, stir the pan, eat | Uses up the vegetables | By itself |
@@ -43,7 +43,7 @@ Moments that start by themselves when you stand still belong to the story of tha
 | Hens | Their corner of the lane | Throw a handful of grain | All three come running | By itself |
 | Pond | The steps | Throw a flat stone | It skips, and sinks | By itself |
 | Notice board | Panchayat verandah | Stand and read | Notices that follow what has really happened | When you stop |
-| Sweep | The panchayat yard and the front of the tea stall | Sweep with a long yard broom | The leaves go, and stay gone until the next morning | When it is clean, or you stop |
+| Sweep | The panchayat yard and the front of the tea stall | Sweep with a long yard broom | The leaves go. In the yard they stay gone until the next morning; at the stall more have fallen by 13:00 | When it is clean, or you stop |
 
 ## Money
 
@@ -66,6 +66,7 @@ A villager's day (`DAY` in `src/folk.js`) names a place and what they do there. 
 | Gupta ji | From 17 | Sits on the front bench of the tea stall |
 
 - Nobody shares a seat. If a villager has it, you are offered the next one, and the other way round.
+- If you stand where a villager works (chulha, cart, sweeping), they wait beside it and start when you have left.
 - When something happens in the village, everyone leaves what they were doing as before.
 - Whoever is near says a short line the first time you do something. The lines are in `public/village/talk.json`, under `scenes`. They are statements, never questions.
 
@@ -75,6 +76,8 @@ A villager's day (`DAY` in `src/folk.js`) names a place and what they do there. 
 
 - Metres, as in `scene.md`: `x` east, `z` south, yaw 0 looks south.
 - `at` is always a place that feet can reach. A seat also has its own position, because benches are not walkable ground.
+- `two` is the second place on a seat, for Pintu. `wall` is how far the wall is behind a seat, and keeps the camera out of it.
+- The pump is the one exception: its handle, spout and bucket are in `src/water.js`. The pot stands under the spout and the bucket beside it.
 
 ## Parts
 
@@ -83,10 +86,13 @@ A villager's day (`DAY` in `src/folk.js`) names a place and what they do there. 
 | `src/spots.js` | All positions |
 | `src/interact.js` | What can be used, the action button, starting, holding and stopping |
 | `src/acts.js` | What the body does |
-| `src/items.js` | The things that are held or stand about: basket, balance, bag, pan, broom, leaves |
+| `src/items.js` | The things that are held or stand about: basket, balance, bag, pan, broom, leaves, and the things of the story (`scene.md`) |
+| `src/notices.js` | What hangs on the notice board, from what has happened |
 | `world/items.py` | Their models, built into `public/models/items.glb` |
 | `src/sounds.js` | Their sounds, made in the browser |
 
 ## Tests
 
-`node tools/interacttest.mjs` uses everything once on the real map: reach it, start it, hold it, stop it by the button, stop it by walking, and check that Nikhil ends on ground he can walk on. It also checks that every spot can be reached and that no villager's place is inside another's.
+`node tools/interacttest.mjs` uses everything once on the real map: reach it, start it, hold it, stop it by the button, stop it by walking, and check that Nikhil ends on ground he can walk on. It also checks that every spot can be reached and that no villager's place is inside another's, that the story's things come and go, and that the button never covers what is said. `ONLY=1,4` runs single parts.
+
+`node tools/movetest.mjs` checks the movements on the real skeletons, without a browser.
