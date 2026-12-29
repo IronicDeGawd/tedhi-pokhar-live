@@ -38,8 +38,8 @@ export function createWater({ scene, world, folk, floor, pot, spray, sounds, you
   const water = {
     fixed: null, tell() {}, // fixed: 'good', 'cough' or 'dry' for tests. tell: set by main.js, speaks the lines of this moment
     get flow() { return flow; }, get angle() { return hinge.rotation.x; }, get line() { return line[0].visible; }, handle,
-    update(dt, { free, busy }) { // free: the first story is over. busy: another event is happening
-      const now = water.fixed ?? (free ? pumpAt(folk.day, folk.hour) : 'good'), h = folk.hour; folk.water = now;
+    update(dt, { free, busy, mended = null }) { // free: the first story is over. busy: another event is happening. mended: how chapter 2 has left the pump, which then wins over wear and rain
+      const now = water.fixed ?? (free ? mended || pumpAt(folk.day, folk.hour) : 'good'), h = folk.hour; folk.water = now;
       const b = [...folk.all.values()].find(b => b.arrived && b.out && b.doing === 'pump_water' && b.slot === 0), queue = now === 'dry' && h >= 6.5 && h < 10.2;
       work += ((b ? 1 : 0) - work) * Math.min(1, dt * 4); phase += dt * (now === 'dry' ? 7.2 : 5.2) * work; hinge.rotation.x = work * (0.135 + 0.285 * Math.cos(phase)); hinge.updateWorldMatrix(true, true); end.getWorldPosition(folk.lever.at);
       const n = Math.floor(phase / (Math.PI * 2)), near = Math.max(0, 1 - Math.hypot(you.pos.x - AT[0], you.pos.z - AT[2]) / 10) ** 1.5; if (n !== stroke) { stroke = n; lucky = Math.random() < 0.35; sounds.creak(near * work, now !== 'good'); }
@@ -48,9 +48,9 @@ export function createWater({ scene, world, folk, floor, pot, spray, sounds, you
       hers.visible = !!b && b.id === 'savitri' && !queue; for (const p of line) p.visible = queue; for (const s of solid) { const i = folk.extra.indexOf(s); if (queue && i < 0) folk.extra.push(s); else if (!queue && i >= 0) folk.extra.splice(i, 1); }
       if (!free || busy) return; if (folk.day !== day) { day = folk.day; if (now !== 'dry') for (const k of ['dry', 'quarrel', 'dryer', 'suman_dry']) told.delete(k); } // every dry spell is told once, not every dry morning
       const at = id => { const o = folk.all.get(id); return o?.arrived && o.place === 'pump_line'; };
-      const suman = folk.all.get('suman'); if (suman?.arrived && suman.place === 'pump_fix' && suman.doing === 'mend' && Math.hypot(you.pos.x - AT[0], you.pos.z - AT[2]) < 6) { if (now === 'cough' && told.has('cough') && h > 12) once('suman_cough'); if (now === 'dry') once('suman_dry'); } // she says what is wrong with it to whoever stands near
-      if (now === 'cough' && h > 11.3 && h < 13 && b) once('cough'); if (queue && h > 7.2) once('dry'); if (queue && h > 8.4 && at('girdhari') && at('gupta')) once('quarrel'); if (now === 'dry' && h > 10.4 && h < 16) once('dryer');
-      if (was === 'dry' && now === 'good') water.tell('back'); was = now;
+      const suman = folk.all.get('suman'); if (suman?.arrived && suman.place === 'pump_fix' && suman.doing === 'mend' && Math.hypot(you.pos.x - AT[0], you.pos.z - AT[2]) < 6) { if (now === 'cough' && !mended && told.has('cough') && h > 12) once('suman_cough'); if (now === 'dry') once('suman_dry'); } // she says what is wrong with it to whoever stands near
+      if (now === 'cough' && !mended && h > 11.3 && h < 13 && b) once('cough'); if (queue && h > 7.2) once('dry'); if (queue && h > 8.4 && at('girdhari') && at('gupta')) once('quarrel'); if (now === 'dry' && h > 10.4 && h < 16) once('dryer');
+      if (was === 'dry' && now === 'good' && !mended) water.tell('back'); was = now;
     },
   };
   return water;

@@ -8,9 +8,9 @@ const OWN = { shivnath: 'shivnath_insulted', raju: 'crash', girdhari: 'stall_bro
 const MOODS = new Set(['calm', 'warm', 'worried', 'doubtful', 'surprised', 'annoyed']), NEAR = 2.1, AWAY = 2.8; // metres
 
 // Everything that has happened by now, oldest first. Follows the calendar in events.js, crash.js, wedding.js and mla.js.
-export function happened({ layout, day, hour, crashed = false, dry = false, rain = false }) {
+export function happened({ layout, day, hour, crashed = false, dry = false, rain = false, choices = null }) { // choices: once the chapters are played, the MLA has come when chapter 5 has its answer
   const moved = layout === 'returned' || layout === 'meeting', since = (d, h) => day > d || (day === d && hour >= h), crash = moved && (crashed || day > 2);
-  return [[moved, 'shivnath_insulted'], [crash, 'mallika_rough'], [crash, 'crash'], [crash, 'stall_broken'], [moved && since(3, 12), 'gupta_bill'], [since(3, 21), 'wedding_held'], [since(5, 12), 'mla_visited'], [since(5, 20), 'power_cut'], [dry, 'pump_dry'], [rain, 'rain']].filter(f => f[0]).map(f => f[1]);
+  return [[moved, 'shivnath_insulted'], [crash, 'mallika_rough'], [crash, 'crash'], [crash, 'stall_broken'], [moved && since(3, 12), 'gupta_bill'], [since(3, 21), 'wedding_held'], [choices ? !!choices.ep5 : since(5, 12), 'mla_visited'], [since(5, 20), 'power_cut'], [dry, 'pump_dry'], [rain, 'rain']].filter(f => f[0]).map(f => f[1]);
 }
 // One fact at a time: what you asked about, or else what concerns this person, or else the latest news. Given two, people wander off to the one you did not ask about.
 const ABOUT = [[/पानी|पंप|नल|मटक|घड़/, 'pump_dry'], [/साइकिल|टक्कर|दूध/, 'crash'], [/गिलास|दुकान|चाय/, 'stall_broken'], [/बिल|किराय|पैस|रुप/, 'gupta_bill'], [/शादी|किरण|बारात/, 'wedding_held'], [/विधायक|नेता/, 'mla_visited'], [/बिजली|लाइट|अँधेर|अंधेर/, 'power_cut'], [/मल्लिका|भैंस/, 'mallika_rough'], [/नाराज|नाराज़|गुस्स|ग़ुस्स|अपमान/, 'shivnath_insulted'], [/बारिश/, 'rain']];
