@@ -6,6 +6,7 @@
   "marker": "pump",
   "when": { "day": 2, "hours": [9, 16] },
   "context": "The panchayat has 50,000 rupees left, and it goes back to the district tonight if it is not spent. Suman wants it for the failing handpump, Raju wants it for the broken road, and a wedding is tomorrow. Pintu asked Nikhil where the money should go.",
+  "unclear": "He asked a question, joked, left it to Pintu, wanted to think or decide later, let the money go back to the district, or said something else without naming the pump, the road or both.",
   "problem": [
     "सचिव जी, पंचायत के खाते में आख़िरी पचास हज़ार बचे हैं। आज शाम तक ख़र्च नहीं हुए, तो पैसा ज़िले को लौट जाएगा।",
     "सुमन जी कहती हैं, हैंडपंप को पचास हज़ार चाहिए। राजू कहता है, सड़क को पचास हज़ार चाहिए।",

@@ -6,6 +6,7 @@
   "marker": "pintu",
   "when": { "day": 5, "hours": [9.5, 20] },
   "context": "Pintu has not been paid for three months and is on strike. The panchayat has 9,000 rupees, which covers either Pintu's pay or Gupta ji's bill. Pintu asked Nikhil what he will do.",
+  "unclear": "He asked a question, joked, scolded Pintu or sent him back to work, wanted to think or talk later, wanted the money from somewhere else, or said something else without saying who is paid.",
   "problem": [
     "रोज़ मैं समस्या लेकर आता हूँ सचिव जी। आज समस्या मैं ही हूँ।",
     "आपकी तबादले वाली अर्ज़ी पर डाक टिकट भी मैंने अपनी जेब से लगाया था।",

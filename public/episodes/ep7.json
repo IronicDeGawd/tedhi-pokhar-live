@@ -6,6 +6,7 @@
   "marker": "office",
   "when": { "day": 9, "hours": [7.5, 16] },
   "context": "A letter from the district offers Nikhil the transfer he asked for on his first day. Only his signature is missing. Pintu asked him what to do with it.",
+  "unclear": "He asked a question, joked, asked to hear the letter again, wanted a moment to think or said he will tell Pintu tomorrow, or said something else without saying whether he goes, stays or asks the district for another month.",
   "problem": [
     "सचिव जी, ज़िले से आपके तबादले की चिट्ठी आई है। लिफ़ाफ़ा मैंने नहीं खोला, भाप से अपने आप खुल गया।",
     "पहले दिन, कुर्सियाँ देखते ही, आपने अर्ज़ी लिखी थी। डाक में मैंने ही डाली थी।"

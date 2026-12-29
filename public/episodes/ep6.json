@@ -6,6 +6,7 @@
   "marker": "pond",
   "when": { "day": 8, "hours": [7.5, 16] },
   "context": "The village voted for a pradhan. Savitri Devi and Gupta ji both got 212 votes. The rule for a tie is a coin toss, and Pintu tossed the coin into the pond before anyone saw which side it landed on. Pintu asked Nikhil how to settle it.",
+  "unclear": "He asked a question, joked, scolded Pintu for losing the coin, wanted to think or decide later, or said something else without saying how to settle it.",
   "problem": [
     "सचिव जी, प्रधानी के वोट बराबर निकले। सावित्री जी के दो सौ बारह, और गुप्ता जी के भी दो सौ बारह।",
     "नियम है कि बराबरी हो तो सिक्का उछालो। आप चाय पी रहे थे, तो मैंने सोचा यह छोटा काम मैं ही निपटा दूँ।",

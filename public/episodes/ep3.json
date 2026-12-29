@@ -6,6 +6,7 @@
   "marker": "shed",
   "when": { "day": 4, "hours": [6.8, 15] },
   "context": "Mallika the buffalo went missing on the wedding night. Girdhari complains that Gupta ji's men took her rope to tie up the tent poles. Gupta ji complains that Girdhari fed her sweets all night. Pintu has the complaint register open and asked Nikhil what to do.",
+  "unclear": "He asked a question, joked, wanted to think or decide later, said it is not his job, wanted both complaints written, wanted to call someone else, or said something else.",
   "problem": [
     "सचिव जी, मल्लिका ग़ायब है! शादी की रात से खूँटा ख़ाली है, और रस्सी भी नहीं मिल रही।",
     "गिरधारी जी की शिकायत है कि गुप्ता जी के आदमी उसी रस्सी से तंबू के बाँस बाँधकर ले गए।",

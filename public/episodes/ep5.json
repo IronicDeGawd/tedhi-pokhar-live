@@ -6,6 +6,7 @@
   "marker": "visit",
   "when": { "day": 6, "hours": [6.8, 12] },
   "context": "The MLA's car is on its way before the elections. Shivnath and Gupta ji want everyone to say all is well. Raju wants to show him what is broken. Savitri Devi, the elected pradhan, is dressed and ready but nobody has asked her. Pintu asked Nikhil what to do.",
+  "unclear": "He asked a question, joked, wanted to think or decide later, did not want the MLA to come, left it to Pintu, or said something else.",
   "problem": [
     "सचिव जी, विधायक जी की गाड़ी रास्ते में है। पाँच साल में दूसरी बार आ रहे हैं। पहली बार रास्ता भूल गए थे।",
     "शिवनाथ जी और गुप्ता जी कहते हैं, सब बढ़िया बता दो। इनाम भी मिलेगा, और इज़्ज़त भी बचेगी।",
